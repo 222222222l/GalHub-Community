@@ -1,0 +1,111 @@
+{
+  "title": "作品名",
+  "logline": "一句话卖点",
+  "premise": "完整背景",
+  "style": "叙事和视觉风格",
+  "assumptions": [
+    "创作补全"
+  ],
+  "themes": [
+    "主题"
+  ],
+  "worldRules": [
+    "世界规则"
+  ],
+  "factions": [
+    {
+      "id": "faction_a",
+      "name": "势力",
+      "description": "目标和资源"
+    }
+  ],
+  "locations": [
+    {
+      "id": "location_a",
+      "name": "地点",
+      "description": "地点事实",
+      "visualPrompt": "English image prompt",
+      "mood": "氛围"
+    }
+  ],
+  "characters": [
+    {
+      "id": "hero",
+      "name": "角色名",
+      "role": "剧情功能",
+      "description": "身份、欲望、弱点、说话方式",
+      "appearance": "English character prompt",
+      "relationships": [
+        {
+          "target": "player",
+          "kind": "关系",
+          "detail": "关系事实"
+        }
+      ],
+      "secrets": [
+        "秘密及揭露条件"
+      ]
+    }
+  ],
+  "outline": {
+    "acts": [
+      {
+        "id": "act_1",
+        "title": "阶段名",
+        "goal": "目标",
+        "turningPoint": "转折",
+        "beats": [
+          "事件一",
+          "事件二"
+        ],
+        "branchChoices": [
+          "选择一",
+          "选择二"
+        ],
+        "endingSignals": [
+          "变量及走向"
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "id": "ending_a",
+        "title": "结局名",
+        "condition": "变量/选择条件",
+        "summary": "后果"
+      }
+    ]
+  },
+  "variables": [
+    {
+      "key": "bond",
+      "type": "number",
+      "initial": 0,
+      "description": "变量含义"
+    }
+  ],
+  "entries": [
+    {
+      "id": "entry_a",
+      "comment": "作者备注",
+      "keys": [
+        "实际中文关键词"
+      ],
+      "secondaryKeys": [],
+      "content": "独立事实段落",
+      "constant": false,
+      "selective": false,
+      "selectiveLogic": "and_any",
+      "position": "before_character",
+      "depth": 2,
+      "order": 100,
+      "priority": 10,
+      "probability": 100,
+      "caseSensitive": false,
+      "matchWholeWords": false,
+      "excludeRecursion": true,
+      "preventRecursion": true,
+      "enabled": true
+    }
+  ]
+}

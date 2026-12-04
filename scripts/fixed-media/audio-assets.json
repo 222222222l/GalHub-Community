@@ -1,0 +1,123 @@
+{
+  "sfx": [
+    {
+      "label": "Stable Audio 3 Small SFX",
+      "repo": "Comfy-Org/stable-audio-3",
+      "remote": "checkpoints/stable_audio_3_small_sfx.safetensors",
+      "relative": "checkpoints/stable_audio_3_small_sfx.safetensors",
+      "size": 2270384940,
+      "sha256": "ed9cf1b6172f1a8c2921a9560c21109ff3239524563ced9dce6dcdef41e2f515",
+      "hf": "75aad8836271cb5a5123fb58304fae5d3bb4b0f9",
+      "ms": "433aeb91732c448e30a8d28facf607cd6f2ec113"
+    },
+    {
+      "label": "T5Gemma B/B UL2",
+      "repo": "Comfy-Org/stable-audio-3",
+      "remote": "text_encoders/t5gemma_b_b_ul2.safetensors",
+      "relative": "text_encoders/t5gemma_b_b_ul2.safetensors",
+      "size": 1187264003,
+      "sha256": "1e1eba25be8872edb0d3c6335c6658fd6388e7b14b60da6e454e404cfcd8150e",
+      "hf": "75aad8836271cb5a5123fb58304fae5d3bb4b0f9",
+      "ms": "433aeb91732c448e30a8d28facf607cd6f2ec113"
+    },
+    {
+      "label": "model_config.json",
+      "repo": "stabilityai/stable-audio-3-small-sfx",
+      "remote": "model_config.json",
+      "relative": "stable-audio-3/model_config.json",
+      "size": 10454,
+      "sha256": "a8aa5d45ae3d6524d3cd4e85e0d6e7d8d401267e7c6f28214bca8aae7b77bdeb",
+      "hf": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "ms": "16f6773dce0c66d7183293687fa2d2810a6ac036"
+    },
+    {
+      "label": "t5gemma-b-b-ul2/config.json",
+      "repo": "stabilityai/stable-audio-3-small-sfx",
+      "remote": "t5gemma-b-b-ul2/config.json",
+      "relative": "stable-audio-3/t5gemma-b-b-ul2/config.json",
+      "size": 2540,
+      "sha256": "575334409716886ac2952f5a275ed92868deef8a0ea560258d9970a431c6fb3a",
+      "hf": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "ms": "ae2c04f436151803d80ebfb3f85830b71684dacf"
+    },
+    {
+      "label": "t5gemma-b-b-ul2/tokenizer_config.json",
+      "repo": "stabilityai/stable-audio-3-small-sfx",
+      "remote": "t5gemma-b-b-ul2/tokenizer_config.json",
+      "relative": "stable-audio-3/t5gemma-b-b-ul2/tokenizer_config.json",
+      "size": 46437,
+      "sha256": "9546baec0dfefec0e29873edea9488ecde153f846e18c06ea48cb44587bf408f",
+      "hf": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "ms": "fa936353ac747e9948fb4693505287ebb455c636"
+    },
+    {
+      "label": "t5gemma-b-b-ul2/tokenizer.json",
+      "repo": "stabilityai/stable-audio-3-small-sfx",
+      "remote": "t5gemma-b-b-ul2/tokenizer.json",
+      "relative": "stable-audio-3/t5gemma-b-b-ul2/tokenizer.json",
+      "size": 34362429,
+      "sha256": "7794135caa3ea73918949c902a781cc61dab674a4b59c17d85931c77c1114cbd",
+      "hf": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "ms": "0109b22fc0db13984ed1800789563286d9b61924"
+    },
+    {
+      "label": "t5gemma-b-b-ul2/special_tokens_map.json",
+      "repo": "stabilityai/stable-audio-3-small-sfx",
+      "remote": "t5gemma-b-b-ul2/special_tokens_map.json",
+      "relative": "stable-audio-3/t5gemma-b-b-ul2/special_tokens_map.json",
+      "size": 636,
+      "sha256": "baec30ea10906f16adb8c18af7a34023002c1746542612b8b41c9f09e1351351",
+      "hf": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "ms": "b899585fe7bb35aa0eaa279e9d68c0ae8c81ad96"
+    }
+  ],
+  "bgm": [
+    {
+      "label": "YuE2 3B INT8 ConvRot (ABC / tokenizer / codec / VAE)",
+      "repo": "Comfy-Org/YuE2",
+      "remote": "checkpoints/yue2_3b_int8_convrot.safetensors",
+      "relative": "checkpoints/yue2_3b_int8_convrot.safetensors",
+      "size": 3960938800,
+      "sha256": "96fe199377309001ed8cd26a944baeee8cc31a20ba7c36d1d3c0a7e1f4149db6",
+      "hf": "2f76ca75e6ee094169de899cc7fc99d6887e2196",
+      "ms": "8ccf24f3722edf5bffa0ef00fba4616c396fcb21"
+    }
+  ],
+  "silentcipher": {
+    "revision": "a1c4d021905e0dc5b24be5f68db5fc4dba410ee1",
+    "files": [
+      {
+        "relative": "44_1_khz/73999_iteration/dec_c.ckpt",
+        "size": 2008794,
+        "sha256": "c23b57635172b2fbd3a8531d15ba76b5885a10d0fe902ccb823c521c56041b33"
+      },
+      {
+        "relative": "44_1_khz/73999_iteration/dec_m_0.ckpt",
+        "size": 9554818,
+        "sha256": "829540c058270d29788f05294894d45bf436e44add0e1099422242ebb94b7088"
+      },
+      {
+        "relative": "44_1_khz/73999_iteration/enc_c.ckpt",
+        "size": 184765,
+        "sha256": "ff64f80d2391fdfc888e4103c499be4a2c958e59626587a1eab6db93204814c7"
+      },
+      {
+        "relative": "44_1_khz/73999_iteration/hparams.yaml",
+        "size": 1474,
+        "sha256": "27735fd4db0c00c29fef7af872ad1e5efe854e48d530a86c75beac2b87f09ce3"
+      }
+    ]
+  },
+  "sources": {
+    "stable-audio-3": [
+      "Stability-AI",
+      "790793b89ddceea612be9ce42ff6830d18f6fa57",
+      "338b857e240a31dbae749cc18735ca25fa37be089e56c2c49f46edf3e1b9f009"
+    ],
+    "ai-toolkit": [
+      "ostris",
+      "73c84b091dd0f5647fc6a4b59122a2efc1c8147b",
+      "9eb8456c982b19b7495dff8d08d9273ba4ee814717c5049a6c64dccc905188fe"
+    ]
+  }
+}

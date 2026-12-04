@@ -1,0 +1,57 @@
+{
+  "id": "investigation-puzzle",
+  "name": "调查解谜",
+  "description": "在示意图上设置调查热点和线索，配置解谜所需的证据组合与剧情出口。",
+  "version": "1.1.0",
+  "engineApiVersion": 1,
+  "format": "gameplay/v1",
+  "platforms": ["*"],
+  "capabilities": [
+    {
+      "id": "gameplay.investigation",
+      "name": "调查解谜",
+      "gameplay": {
+        "runtime": "package/v1",
+        "parameters": [
+          {"id":"title","name":"调查标题","type":"text","default":"调查与推理"},
+          {"id":"roomLabel","name":"示意图名称","type":"text","default":"调查示意图"},
+          {
+            "id":"hotspots","name":"调查热点","group":"热点与证据","type":"list","minItems":1,"maxItems":12,
+            "columns":[
+              {"id":"id","name":"热点 ID","type":"text","default":"spot"},
+              {"id":"name","name":"名称","type":"text","default":"新热点"},
+              {"id":"x","name":"水平位置（%）","min":0,"max":100,"default":50},
+              {"id":"y","name":"垂直位置（%）","min":0,"max":100,"default":50},
+              {"id":"clue","name":"调查发现","type":"text","default":"发现一条线索。"}
+            ],
+            "default":[
+              {"id":"spotA","name":"调查点 A","x":24,"y":63,"clue":"找到第一份证据。"},
+              {"id":"spotB","name":"调查点 B","x":76,"y":37,"clue":"找到第二份证据。"}
+            ]
+          },
+          {
+            "id":"evidence","name":"可选取的证据","group":"热点与证据","type":"list","minItems":1,"maxItems":16,
+            "columns":[
+              {"id":"id","name":"证据 ID","type":"text","default":"evidence"},
+              {"id":"name","name":"名称","type":"text","default":"新证据"},
+              {"id":"hotspot","name":"来源热点 ID","type":"text","ref":"hotspots","default":"spot"},
+              {"id":"role","name":"组合用途","type":"select","default":"optional","choices":[{"id":"required","name":"正确组合需要"},{"id":"optional","name":"可选取"}]}
+            ],
+            "default":[
+              {"id":"evidenceA","name":"证据 A","hotspot":"spotA","role":"required"},
+              {"id":"evidenceB","name":"证据 B","hotspot":"spotB","role":"required"}
+            ]
+          },
+          {"group":"提示与出口","id":"initialFeedback","name":"操作提示","type":"text","default":"调查标记，收集线索并组合证据。"},
+          {"group":"提示与出口","id":"inventoryLabel","name":"证据栏名称","type":"text","default":"证据栏"},
+          {"group":"提示与出口","id":"combineLabel","name":"提交按钮","type":"text","default":"组合证据"},
+          {"group":"提示与出口","id":"combinedItem","name":"组合产物","type":"text","default":"调查结论"},
+          {"group":"提示与出口","id":"wrongFeedback","name":"错配提示","type":"text","default":"这组证据无法得出结论。请调整选择后重试。"},
+          {"group":"提示与出口","id":"successFeedback","name":"解锁提示","type":"text","default":"证据匹配，可以继续。"},
+          {"group":"提示与出口","id":"exitLabel","name":"出口按钮","type":"text","default":"继续"}
+        ],
+        "outcomes": [{"id":"unlocked","name":"调查完成"}]
+      }
+    }
+  ]
+}

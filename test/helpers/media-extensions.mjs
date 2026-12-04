@@ -1,0 +1,16 @@
+import {activate as openai} from '../../extensions/openai-media/index.mjs';
+import {activate as custom} from '../../extensions/custom-media/index.mjs';
+import * as core from '../../server/media-providers.mjs';
+import {activate as novelai} from '../../extensions/novelai/index.mjs';
+import {activate as gemini} from '../../extensions/gemini-media/index.mjs';
+import {activate as eleven} from '../../extensions/elevenlabs/index.mjs';
+import {activate as runway} from '../../extensions/runway/index.mjs';
+import {activate as fal} from '../../extensions/fal/index.mjs';
+import {activate as replicate} from '../../extensions/replicate/index.mjs';
+export const adapters = Object.assign({},...[openai,custom,novelai,gemini,eleven,runway,fal,replicate].map(fn=>fn(core.mediaHost).media));
+export const validateMediaSettings = (input, old) => core.validateMediaSettings(input,old,adapters);
+export const generateMedia = (p,v,options) => core.generateMedia(p,v,{...options,adapter:adapters[p.protocol]});
+export const buildMediaRequest = (p,v) => core.buildMediaRequest(p,v,adapters[p.protocol]);
+export const mediaUsage = p => core.mediaUsage(p,{adapter:adapters[p.protocol]});
+export const {novelaiUsage,novelaiOutput} = novelai(core.mediaHost);
+export {publicMediaSettings,renderTemplate} from '../../server/media-providers.mjs';

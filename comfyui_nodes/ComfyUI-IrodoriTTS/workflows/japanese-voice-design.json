@@ -1,0 +1,522 @@
+{
+  "id": "00000000-0000-0000-0000-000000000000",
+  "revision": 0,
+  "last_node_id": 90,
+  "last_link_id": 8,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "IrodoriModelLoader",
+      "pos": [
+        60,
+        100
+      ],
+      "size": [
+        325,
+        490
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "COMBO",
+          "widget": {
+            "name": "source"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "model_name",
+          "name": "model_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "model_name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "model_device",
+          "name": "model_device",
+          "type": "STRING",
+          "widget": {
+            "name": "model_device"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "model_precision",
+          "name": "model_precision",
+          "type": "COMBO",
+          "widget": {
+            "name": "model_precision"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codec_device",
+          "name": "codec_device",
+          "type": "STRING",
+          "widget": {
+            "name": "codec_device"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codec_precision",
+          "name": "codec_precision",
+          "type": "COMBO",
+          "widget": {
+            "name": "codec_precision"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codec_deterministic_encode",
+          "name": "codec_deterministic_encode",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "codec_deterministic_encode"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codec_deterministic_decode",
+          "name": "codec_deterministic_decode",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "codec_deterministic_decode"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "compile_model",
+          "name": "compile_model",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "compile_model"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "compile_dynamic",
+          "name": "compile_dynamic",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "compile_dynamic"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "keep_loaded",
+          "name": "keep_loaded",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "keep_loaded"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "checkpoint",
+          "name": "checkpoint",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "checkpoint"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "hf_checkpoint",
+          "name": "hf_checkpoint",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "hf_checkpoint"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codec_repo",
+          "name": "codec_repo",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "codec_repo"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "IRODORI_MODEL",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "IrodoriModelLoader"
+      },
+      "widgets_values": [
+        "local",
+        "Irodori-TTS-v4.1-Anime/model.safetensors",
+        "auto",
+        "fp32",
+        "auto",
+        "fp32",
+        true,
+        true,
+        false,
+        false,
+        true,
+        "",
+        "phasefield-audio/Irodori-TTS-v4.1-Anime",
+        ""
+      ],
+      "widgets_values_named": {
+        "source": "local",
+        "model_name": "Irodori-TTS-v4.1-Anime/model.safetensors",
+        "model_device": "auto",
+        "model_precision": "fp32",
+        "codec_device": "auto",
+        "codec_precision": "fp32",
+        "codec_deterministic_encode": true,
+        "codec_deterministic_decode": true,
+        "compile_model": false,
+        "compile_dynamic": false,
+        "keep_loaded": true,
+        "checkpoint": "",
+        "hf_checkpoint": "phasefield-audio/Irodori-TTS-v4.1-Anime",
+        "codec_repo": ""
+      }
+    },
+    {
+      "id": 2,
+      "type": "IrodoriSynthesize",
+      "pos": [
+        760,
+        100
+      ],
+      "size": [
+        550,
+        446
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "IRODORI_MODEL",
+          "link": 5
+        },
+        {
+          "localized_name": "reference",
+          "name": "reference",
+          "shape": 7,
+          "type": "IRODORI_REFERENCE",
+          "link": null
+        },
+        {
+          "localized_name": "options",
+          "name": "options",
+          "shape": 7,
+          "type": "IRODORI_OPTIONS",
+          "link": null
+        },
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "caption",
+          "name": "caption",
+          "type": "STRING",
+          "widget": {
+            "name": "caption"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "num_steps",
+          "name": "num_steps",
+          "type": "STRING",
+          "widget": {
+            "name": "num_steps"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seconds",
+          "name": "seconds",
+          "type": "STRING",
+          "widget": {
+            "name": "seconds"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "duration_scale",
+          "name": "duration_scale",
+          "type": "FLOAT",
+          "widget": {
+            "name": "duration_scale"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "num_candidates",
+          "name": "num_candidates",
+          "type": "INT",
+          "widget": {
+            "name": "num_candidates"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "decode_mode",
+          "name": "decode_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "decode_mode"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "show_timings",
+          "name": "show_timings",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "show_timings"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "audio_candidates",
+          "name": "audio_candidates",
+          "shape": 6,
+          "type": "AUDIO",
+          "links": [
+            6,
+            8
+          ]
+        },
+        {
+          "localized_name": "receipt_json",
+          "name": "receipt_json",
+          "type": "STRING",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "IrodoriSynthesize"
+      },
+      "widgets_values": [
+        "おかえり。ずっと、あなたを待っていたんだよ。",
+        "穏やかで優しい若い女性。親しい相手に、安心した声で語りかける。",
+        43,
+        "randomize",
+        "none",
+        "none",
+        1,
+        1,
+        "sequential",
+        true
+      ],
+      "widgets_values_named": {
+        "text": "おかえり。ずっと、あなたを待っていたんだよ。",
+        "caption": "穏やかで優しい若い女性。親しい相手に、安心した声で語りかける。",
+        "seed": 43,
+        "control_after_generate": "randomize",
+        "num_steps": "none",
+        "seconds": "none",
+        "duration_scale": 1,
+        "num_candidates": 1,
+        "decode_mode": "sequential",
+        "show_timings": true
+      }
+    },
+    {
+      "id": 3,
+      "type": "IrodoriSaveWav",
+      "pos": [
+        1380,
+        100
+      ],
+      "size": [
+        364.890625,
+        142
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 6
+        },
+        {
+          "localized_name": "receipt_json",
+          "name": "receipt_json",
+          "shape": 7,
+          "type": "STRING",
+          "link": 7
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "wav_subtype",
+          "name": "wav_subtype",
+          "type": "COMBO",
+          "widget": {
+            "name": "wav_subtype"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "saved_manifest_json",
+          "name": "saved_manifest_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "IrodoriSaveWav"
+      },
+      "widgets_values": [
+        "irodori_galgame/01_welcome",
+        "PCM_16"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "irodori_galgame/01_welcome",
+        "wav_subtype": "PCM_16"
+      }
+    },
+    {
+      "id": 90,
+      "type": "PreviewAudio",
+      "pos": [
+        1380,
+        500
+      ],
+      "size": [
+        270,
+        88
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 8
+        },
+        {
+          "localized_name": "audioUI",
+          "name": "audioUI",
+          "type": "AUDIO_UI",
+          "widget": {
+            "name": "audioUI"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAudio"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    }
+  ],
+  "links": [
+    [
+      5,
+      1,
+      0,
+      2,
+      0,
+      "IRODORI_MODEL"
+    ],
+    [
+      6,
+      2,
+      0,
+      3,
+      0,
+      "AUDIO"
+    ],
+    [
+      7,
+      2,
+      1,
+      3,
+      1,
+      "STRING"
+    ],
+    [
+      8,
+      2,
+      0,
+      90,
+      0,
+      "AUDIO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.85,
+      "offset": [
+        30,
+        20
+      ]
+    }
+  },
+  "version": 0.4
+}

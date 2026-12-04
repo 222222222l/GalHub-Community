@@ -1,0 +1,17 @@
+{
+  "id": "fal",
+  "name": "fal.ai 媒体队列",
+  "description": "通过自己的 API 连接使用fal.ai 媒体队列。",
+  "version": "1.0.0",
+  "engineApiVersion": 1,
+  "entry": "index.mjs",
+  "platforms": [
+    "*"
+  ],
+  "capabilities": [
+    {
+      "id": "media.fal",
+      "name": "fal.ai 媒体队列"
+    }
+  ]
+}

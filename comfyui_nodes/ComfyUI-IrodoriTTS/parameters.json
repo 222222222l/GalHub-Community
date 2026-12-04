@@ -1,0 +1,323 @@
+{
+  "checkpoint": {
+    "flag": "--checkpoint",
+    "default": null,
+    "help": "Local model checkpoint path (.pt or .safetensors)."
+  },
+  "hf_checkpoint": {
+    "flag": "--hf-checkpoint",
+    "default": null,
+    "help": "Hugging Face model repo id or repo/subfolder containing model.safetensors (e.g. your-org/your-model or your-org/your-model/int8-weight-only)."
+  },
+  "lora_adapter": {
+    "flag": "--lora-adapter",
+    "default": null,
+    "help": "Optional PEFT LoRA adapter directory to load dynamically for this inference run. The adapter is applied at runtime and is not merged into the base checkpoint."
+  },
+  "text": {
+    "flag": "--text",
+    "required": true
+  },
+  "caption": {
+    "flag": "--caption",
+    "default": null,
+    "help": "Optional caption/style-control text for caption-enabled voice-design checkpoints."
+  },
+  "output_wav": {
+    "flag": "--output-wav",
+    "default": "output.wav"
+  },
+  "model_device": {
+    "flag": "--model-device",
+    "default": "default_runtime_device()",
+    "help": "Model inference device (e.g. cuda, mps, cpu)."
+  },
+  "model_precision": {
+    "flag": "--model-precision",
+    "choices": [
+      "fp32",
+      "bf16"
+    ],
+    "default": "fp32",
+    "help": "Model precision for weights/compute."
+  },
+  "codec_device": {
+    "flag": "--codec-device",
+    "default": "default_runtime_device()",
+    "help": "Codec device for reference encode/decode (e.g. cuda, mps, cpu)."
+  },
+  "codec_precision": {
+    "flag": "--codec-precision",
+    "choices": [
+      "fp32",
+      "bf16"
+    ],
+    "default": "fp32",
+    "help": "Codec precision for weights/compute."
+  },
+  "codec_deterministic_encode": {
+    "flag": "--codec-deterministic-encode",
+    "action": "argparse.BooleanOptionalAction",
+    "default": true,
+    "help": "Use deterministic DACVAE encode path (default: enabled)."
+  },
+  "codec_deterministic_decode": {
+    "flag": "--codec-deterministic-decode",
+    "action": "argparse.BooleanOptionalAction",
+    "default": true,
+    "help": "Use deterministic DACVAE decode path (default: enabled)."
+  },
+  "max_ref_seconds": {
+    "flag": "--max-ref-seconds",
+    "type": "float",
+    "default": null,
+    "help": "Maximum reference duration in seconds. By default, use the checkpoint recommendation (30 seconds for legacy checkpoints). Set <=0 to disable the cap."
+  },
+  "ref_normalize_db": {
+    "flag": "--ref-normalize-db",
+    "type": "_parse_optional_float",
+    "default": -16.0,
+    "help": "Target loudness (dB/LUFS-like) for reference audio before DACVAE encode (e.g. -16.0). Set to 'none' to disable. Default: -16."
+  },
+  "ref_ensure_max": {
+    "flag": "--ref-ensure-max",
+    "action": "argparse.BooleanOptionalAction",
+    "default": true,
+    "help": "Scale reference audio down only when peak exceeds 1.0 after optional loudness normalization. Effective only when --ref-normalize-db is none/null/off (default: enabled)."
+  },
+  "codec_repo": {
+    "flag": "--codec-repo",
+    "default": "Aratako/Semantic-DACVAE-Japanese-32dim"
+  },
+  "max_text_len": {
+    "flag": "--max-text-len",
+    "type": "int",
+    "default": null,
+    "help": "Maximum token length for text conditioning. Defaults to checkpoint metadata max_text_len when available, else 256."
+  },
+  "max_caption_len": {
+    "flag": "--max-caption-len",
+    "type": "int",
+    "default": null,
+    "help": "Maximum token length for caption conditioning. Defaults to checkpoint metadata max_caption_len when available, else max_text_len."
+  },
+  "num_steps": {
+    "flag": "--num-steps",
+    "type": "int",
+    "default": null,
+    "help": "Sampling steps. Defaults to 40 for RF and 4 for MeanFlow checkpoints."
+  },
+  "t_schedule_mode": {
+    "flag": "--t-schedule-mode",
+    "choices": [
+      "linear",
+      "sway"
+    ],
+    "default": "linear",
+    "help": "Timestep schedule for RF Euler sampling."
+  },
+  "sway_coeff": {
+    "flag": "--sway-coeff",
+    "type": "float",
+    "default": -1.0,
+    "help": "Sway Sampling coefficient used when --t-schedule-mode=sway."
+  },
+  "seconds": {
+    "flag": "--seconds",
+    "type": "float",
+    "default": null,
+    "help": "Manual output duration in seconds. If omitted, duration-enabled checkpoints predict duration automatically; older checkpoints fall back to 30s."
+  },
+  "duration_scale": {
+    "flag": "--duration-scale",
+    "type": "float",
+    "default": 1.0,
+    "help": "Scale predicted duration when --seconds is omitted (>1 longer, <1 shorter)."
+  },
+  "num_candidates": {
+    "flag": "--num-candidates",
+    "type": "int",
+    "default": 1,
+    "help": "Number of candidates to generate in a single batched sampling pass."
+  },
+  "decode_mode": {
+    "flag": "--decode-mode",
+    "choices": [
+      "sequential",
+      "batch"
+    ],
+    "default": "sequential",
+    "help": "Codec decode mode. 'sequential': decode each candidate one-by-one (lower VRAM), 'batch': decode all candidates at once (faster, higher VRAM)."
+  },
+  "compile_model": {
+    "flag": "--compile-model",
+    "action": "argparse.BooleanOptionalAction",
+    "default": false,
+    "help": "Enable torch.compile for core inference methods (default: disabled)."
+  },
+  "compile_dynamic": {
+    "flag": "--compile-dynamic",
+    "action": "argparse.BooleanOptionalAction",
+    "default": false,
+    "help": "Use dynamic=True for torch.compile (default: disabled)."
+  },
+  "cfg_scale_text": {
+    "flag": "--cfg-scale-text",
+    "type": "float",
+    "default": 3.0
+  },
+  "cfg_scale_caption": {
+    "flag": "--cfg-scale-caption",
+    "type": "float",
+    "default": 3.0
+  },
+  "cfg_scale_speaker": {
+    "flag": "--cfg-scale-speaker",
+    "type": "float",
+    "default": 5.0
+  },
+  "cfg_guidance_mode": {
+    "flag": "--cfg-guidance-mode",
+    "choices": [
+      "independent",
+      "joint",
+      "alternating"
+    ],
+    "default": "independent",
+    "help": "CFG formulation. 'independent': each enabled condition uses its own uncond pass, 'joint': drop all enabled conditions together (2x NFE), 'alternating': alternate enabled condition unconds each step."
+  },
+  "cfg_scale": {
+    "flag": "--cfg-scale",
+    "type": "float",
+    "default": null,
+    "help": "Deprecated. If set, overrides --cfg-scale-text/--cfg-scale-caption/--cfg-scale-speaker."
+  },
+  "cfg_min_t": {
+    "flag": "--cfg-min-t",
+    "type": "float",
+    "default": 0.5
+  },
+  "cfg_max_t": {
+    "flag": "--cfg-max-t",
+    "type": "float",
+    "default": 1.0
+  },
+  "truncation_factor": {
+    "flag": "--truncation-factor",
+    "type": "float",
+    "default": null,
+    "help": "Scale initial Gaussian noise before Euler sampling (e.g., 0.8 flat / 0.9 sharp). Default: disabled."
+  },
+  "rescale_k": {
+    "flag": "--rescale-k",
+    "type": "float",
+    "default": null,
+    "help": "Temporal score rescaling k (Xu et al., 2025). Set together with --rescale-sigma. Default: disabled."
+  },
+  "rescale_sigma": {
+    "flag": "--rescale-sigma",
+    "type": "float",
+    "default": null,
+    "help": "Temporal score rescaling sigma (Xu et al., 2025). Set together with --rescale-k. Default: disabled."
+  },
+  "context_kv_cache": {
+    "flag": "--context-kv-cache",
+    "action": "argparse.BooleanOptionalAction",
+    "default": true,
+    "help": "Precompute per-layer text/speaker context K/V projections for faster sampling (default: enabled)."
+  },
+  "speaker_kv_scale": {
+    "flag": "--speaker-kv-scale",
+    "type": "float",
+    "default": null,
+    "help": "Force-speaker mode: scale speaker K/V projections by this factor (>1 strengthens speaker identity). Default: disabled."
+  },
+  "speaker_kv_min_t": {
+    "flag": "--speaker-kv-min-t",
+    "type": "float",
+    "default": 0.9,
+    "help": "Disable speaker KV scaling after crossing this timestep threshold (applies while t >= value). Default: 0.9."
+  },
+  "speaker_kv_max_layers": {
+    "flag": "--speaker-kv-max-layers",
+    "type": "int",
+    "default": null,
+    "help": "Apply speaker KV scaling only to first N diffusion layers (default: all layers)."
+  },
+  "speaker_uncond_mode": {
+    "flag": "--speaker-uncond-mode",
+    "choices": [
+      "mask",
+      "noise"
+    ],
+    "default": "mask",
+    "help": "Unconditional speaker embedding formulation for speaker-conditioned checkpoints. 'mask': zero out the embedding (default, lower VRAM). 'noise': replace with Gaussian noise of the same stddev as the reference embedding."
+  },
+  "seed": {
+    "flag": "--seed",
+    "type": "int",
+    "default": null,
+    "help": "Sampling seed. If omitted, a random seed is generated per request."
+  },
+  "trim_tail": {
+    "flag": "--trim-tail",
+    "action": "argparse.BooleanOptionalAction",
+    "default": true,
+    "help": "Trim trailing near-zero latent region with Echo-style flattening heuristic (default: enabled)."
+  },
+  "tail_window_size": {
+    "flag": "--tail-window-size",
+    "type": "int",
+    "default": 20
+  },
+  "tail_std_threshold": {
+    "flag": "--tail-std-threshold",
+    "type": "float",
+    "default": 0.05
+  },
+  "tail_mean_threshold": {
+    "flag": "--tail-mean-threshold",
+    "type": "float",
+    "default": 0.1
+  },
+  "show_timings": {
+    "flag": "--show-timings",
+    "action": "argparse.BooleanOptionalAction",
+    "default": true,
+    "help": "Print per-stage timings from post-model-load through latent decode (default: enabled)."
+  },
+  "ref_wav": {
+    "flag": "--ref-wav",
+    "default": null,
+    "help": "Reference waveform path for speaker conditioning."
+  },
+  "ref_wavs": {
+    "flag": "--ref-wavs",
+    "nargs": "+",
+    "default": null,
+    "metavar": "PATH",
+    "help": "Reference waveform paths to encode separately and concatenate in input order before applying the checkpoint's maximum reference length. For v4-Small long-reference cloning, prefer multiple shorter clips from the same speaker; this matches training. A single uninterrupted long recording is accepted but has not been evaluated."
+  },
+  "ref_latent": {
+    "flag": "--ref-latent",
+    "default": null,
+    "help": "Reference latent (.pt) path for speaker conditioning."
+  },
+  "ref_latents": {
+    "flag": "--ref-latents",
+    "nargs": "+",
+    "default": null,
+    "metavar": "PATH",
+    "help": "Reference latent (.pt) paths to concatenate in input order before applying the checkpoint's maximum reference length."
+  },
+  "ref_embed": {
+    "flag": "--ref-embed",
+    "default": null,
+    "help": "Speaker Inversion embedding (.speaker.safetensors) path for speaker conditioning."
+  },
+  "no_ref": {
+    "flag": "--no-ref",
+    "action": "store_true",
+    "help": "Run without speaker reference conditioning. Valid for text-only or text+caption-only inference even when the checkpoint supports speaker conditioning."
+  }
+}

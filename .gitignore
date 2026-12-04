@@ -1,0 +1,37 @@
+# 本机工作区：工程、素材、任务、字体、连接配置与密钥
+.data/
+.data-*/
+# 隔离验收副本与临时脚本输出
+.tmp/
+# 依赖与构建产物
+node_modules/
+.runtime/
+*.tsbuildinfo
+test-results/
+# 本机配置与环境变量
+.env
+.env.*
+workspace.local.json
+# 日志与编辑器 / 系统噪声
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.qoder/
+.trae/
+# Optional ComfyUI Python nodes
+__pycache__/
+*.py[cod]
+
+# Server-side access credentials (also protect custom data directories)
+**/initial-admin-token.txt
+**/access.json
+config/auth/
+**/admin-rotation.pending.json
+**/admin-tokens/
+**/community-receipts/
+**/studio-agent/chats/
+**/studio-agent/workspaces/
+
+# Local acceptance evidence, copies of runtimes and generated exports
+/outputs/

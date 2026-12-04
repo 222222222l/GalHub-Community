@@ -1,0 +1,60 @@
+{
+  "1": {
+    "class_type": "IrodoriModelLoader",
+    "inputs": {
+      "source": "local",
+      "model_name": "Irodori-TTS-v4.1-Anime/int8-weight-only/model.safetensors",
+      "keep_loaded": true,
+      "model_device": "auto",
+      "model_precision": "bf16",
+      "codec_device": "auto",
+      "codec_precision": "fp32",
+      "codec_deterministic_encode": true,
+      "codec_deterministic_decode": true,
+      "compile_model": false,
+      "compile_dynamic": false
+    }
+  },
+  "2": {
+    "class_type": "IrodoriSynthesize",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "text": "約束だよ。明日も、この場所で待っているから。",
+      "caption": "明るく芯のある若い女性。大切な約束を優しく伝える。",
+      "seed": 200,
+      "num_steps": "24",
+      "seconds": "5",
+      "duration_scale": 1.0,
+      "num_candidates": 2,
+      "decode_mode": "batch",
+      "show_timings": true
+    }
+  },
+  "3": {
+    "class_type": "IrodoriSaveWav",
+    "inputs": {
+      "audio": [
+        "2",
+        0
+      ],
+      "receipt_json": [
+        "2",
+        1
+      ],
+      "filename_prefix": "irodori_galgame/03_int8_candidates",
+      "wav_subtype": "PCM_16"
+    }
+  },
+  "90": {
+    "class_type": "PreviewAudio",
+    "inputs": {
+      "audio": [
+        "2",
+        0
+      ]
+    }
+  }
+}

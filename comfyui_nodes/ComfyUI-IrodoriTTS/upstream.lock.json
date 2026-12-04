@@ -1,0 +1,27 @@
+{
+  "repository": "https://github.com/Aratako/Irodori-TTS",
+  "revision": "89f9d8fbd4d51ea019867ee1197725ede1df13c5",
+  "files": {
+    "official_infer.py": "37fd4dae471361f1428625dc7619debd8b86745e71a5a14cddbf251bb4529924",
+    "IRODORI-LICENSE": "dfd47cc99fd79cced8e0cab04ed81f70b3d4f2f475a75746b341671bd3991c00",
+    "irodori_tts/watermark.py": "08c168d596656a66bda985b49b7b1b294f29cf03f57e7e286d263be3fd1327bc",
+    "irodori_tts/lora.py": "4fd3b9ec574a40e3bdf3b263c900329821ee94996e588ce8790dfccc9a25aa23",
+    "irodori_tts/inference_runtime.py": "c07cb7d083000c2251ccaa5074d84232d2ac629742b1a9d725ae7a2c9c6f65e0",
+    "irodori_tts/optim.py": "aa9443535048bf52d1c3238ee2281cb0b91627ff478548ec5efc2c4403d367db",
+    "irodori_tts/text_normalization.py": "00e0d7472aed24dbfed631f2691b8690f376df04c9830107813141c3a7815827",
+    "irodori_tts/config.py": "d012c93d09e24ec49ea8cc3dbbbdbc60ec9f1a1206c317bb9404cde77aa6cfaa",
+    "irodori_tts/speaker_inversion.py": "2fce1857c95307f40ff3ad8fd9434e75d228100c13f9896a7740115f4f1f4a3a",
+    "irodori_tts/progress.py": "8c53f9d8ebe26cc310198c53821d3b7c2ad55858bfb7868240a2a75e937a6128",
+    "irodori_tts/rf.py": "1e6eaf25a04ee99338be64801ef4a749f553a3cc02cc4544f338585bac405c03",
+    "irodori_tts/__init__.py": "153938b2a9643459ffca8c3d29fbad781a25d8896acc3571bd546cdf17de2a7d",
+    "irodori_tts/quantization.py": "6089cd5beeda5a8d65cf5fa62c1d5169ea4fc88eedff302f010ae0e5ab85f4c0",
+    "irodori_tts/dataset.py": "1f3780bb278f533743bbbf9b03b360bbdcdba439f0ac49f54825e52dd071e0bb",
+    "irodori_tts/gradio_emoji_palette.py": "4c1043c89bd19bd1be69e0b3bc8f0f26cef85c9374114bd574e873a62dde9d6d",
+    "irodori_tts/duration.py": "f3679fbdefadccb5a3cd87e46e3e16bcb8e631640d9068e2346cb159b2b95c8c",
+    "irodori_tts/codec.py": "12a9bf9faf04f8983579ba4cb49a2ab5af21a81b8262f1537eeba9b805f402c4",
+    "irodori_tts/tokenizer.py": "981002bf8f89bad1dd319b7873404bfcb4f2e69503b934c2d44e84f88d551c2d",
+    "irodori_tts/meanflow.py": "cbd9549a38a2d085716e2c0c755214c00662fe300b44fecbad920927898c303c",
+    "irodori_tts/model.py": "21f5d3591a8a514db4fd90ee16e6e371a38f94b3038b4d355b19597a23c4e8ed",
+    "irodori_tts/attention.py": "0217bf0d9bab810a68c802fda1909be43fa6156a5991ba87e87fab891c499a30"
+  }
+}

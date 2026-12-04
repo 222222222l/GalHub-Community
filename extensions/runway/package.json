@@ -1,0 +1,9 @@
+{
+  "name": "@galhub/runway",
+  "version": "1.0.0",
+  "type": "module",
+  "keywords": [
+    "galhub-plugin"
+  ],
+  "galhub": "manifest.json"
+}

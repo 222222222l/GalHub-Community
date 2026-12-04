@@ -1,0 +1,114 @@
+{
+  "source": "modelscope-direct",
+  "files": [
+    {
+      "repo": "phasefield-audio/Irodori-TTS-v4.1-Anime",
+      "revision": "6d404122003cb4289d8c0515d9a7b2e02de0aba4",
+      "path": "configuration.json",
+      "destination": "Irodori-TTS-v4.1-Anime/configuration.json",
+      "bytes": 72,
+      "sha256": "30458d769bcf25aa4e8fd30bbde901f817e382a49f7c7da8c4380dd97b616876"
+    },
+    {
+      "repo": "phasefield-audio/Irodori-TTS-v4.1-Anime",
+      "revision": "651ffa0535de144b5f76590a40cdf7615f4267e9",
+      "path": "model.safetensors",
+      "destination": "Irodori-TTS-v4.1-Anime/model.safetensors",
+      "bytes": 3064295596,
+      "sha256": "5630aa0a661930ff678a1d1f1893876e24520f4776d4fcc25ca54e6ab9f41f37"
+    },
+    {
+      "repo": "phasefield-audio/Irodori-TTS-v4.1-Anime",
+      "revision": "ada7d9e24dc19c432b82d23142f4bbb6c3b812a7",
+      "path": "README.md",
+      "destination": "Irodori-TTS-v4.1-Anime/README.md",
+      "bytes": 1011,
+      "sha256": "28bd916a1312c4da901cfaf5bb4476cad5b9b21595e6514b2326707e8c82d773"
+    },
+    {
+      "repo": "phasefield-audio/Irodori-TTS-v4.1-Anime",
+      "revision": "0c6e8a58a601379e028d9dfe9223b0a5746bca0f",
+      "path": "tokenizer/tokenizer.json",
+      "destination": "Irodori-TTS-v4.1-Anime/tokenizer/tokenizer.json",
+      "bytes": 6718495,
+      "sha256": "6a0734cf21c802169defaffe719bc2ef12bb9d0be37e54b61ed27aa89394723d"
+    },
+    {
+      "repo": "phasefield-audio/Irodori-TTS-v4.1-Anime",
+      "revision": "bc18c4813e2c5f76a7ffef9812f10a65b37d678b",
+      "path": "tokenizer/tokenizer_config.json",
+      "destination": "Irodori-TTS-v4.1-Anime/tokenizer/tokenizer_config.json",
+      "bytes": 668,
+      "sha256": "d229a271c64de1a7939d20d3665498e873fa91d5ee2edf135d73ec752cb9c9d3"
+    },
+    {
+      "repo": "Aratako/Semantic-DACVAE-Japanese-32dim",
+      "revision": "2ce57b297fbc735d668e53cedcea02afdd2ff954",
+      "path": "configuration.json",
+      "destination": "Semantic-DACVAE-Japanese-32dim/configuration.json",
+      "bytes": 72,
+      "sha256": "e0d324cb0dedae4a665df7f029aa59c0d6b6ca05d1daf3bc69692dca75fe0fe6"
+    },
+    {
+      "repo": "Aratako/Semantic-DACVAE-Japanese-32dim",
+      "revision": "2ce57b297fbc735d668e53cedcea02afdd2ff954",
+      "path": "README.md",
+      "destination": "Semantic-DACVAE-Japanese-32dim/README.md",
+      "bytes": 5128,
+      "sha256": "105a6541b90e1c7817f2c5012f431ad107fed066aaa35d5b501c6d09d31f99ec"
+    },
+    {
+      "repo": "Aratako/Semantic-DACVAE-Japanese-32dim",
+      "revision": "2ce57b297fbc735d668e53cedcea02afdd2ff954",
+      "path": "weights.pth",
+      "destination": "Semantic-DACVAE-Japanese-32dim/weights.pth",
+      "bytes": 429620065,
+      "sha256": "db120339c5ee7eca1912cdf29bc612b947a0808e69c3cebfb4936b45a762c1d5"
+    },
+    {
+      "repo": "phasefield-audio/Irodori-TTS-v4.1-Anime",
+      "revision": "90f6011899fa67587ea69cf07eb8a45530579110",
+      "path": "int4-weight-only/model.safetensors",
+      "destination": "Irodori-TTS-v4.1-Anime/int4-weight-only/model.safetensors",
+      "bytes": 852031658,
+      "sha256": "db9fef77ef0a5b156e37eb7deed1fa9f4672a583590902e6600f42a915e43a3a",
+      "variant": "int4-weight-only"
+    },
+    {
+      "repo": "phasefield-audio/Irodori-TTS-v4.1-Anime",
+      "revision": "3c8f3f9730e1c33bdfe0a6e32e182b404ec70936",
+      "path": "float8-weight-only/model.safetensors",
+      "destination": "Irodori-TTS-v4.1-Anime/float8-weight-only/model.safetensors",
+      "bytes": 915532914,
+      "sha256": "1101d52a407ac911cd2ccc7e6ca248177c0ed83b85352be0fd262924e3aaa565",
+      "variant": "float8-weight-only"
+    },
+    {
+      "repo": "phasefield-audio/Irodori-TTS-v4.1-Anime",
+      "revision": "60bb4eded7a8b768234de48564882c3dd7576a21",
+      "path": "int8-dynamic/model.safetensors",
+      "destination": "Irodori-TTS-v4.1-Anime/int8-dynamic/model.safetensors",
+      "bytes": 914381258,
+      "sha256": "7bc3f8ebc6234070bf0f7a2f1f91fc784b53f36760b9bc1b352e4c350e4d839d",
+      "variant": "int8-dynamic"
+    },
+    {
+      "repo": "phasefield-audio/Irodori-TTS-v4.1-Anime",
+      "revision": "3abd163028193cbeffd10768b5c4cc18f2adc649",
+      "path": "float8-dynamic/model.safetensors",
+      "destination": "Irodori-TTS-v4.1-Anime/float8-dynamic/model.safetensors",
+      "bytes": 950087258,
+      "sha256": "473270e6257ebc20544bcd6bed46cf93d466530a5afa6d5409fca6fd156e4cb5",
+      "variant": "float8-dynamic"
+    },
+    {
+      "repo": "phasefield-audio/Irodori-TTS-v4.1-Anime",
+      "revision": "192683783298c18d699540374af5c4127771c42f",
+      "path": "int8-weight-only/model.safetensors",
+      "destination": "Irodori-TTS-v4.1-Anime/int8-weight-only/model.safetensors",
+      "bytes": 914316834,
+      "sha256": "8933f931ef2479364748a048c6613e690215afca175b06e4adfb5345eece9b0c",
+      "variant": "int8-weight-only"
+    }
+  ]
+}

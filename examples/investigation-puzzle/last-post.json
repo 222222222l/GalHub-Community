@@ -1,0 +1,28 @@
+{
+  "id": "last-post",
+  "title": "末班邮戳",
+  "premise": "关站前，替一封迟到二十年的信找到收件人。",
+  "pluginId": "investigation-puzzle",
+  "capabilityId": "gameplay.investigation",
+  "version": "1.0.0",
+  "instanceName": "核对邮路",
+  "intro": {
+    "title": "无人认领的信", "location": "旧邮局",
+    "lines": [{"speaker":"narrator","text":"旧邮局今晚关门。信上的地址被雨水冲掉了，只剩半圈蓝色邮戳。值班桌上还摊着当年的投递记录。"}]
+  },
+  "params": {
+    "title": "核对邮路", "roomLabel": "旧邮局值班室",
+    "hotspotName0": "分拣台", "hotspotName1": "值班簿", "hotspotName2": "挂衣钩",
+    "hotspotX0": 22, "hotspotY0": 61, "hotspotX1": 51, "hotspotY1": 33, "hotspotX2": 81, "hotspotY2": 58,
+    "hotspotItem0": "残存邮戳", "hotspotItem1": "投递页", "hotspotItem2": "铜衣牌",
+    "hotspotClue0": "信封上剩下蓝色半圆，边缘隐约有个六字。",
+    "hotspotClue1": "投递页第六栏画着相同的半圆，签收人住在渡口。",
+    "hotspotClue2": "衣牌背面刻着工号，和信封上的字迹不同。",
+    "recipe": "pair01", "combinedItem": "渡口签收地址",
+    "wrongFeedback": "两个印记对不上。线索都还在，可以换一组核对。",
+    "successFeedback": "蓝色半圆严丝合缝。收件人就在渡口！", "exitLabel": "去渡口送信"
+  },
+  "outcomes": {
+    "unlocked": {"title":"迟到的回信","location":"渡口","lines":[{"speaker":"narrator","text":"渡口的老人拆开信，摸到了女儿二十年前夹在信纸里的船票。他从抽屉里取出一张新票，问明早的第一班船几点开。"}]}
+  }
+}

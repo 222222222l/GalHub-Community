@@ -1,0 +1,302 @@
+{
+  "title": "七日照相馆",
+  "logline": "相片会记录七天后的风景。",
+  "premise": "大学毕业后的暑假，玩家回到海边小镇，在照相馆发现一张尚未发生的合照。",
+  "style": "清新、温柔的日式青春奇幻，明亮夏日配色。",
+  "assumptions": [
+    "主角与同伴均为成年人"
+  ],
+  "themes": [
+    "选择与陪伴"
+  ],
+  "worldRules": [
+    "未来照片会随行动变化。"
+  ],
+  "factions": [],
+  "locations": [
+    {
+      "id": "studio",
+      "name": "照相馆",
+      "description": "面向海港的木质照相馆。",
+      "visualPrompt": "summer anime photo studio, sunlight, no people",
+      "mood": "明亮"
+    }
+  ],
+  "characters": [
+    {
+      "id": "aki",
+      "name": "秋",
+      "role": "照相馆继承人",
+      "description": "22 岁，直率却怕失去朋友，希望挽救照相馆。",
+      "appearance": "adult woman, short brown hair, ivory cardigan",
+      "relationships": [
+        {
+          "target": "player",
+          "kind": "旧友",
+          "detail": "曾约定毕业后一起拍照。"
+        }
+      ],
+      "secrets": [
+        "旧相机来自祖母，第二阶段才揭晓。"
+      ]
+    }
+  ],
+  "outline": {
+    "acts": [
+      {
+        "id": "act_1",
+        "title": "阶段1",
+        "goal": "解决阶段1的冲突",
+        "turningPoint": "照片变化暴露选择的代价",
+        "beats": [
+          "发现线索",
+          "共同作出决定"
+        ],
+        "branchChoices": [
+          "一起修复相机",
+          "公开照片"
+        ],
+        "endingSignals": [
+          "bond 与 revealed 改变"
+        ]
+      },
+      {
+        "id": "act_2",
+        "title": "阶段2",
+        "goal": "解决阶段2的冲突",
+        "turningPoint": "照片变化暴露选择的代价",
+        "beats": [
+          "发现线索",
+          "共同作出决定"
+        ],
+        "branchChoices": [
+          "一起修复相机",
+          "公开照片"
+        ],
+        "endingSignals": [
+          "bond 与 revealed 改变"
+        ]
+      },
+      {
+        "id": "act_3",
+        "title": "阶段3",
+        "goal": "解决阶段3的冲突",
+        "turningPoint": "照片变化暴露选择的代价",
+        "beats": [
+          "发现线索",
+          "共同作出决定"
+        ],
+        "branchChoices": [
+          "一起修复相机",
+          "公开照片"
+        ],
+        "endingSignals": [
+          "bond 与 revealed 改变"
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "id": "together",
+        "title": "同框的明天",
+        "condition": "bond >= 5",
+        "summary": "两人共同留在小镇。"
+      },
+      {
+        "id": "farewell",
+        "title": "远行",
+        "condition": "bond < 5",
+        "summary": "告别旧友，保留未来可能。"
+      }
+    ]
+  },
+  "variables": [
+    {
+      "key": "bond",
+      "type": "number",
+      "initial": 0,
+      "description": "与秋的亲密程度"
+    },
+    {
+      "key": "revealed",
+      "type": "boolean",
+      "initial": false,
+      "description": "是否公开未来照片"
+    }
+  ],
+  "entries": [
+    {
+      "id": "rules",
+      "keys": [],
+      "constant": true,
+      "content": "规则：未来照片会因行动而改变。",
+      "comment": "世界规则",
+      "secondaryKeys": [],
+      "position": "before_character",
+      "depth": 2,
+      "order": 100,
+      "priority": 10,
+      "probability": 100,
+      "selective": false,
+      "selectiveLogic": "and_any",
+      "caseSensitive": false,
+      "matchWholeWords": false,
+      "excludeRecursion": true,
+      "preventRecursion": true,
+      "enabled": true
+    },
+    {
+      "id": "studio",
+      "keys": [
+        "照相馆",
+        "相机"
+      ],
+      "content": "照相馆二楼有一扇封闭的小门。",
+      "comment": "地点",
+      "secondaryKeys": [],
+      "position": "before_character",
+      "depth": 2,
+      "order": 101,
+      "priority": 10,
+      "probability": 100,
+      "selective": false,
+      "selectiveLogic": "and_any",
+      "caseSensitive": false,
+      "matchWholeWords": false,
+      "excludeRecursion": true,
+      "preventRecursion": true,
+      "enabled": true
+    },
+    {
+      "id": "aki",
+      "keys": [
+        "秋"
+      ],
+      "content": "秋喜欢苏打水，不喜欢被擅自替她决定。",
+      "comment": "角色",
+      "secondaryKeys": [],
+      "position": "before_character",
+      "depth": 2,
+      "order": 102,
+      "priority": 10,
+      "probability": 100,
+      "selective": false,
+      "selectiveLogic": "and_any",
+      "caseSensitive": false,
+      "matchWholeWords": false,
+      "excludeRecursion": true,
+      "preventRecursion": true,
+      "enabled": true
+    },
+    {
+      "id": "secret",
+      "keys": [
+        "祖母日记"
+      ],
+      "content": "SECRET_NOT_ALWAYS_INJECTED",
+      "comment": "隐藏真相",
+      "secondaryKeys": [],
+      "position": "before_character",
+      "depth": 2,
+      "order": 103,
+      "priority": 10,
+      "probability": 100,
+      "selective": false,
+      "selectiveLogic": "and_any",
+      "caseSensitive": false,
+      "matchWholeWords": false,
+      "excludeRecursion": true,
+      "preventRecursion": true,
+      "enabled": true
+    },
+    {
+      "id": "entry_0",
+      "keys": [
+        "港口"
+      ],
+      "content": "港口关联的独立设定事实。",
+      "comment": "港口",
+      "secondaryKeys": [],
+      "position": "before_character",
+      "depth": 2,
+      "order": 104,
+      "priority": 10,
+      "probability": 100,
+      "selective": false,
+      "selectiveLogic": "and_any",
+      "caseSensitive": false,
+      "matchWholeWords": false,
+      "excludeRecursion": true,
+      "preventRecursion": true,
+      "enabled": true
+    },
+    {
+      "id": "entry_1",
+      "keys": [
+        "毕业"
+      ],
+      "content": "毕业关联的独立设定事实。",
+      "comment": "毕业",
+      "secondaryKeys": [],
+      "position": "before_character",
+      "depth": 2,
+      "order": 105,
+      "priority": 10,
+      "probability": 100,
+      "selective": false,
+      "selectiveLogic": "and_any",
+      "caseSensitive": false,
+      "matchWholeWords": false,
+      "excludeRecursion": true,
+      "preventRecursion": true,
+      "enabled": true
+    },
+    {
+      "id": "entry_2",
+      "keys": [
+        "回家"
+      ],
+      "content": "回家关联的独立设定事实。",
+      "comment": "回家",
+      "secondaryKeys": [],
+      "position": "before_character",
+      "depth": 2,
+      "order": 106,
+      "priority": 10,
+      "probability": 100,
+      "selective": false,
+      "selectiveLogic": "and_any",
+      "caseSensitive": false,
+      "matchWholeWords": false,
+      "excludeRecursion": true,
+      "preventRecursion": true,
+      "enabled": true
+    },
+    {
+      "id": "entry_3",
+      "keys": [
+        "合照"
+      ],
+      "content": "合照关联的独立设定事实。",
+      "comment": "合照",
+      "secondaryKeys": [],
+      "position": "before_character",
+      "depth": 2,
+      "order": 107,
+      "priority": 10,
+      "probability": 100,
+      "selective": false,
+      "selectiveLogic": "and_any",
+      "caseSensitive": false,
+      "matchWholeWords": false,
+      "excludeRecursion": true,
+      "preventRecursion": true,
+      "enabled": true
+    }
+  ],
+  "retrieval": {
+    "scanDepth": 4,
+    "budgetChars": 6000,
+    "maxRecursion": 2
+  }
+}

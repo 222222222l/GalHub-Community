@@ -1,0 +1,9 @@
+{
+  "name": "@galhub/studio-assistant",
+  "version": "1.0.1",
+  "type": "module",
+  "keywords": [
+    "galhub-plugin"
+  ],
+  "galhub": "manifest.json"
+}

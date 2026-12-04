@@ -1,0 +1,89 @@
+{
+  "id": "light-slg",
+  "name": "轻策略调度",
+  "description": "配置资源、行动、条件和结果，按回合结算资源变化并接入剧情分支。",
+  "version": "1.1.0",
+  "engineApiVersion": 1,
+  "format": "gameplay/v1",
+  "platforms": ["*"],
+  "capabilities": [
+    {
+      "id": "gameplay.light-slg",
+      "name": "轻策略调度",
+      "gameplay": {
+        "runtime": "package/v1",
+        "parameters": [
+          {"id":"title","name":"玩法标题","type":"text","default":"资源调度"},
+          {"id":"rounds","name":"回合数","min":1,"max":24,"default":3},
+          {
+            "id":"resources","name":"资源","group":"资源与行动","type":"list","minItems":1,"maxItems":8,
+            "columns":[
+              {"id":"id","name":"资源 ID","type":"text","default":"resource"},
+              {"id":"name","name":"名称","type":"text","default":"新资源"},
+              {"id":"initial","name":"初始值","min":0,"max":9999,"default":0},
+              {"id":"limit","name":"上限","min":1,"max":9999,"default":10}
+            ],
+            "default":[
+              {"id":"stock","name":"储备","initial":3,"limit":10},
+              {"id":"progress","name":"进度","initial":0,"limit":10}
+            ]
+          },
+          {
+            "id":"actions","name":"行动","group":"资源与行动","type":"list","minItems":1,"maxItems":12,
+            "columns":[
+              {"id":"id","name":"行动 ID","type":"text","default":"action"},
+              {"id":"name","name":"名称","type":"text","default":"新行动"}
+            ],
+            "default":[{"id":"collect","name":"增加储备"},{"id":"advance","name":"推进目标"}]
+          },
+          {
+            "id":"changes","name":"行动对资源的增减","group":"资源与行动","type":"list","minItems":0,"maxItems":32,
+            "columns":[
+              {"id":"action","name":"行动 ID","type":"text","ref":"actions","default":"action"},
+              {"id":"resource","name":"资源 ID","type":"text","ref":"resources","default":"resource"},
+              {"id":"delta","name":"变化值","min":-9999,"max":9999,"default":1}
+            ],
+            "default":[
+              {"action":"collect","resource":"stock","delta":2},
+              {"action":"advance","resource":"stock","delta":-2},
+              {"action":"advance","resource":"progress","delta":1}
+            ]
+          },
+          {
+            "id":"actionConditions","name":"行动条件（同一行动的条件须全部满足）","group":"资源与行动","type":"list","minItems":0,"maxItems":32,
+            "columns":[
+              {"id":"action","name":"行动 ID","type":"text","ref":"actions","default":"action"},
+              {"id":"resource","name":"资源 ID","type":"text","ref":"resources","default":"resource"},
+              {"id":"operator","name":"比较","type":"select","default":"gte","choices":[{"id":"gte","name":"至少"},{"id":"lte","name":"至多"},{"id":"eq","name":"等于"}]},
+              {"id":"value","name":"数值","min":0,"max":9999,"default":1}
+            ],
+            "default":[]
+          },
+          {
+            "id":"results","name":"结果（从上到下匹配，最后一项为兜底）","group":"结果与条件","type":"list","minItems":1,"maxItems":12,
+            "columns":[
+              {"id":"id","name":"结果 ID","type":"text","default":"result"},
+              {"id":"name","name":"名称","type":"text","default":"新结果"}
+            ],
+            "default":[{"id":"achieved","name":"目标达成"},{"id":"incomplete","name":"目标未达成"}]
+          },
+          {
+            "id":"resultConditions","name":"结果条件（同一结果的条件须全部满足）","group":"结果与条件","type":"list","minItems":0,"maxItems":32,
+            "columns":[
+              {"id":"result","name":"结果 ID","type":"text","ref":"results","default":"result"},
+              {"id":"resource","name":"资源 ID","type":"text","ref":"resources","default":"resource"},
+              {"id":"operator","name":"比较","type":"select","default":"gte","choices":[{"id":"gte","name":"至少"},{"id":"lte","name":"至多"},{"id":"eq","name":"等于"}]},
+              {"id":"value","name":"数值","min":0,"max":9999,"default":1}
+            ],
+            "default":[{"result":"achieved","resource":"progress","operator":"gte","value":2}]
+          }
+        ],
+        "outcomesParam": "results",
+        "outcomes": [
+          {"id":"achieved","name":"目标达成"},
+          {"id":"incomplete","name":"目标未达成"}
+        ]
+      }
+    }
+  ]
+}

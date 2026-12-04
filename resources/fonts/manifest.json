@@ -1,0 +1,30 @@
+{
+  "fonts": [
+    {
+      "id": "noto-sans-sc",
+      "name": "思源黑体 · Noto Sans SC",
+      "category": "黑体",
+      "filename": "noto-sans-sc.ttf",
+      "licenseFile": "noto-sans-sc-OFL.txt",
+      "license": "SIL Open Font License 1.1",
+      "source": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf",
+      "revision": "23e54b51ddffbc7713c583748e3bd86f62b1fa4a",
+      "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+      "bytes": 17772300,
+      "weight": "100 900"
+    },
+    {
+      "id": "noto-serif-sc",
+      "name": "思源宋体 · Noto Serif SC",
+      "category": "宋体",
+      "filename": "noto-serif-sc.ttf",
+      "licenseFile": "noto-serif-sc-OFL.txt",
+      "license": "SIL Open Font License 1.1",
+      "source": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf",
+      "revision": "23e54b51ddffbc7713c583748e3bd86f62b1fa4a",
+      "sha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+      "bytes": 25125512,
+      "weight": "100 900"
+    }
+  ]
+}

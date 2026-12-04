@@ -1,0 +1,16 @@
+# Agentic-Galhub
+
+This is an independent original project. Do not modify the parent commercial distribution or copy its implementation/assets.
+Runtime: Node.js >=22, native ES modules, built-in HTTP/fetch/test runner, no mandatory third-party dependencies.
+Run: npm start. Verify: npm test and npm run check.
+For interactive acceptance tests that modify project data, use scripts/preview-copy.mjs on an unused port with a copied data directory; distinguish copied data from the original workspace. After completing changes and required verification, restart the main service on port 4310 by default without asking for confirmation (user preference, 2026-10-05). A copied preview is not a substitute for delivering changes to 4310. The former blanket prohibition on restarting the existing service was a Windows permissions workaround and is superseded. Preserve the running service's environment and data directory, avoid interrupting active generation jobs, and verify readiness after restart. After each functional slice passes scripted checks and the user confirms manual acceptance, record the acceptance, commit the scoped changes and push to the tracked remote branch by default (user preference, 2026-11-19). An explicit request can authorize an earlier push.
+Keep model providers behind server/providers.mjs, media workflows behind server/comfy.mjs, and all story mutations in server/engine.mjs.
+Persist durable events before reporting completion. Replay/export never call a model. Never silently substitute demo output on external failure.
+API keys belong only to server-side local config or environment variables; never to exports, browser localStorage, tests, or logs.
+Record implementation and validation gaps in docs/STATUS.md. External model quality requires live evidence, not fixture results.
+
+Project architecture and assistant workflows: agent.md. For this repository's development and isolated live evaluation, use skills/agentic-galhub-dev/SKILL.md. Resolve the actual port from workspace.local.json/environment and verify process identity before stopping a service; the documented default is not proof of ownership. Keep HTTP and assistant publishing on the same build manager and derive task/proposal ownership from the authenticated user, never model input.
+
+## 2026-11-26 — Agent production contract
+
+Plan from versioned gameplay intent, required behaviors, asset/interface contracts and independent acceptance criteria before dispatch. Use the simplest topology: serialize dependent scene/story/state mutations through server/engine.mjs; parallelize only disjoint asset or implementation tasks with explicit read/write ownership, locks and bounded budget. Do not impose one workflow on all genres. A producer cannot accept its own output: use revision-bound runtime evidence and separate review, not model PASS text. Persist task/receipt/checkpoint evidence; reconcile uncertain provider results before retry, expose failure and human handoff. Reuse semantic intent and approved skills via adapters; preserve native, maintainable engine artifacts and existing offline replay/export. See docs/DEVELOPMENT-PLAN.md (2026-11-26) for staged experiments. Preserve current delivery priority and prior manual acceptance; no new engine/runtime is authorized by this guidance alone.

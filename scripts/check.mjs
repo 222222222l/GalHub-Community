@@ -1,0 +1,30 @@
+import { join } from 'node:path';
+import { createApp } from '../server/index.mjs';
+import { createProject, parseModelJson, validateScene, EXAMPLE } from '../server/engine.mjs';
+import { validateWorkflow, materialize } from '../server/comfy.mjs';
+import { extractResponse } from '../server/providers.mjs';
+import { QWEN_EDIT, QWEN_T2I, TEMPLATE_NAMES, loadPromptTemplate } from '../server/prompt-templates.mjs';
+const ok = (condition, message) => { if (!condition) throw new Error(message); };
+const checkDir = process.env.GAL_STUDIO_CHECK_DATA_DIR || process.env.GAL_STUDIO_DATA_DIR || join(process.cwd(), '.tmp', 'check-data');
+const app = await createApp({ dataDir: checkDir, seedExample: false });
+try {
+  const project = await createProject(app.store, EXAMPLE);
+  ok(project.sessions.length === 1 && project.characters.length === 1, 'project creation');
+  const scene = validateScene({ title: '测试镜头', location: '测试站台', lines: [{ speaker: 'narrator', text: '测试对白' }], choices: [{ label: '继续' }, { label: '离开' }], stateDelta: { trust: 1 }, media: {} }, project.characters);
+  ok(scene.lines[0].text === '测试对白', 'scene validation');
+  const fenced = '```json\n' + JSON.stringify(scene) + '\n```';
+  ok(parseModelJson(fenced).title === '测试镜头', 'model JSON fence repair');
+  const workflow = validateWorkflow({ name: '测试背景', kind: 'background', graph: { '1': { class_type: 'CLIPTextEncode', inputs: { text: 'old', clip: ['2', 0] } }, '2': { class_type: 'CheckpointLoaderSimple', inputs: { ckpt_name: 'model.safetensors' } } }, bindings: [{ node: '1', input: 'text', source: 'prompt' }] });
+  ok(materialize(workflow, { prompt: 'new', negative: '', seed: 1, reference: '' })['1'].inputs.text === 'new', 'workflow materialization');
+  ok(extractResponse('openai-chat', { choices: [{ message: { content: 'ok' }, finish_reason: 'stop' }], usage: { total_tokens: 1 } }).text === 'ok', 'OpenAI response extraction');
+  ok(extractResponse('anthropic', { content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn' }).text === 'ok', 'Anthropic response extraction');
+  ok(extractResponse('gemini', { candidates: [{ content: { parts: [{ text: 'ok' }] }, finishReason: 'STOP' }] }).text === 'ok', 'Gemini response extraction');
+  const templates = {};
+  for (const name of TEMPLATE_NAMES) templates[name] = await loadPromptTemplate(name);
+  ok(templates[QWEN_T2I].includes('"rewritten_prompt"') && templates[QWEN_T2I].includes('wh_ratio'), 'official t2i template keeps its JSON contract');
+  ok(templates[QWEN_EDIT].includes('ratio_follow') && templates[QWEN_EDIT].includes('<image1>'), 'official edit template keeps its image tags and ratio contract');
+  ok(templates.runtime.includes('rewritten_prompt') && templates.runtime.includes('negative'), 'runtime addendum declares the runtime envelope');
+  ok(templates.runtimeNoNegative.includes('negative'), 'no-negative-channel addendum present');
+  console.log('prompt templates: ' + Object.entries(templates).map(([k, v]) => k + '=' + v.length + 'B').join(' '));
+  console.log('offline contracts: pass');
+} finally { app.queue.stop(); }

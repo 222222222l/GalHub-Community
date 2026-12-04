@@ -1,0 +1,25 @@
+{
+  "id": "elevenlabs",
+  "name": "ElevenLabs 音频",
+  "description": "通过自己的 API 连接使用ElevenLabs 音频。",
+  "version": "1.0.0",
+  "engineApiVersion": 1,
+  "entry": "index.mjs",
+  "platforms": [
+    "*"
+  ],
+  "capabilities": [
+    {
+      "id": "media.elevenlabs-speech",
+      "name": "ElevenLabs 音频"
+    },
+    {
+      "id": "media.elevenlabs-sfx",
+      "name": "ElevenLabs 音频"
+    },
+    {
+      "id": "media.elevenlabs-music",
+      "name": "ElevenLabs 音频"
+    }
+  ]
+}

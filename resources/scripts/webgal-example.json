@@ -1,0 +1,26 @@
+{
+  "format": "studio-webgal-source",
+  "version": 1,
+  "document": {
+    "version": 1,
+    "entry": "game/scene/start.txt",
+    "speakers": [
+      "旁白"
+    ],
+    "files": [
+      {
+        "path": "game/scene/start.txt",
+        "text": "; WebGAL 场景，分号之后为注释\nsetVar:trust=0;\n旁白:车站的灯亮了。;\nchoose:等待:wait.txt|离开:leave.txt;\n"
+      },
+      {
+        "path": "game/scene/wait.txt",
+        "text": "setVar:trust=trust+1;\nlabel:arrival;\n旁白:你决定等下一班车。;\nend;\n"
+      },
+      {
+        "path": "game/scene/leave.txt",
+        "text": "旁白:你向海边走去。;\nend;\n"
+      }
+    ],
+    "resources": []
+  }
+}

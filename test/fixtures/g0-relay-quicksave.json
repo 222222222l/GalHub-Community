@@ -1,0 +1,22 @@
+{
+  "sessionId": "a7cd34a5-71cb-42e0-ade1-cc234f5679bd",
+  "index": 0,
+  "line": 0,
+  "mechanicsState": {
+    "values": {
+      "power": 5,
+      "signal": 2
+    },
+    "applied": [
+      "892a8d61-6044-419b-9a7b-abb36b682ef6/04270d01-822e-4999-a5a9-62da6c1249c1/enter/",
+      "892a8d61-6044-419b-9a7b-abb36b682ef6/04270d01-822e-4999-a5a9-62da6c1249c1/choice/1",
+      "a7cd34a5-71cb-42e0-ade1-cc234f5679bd/a942da83-adb5-4ad4-97cf-13ab7022a8df/enter/"
+    ],
+    "fired": [
+      "radio"
+    ],
+    "ending": null
+  },
+  "savedAt": 1795327176785,
+  "at": "2026/11/22 13:59:36"
+}

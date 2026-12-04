@@ -1,0 +1,60 @@
+{
+  "1": {
+    "class_type": "IrodoriModelLoader",
+    "inputs": {
+      "source": "local",
+      "model_name": "Irodori-TTS-v4.1-Anime/model.safetensors",
+      "keep_loaded": true,
+      "model_device": "auto",
+      "model_precision": "fp32",
+      "codec_device": "auto",
+      "codec_precision": "fp32",
+      "codec_deterministic_encode": true,
+      "codec_deterministic_decode": true,
+      "compile_model": false,
+      "compile_dynamic": false
+    }
+  },
+  "2": {
+    "class_type": "IrodoriSynthesize",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "text": "おかえり。ずっと、あなたを待っていたんだよ。",
+      "caption": "穏やかで優しい若い女性。親しい相手に、安心した声で語りかける。",
+      "seed": 43,
+      "num_steps": "none",
+      "seconds": "none",
+      "duration_scale": 1.0,
+      "num_candidates": 1,
+      "decode_mode": "sequential",
+      "show_timings": true
+    }
+  },
+  "3": {
+    "class_type": "IrodoriSaveWav",
+    "inputs": {
+      "audio": [
+        "2",
+        0
+      ],
+      "receipt_json": [
+        "2",
+        1
+      ],
+      "filename_prefix": "irodori_galgame/01_welcome",
+      "wav_subtype": "PCM_16"
+    }
+  },
+  "90": {
+    "class_type": "PreviewAudio",
+    "inputs": {
+      "audio": [
+        "2",
+        0
+      ]
+    }
+  }
+}

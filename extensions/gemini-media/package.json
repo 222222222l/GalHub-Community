@@ -1,0 +1,9 @@
+{
+  "name": "@galhub/gemini-media",
+  "version": "1.0.0",
+  "type": "module",
+  "keywords": [
+    "galhub-plugin"
+  ],
+  "galhub": "manifest.json"
+}

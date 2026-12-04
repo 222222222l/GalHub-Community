@@ -1,0 +1,117 @@
+{
+  "id": "turn-holdout",
+  "name": "回合制对抗",
+  "description": "配置双方单位、行动效果和目标规则，并把退场或回合上限连接到剧情。",
+  "version": "1.1.0",
+  "engineApiVersion": 1,
+  "format": "gameplay/v1",
+  "platforms": ["*"],
+  "capabilities": [
+    {
+      "id": "gameplay.holdout",
+      "name": "回合制对抗",
+      "gameplay": {
+        "runtime": "package/v1",
+        "parameters": [
+          {"group": "面板与回合", "id": "title", "name": "面板标题", "type": "text", "default": "回合制对抗"},
+          {"group": "面板与回合", "id": "allyLabel", "name": "玩家阵营名称", "type": "text", "default": "我方"},
+          {"group": "面板与回合", "id": "foeLabel", "name": "对手阵营名称", "type": "text", "default": "对方"},
+          {"group": "面板与回合", "id": "rounds", "name": "回合上限", "min": 1, "max": 50, "default": 3},
+          {
+            "group": "单位",
+            "id": "allies",
+            "name": "我方单位",
+            "type": "list",
+            "minItems": 1,
+            "maxItems": 12,
+            "columns": [
+              {"id": "name", "name": "名称", "type": "text", "default": "我方单位"},
+              {"id": "hp", "name": "生命值", "min": 1, "max": 999, "default": 10},
+              {"id": "ap", "name": "每回合行动点", "min": 1, "max": 99, "default": 2}
+            ],
+            "default": [
+              {"name": "我方单位", "hp": 10, "ap": 2}
+            ]
+          },
+          {
+            "group": "单位",
+            "id": "foes",
+            "name": "对方单位",
+            "type": "list",
+            "minItems": 1,
+            "maxItems": 12,
+            "columns": [
+              {"id": "name", "name": "名称", "type": "text", "default": "对方单位"},
+              {"id": "hp", "name": "生命值", "min": 1, "max": 999, "default": 8},
+              {"id": "damage", "name": "每回合攻击威力", "min": 0, "max": 999, "default": 2}
+            ],
+            "default": [
+              {"name": "对方单位", "hp": 8, "damage": 2}
+            ]
+          },
+          {
+            "group": "我方行动",
+            "id": "moves",
+            "name": "行动列表",
+            "type": "list",
+            "minItems": 1,
+            "maxItems": 12,
+            "columns": [
+              {"id": "name", "name": "行动名称", "type": "text", "default": "攻击"},
+              {
+                "id": "effect",
+                "name": "效果",
+                "type": "select",
+                "choices": [
+                  {"id": "damage", "name": "扣除生命"},
+                  {"id": "guard", "name": "减免伤害"},
+                  {"id": "restore", "name": "恢复生命"}
+                ],
+                "default": "damage"
+              },
+              {
+                "id": "target",
+                "name": "可选目标",
+                "type": "select",
+                "choices": [
+                  {"id": "foe", "name": "对方"},
+                  {"id": "ally", "name": "任意我方单位"},
+                  {"id": "self", "name": "自身"}
+                ],
+                "default": "foe"
+              },
+              {"id": "amount", "name": "效果数值", "min": 1, "max": 999, "default": 2},
+              {"id": "cost", "name": "行动点消耗", "min": 1, "max": 99, "default": 1},
+              {"id": "stock", "name": "共享资源消耗", "min": 0, "max": 99, "default": 0}
+            ],
+            "default": [
+              {"name": "攻击", "effect": "damage", "target": "foe", "amount": 2, "cost": 1, "stock": 0},
+              {"name": "防御", "effect": "guard", "target": "self", "amount": 2, "cost": 1, "stock": 0},
+              {"name": "恢复", "effect": "restore", "target": "ally", "amount": 3, "cost": 1, "stock": 1}
+            ]
+          },
+          {"group": "我方行动", "id": "stockLabel", "name": "共享资源名称", "type": "text", "default": "补给"},
+          {"group": "我方行动", "id": "stock", "name": "共享资源初始数量", "min": 0, "max": 99, "default": 2},
+          {"group": "对方行动", "id": "foeMove", "name": "对方行动名称", "type": "text", "default": "攻击"},
+          {
+            "group": "对方行动",
+            "id": "policy",
+            "name": "对方选择目标",
+            "type": "select",
+            "choices": [
+              {"id": "weak", "name": "优先最低生命"},
+              {"id": "front", "name": "优先队列首位"},
+              {"id": "rotate", "name": "轮换目标"}
+            ],
+            "default": "weak"
+          }
+        ],
+        "outcomes": [
+          {"id": "victory", "name": "对方全部退场"},
+          {"id": "held", "name": "达到回合上限"},
+          {"id": "defeat", "name": "我方全部退场"}
+        ]
+      }
+    }
+  ]
+}

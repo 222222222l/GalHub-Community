@@ -1,0 +1,54 @@
+{
+  "id": "investigation-puzzle",
+  "name": "调查解谜",
+  "description": "在平面图上设置三个调查热点，组合两件道具，解锁剧情出口。",
+  "version": "1.0.0",
+  "engineApiVersion": 1,
+  "format": "gameplay/v1",
+  "platforms": ["*"],
+  "capabilities": [
+    {
+      "id": "gameplay.investigation",
+      "name": "调查解谜",
+      "gameplay": {
+        "runtime": "package/v1",
+        "parameters": [
+          {"group": "地图", "id": "title", "name": "调查标题", "type": "text", "default": "调查封存室"},
+          {"group": "地图", "id": "roomLabel", "name": "平面图名称", "type": "text", "default": "封存室平面图"},
+          {"group": "热点 1", "id": "hotspotName0", "name": "名称", "type": "text", "default": "值班桌"},
+          {"group": "热点 1", "id": "hotspotX0", "name": "水平位置（%）", "min": 0, "max": 100, "default": 21},
+          {"group": "热点 1", "id": "hotspotY0", "name": "垂直位置（%）", "min": 0, "max": 100, "default": 29},
+          {"group": "热点 1", "id": "hotspotClue0", "name": "发现的线索", "type": "text", "default": "值班桌的抽屉里夹着一片带齿的铜片。"},
+          {"group": "热点 1", "id": "hotspotItem0", "name": "获得的道具", "type": "text", "default": "齿形铜片"},
+          {"group": "热点 2", "id": "hotspotName1", "name": "名称", "type": "text", "default": "维修柜"},
+          {"group": "热点 2", "id": "hotspotX1", "name": "水平位置（%）", "min": 0, "max": 100, "default": 78},
+          {"group": "热点 2", "id": "hotspotY1", "name": "垂直位置（%）", "min": 0, "max": 100, "default": 25},
+          {"group": "热点 2", "id": "hotspotClue1", "name": "发现的线索", "type": "text", "default": "维修柜里有一个钥匙柄，柄头有一道插槽。"},
+          {"group": "热点 2", "id": "hotspotItem1", "name": "获得的道具", "type": "text", "default": "钥匙柄"},
+          {"group": "热点 3", "id": "hotspotName2", "name": "名称", "type": "text", "default": "挂钟"},
+          {"group": "热点 3", "id": "hotspotX2", "name": "水平位置（%）", "min": 0, "max": 100, "default": 55},
+          {"group": "热点 3", "id": "hotspotY2", "name": "垂直位置（%）", "min": 0, "max": 100, "default": 72},
+          {"group": "热点 3", "id": "hotspotClue2", "name": "发现的线索", "type": "text", "default": "挂钟停了，钟壳里滚出一枚垫圈。"},
+          {"group": "热点 3", "id": "hotspotItem2", "name": "获得的道具", "type": "text", "default": "垫圈"},
+          {
+            "group": "组合与出口",
+            "id": "recipe",
+            "name": "正确组合的道具来源",
+            "type": "select",
+            "choices": [
+              {"id": "pair01", "name": "热点 1 和 2"},
+              {"id": "pair02", "name": "热点 1 和 3"},
+              {"id": "pair12", "name": "热点 2 和 3"}
+            ],
+            "default": "pair01"
+          },
+          {"group": "组合与出口", "id": "combinedItem", "name": "组合产物", "type": "text", "default": "铜钥匙"},
+          {"group": "组合与出口", "id": "wrongFeedback", "name": "错配提示", "type": "text", "default": "这两件道具无法组合。请选择另一对道具。"},
+          {"group": "组合与出口", "id": "successFeedback", "name": "解锁提示", "type": "text", "default": "你拼好了一把铜钥匙，可以打开封存室的门。"},
+          {"group": "组合与出口", "id": "exitLabel", "name": "出口按钮", "type": "text", "default": "离开封存室"}
+        ],
+        "outcomes": [{"id": "unlocked", "name": "解锁后离开"}]
+      }
+    }
+  ]
+}

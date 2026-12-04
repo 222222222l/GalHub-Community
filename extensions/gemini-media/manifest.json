@@ -1,0 +1,17 @@
+{
+  "id": "gemini-media",
+  "name": "Gemini 生图",
+  "description": "通过自己的 API 连接使用Gemini 生图。",
+  "version": "1.0.0",
+  "engineApiVersion": 1,
+  "entry": "index.mjs",
+  "platforms": [
+    "*"
+  ],
+  "capabilities": [
+    {
+      "id": "media.gemini-image",
+      "name": "Gemini 生图"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+import {Store} from '../server/store.mjs';import {runWorkspaceTool} from '../server/agent-tools.mjs';
+const args=process.argv.slice(2),get=k=>args[args.indexOf(k)+1];const store=new Store(get('--data-dir'));await store.init();const command=args.find(a=>['project','workflows','assets','write-note'].includes(a))||'project';console.log(JSON.stringify(await runWorkspaceTool(store,get('--project'),command,{text:get('--text')||''}),null,2));

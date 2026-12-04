@@ -1,0 +1,29 @@
+{
+  "id": "live2d-studio",
+  "name": "Live2D 动态立绘制作",
+  "description": "PSD 导入、参数编辑、分层生成和摄像头追踪。",
+  "version": "1.0.0",
+  "engineApiVersion": 1,
+  "entry": "index.mjs",
+  "platforms": [
+    "*"
+  ],
+  "capabilities": [
+    {
+      "id": "live2d.author",
+      "name": "动态立绘编辑器"
+    }
+  ],
+  "assets": [
+    "live2d.mjs",
+    "live2d.css",
+    "face_mesh/face_mesh.binarypb",
+    "face_mesh/face_mesh.js",
+    "face_mesh/face_mesh_solution_packed_assets.data",
+    "face_mesh/face_mesh_solution_packed_assets_loader.js",
+    "face_mesh/face_mesh_solution_simd_wasm_bin.js",
+    "face_mesh/face_mesh_solution_simd_wasm_bin.wasm",
+    "face_mesh/LICENSE",
+    "face_mesh/NOTICE.md"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "signal-calibration",
+  "name": "信标校准",
+  "version": "1.0.0",
+  "engineApiVersion": 1,
+  "format": "gameplay/v1",
+  "platforms": ["*"],
+  "capabilities": [{
+    "id": "gameplay.calibration",
+    "name": "信标校准",
+    "gameplay": {
+      "runtime": "actions/v1",
+      "parameters": [{"id":"target","name":"目标次数","min":1,"max":99,"default":3}],
+      "state": [{"id":"charge","name":"校准进度","initial":0,"maxParam":"target"}],
+      "actions": [{"id":"pulse","name":"校准一次","updates":[{"field":"charge","add":1}]}],
+      "outcomes": [{"id":"ready","name":"校准完成","when":{"field":"charge","gteParam":"target"}}]
+    }
+  }]
+}

@@ -1,0 +1,21 @@
+# Install in a ComfyUI environment with torch + torchaudio >= 2.10 already working.
+# No Torch replacement is requested by this node package.
+transformers>=5.12.1,<6
+safetensors>=0.7.0
+huggingface-hub>=0.34.0
+peft>=0.18.0
+numpy>=1.26,<2
+librosa>=0.11,<1
+soundfile>=0.12
+scipy>=1.11
+pyyaml>=6
+pyaml>=24.4
+pydub>=0.25
+Flask>=2.2
+einops
+argbind>=0.3.7
+descript-audiotools>=0.7.2
+# Official dependencies pinned to the upstream lock and source.
+dacvae @ git+https://github.com/facebookresearch/dacvae@414c20785fc3a28373073ea8ef7a1316eeeaca6e
+silentcipher @ git+https://github.com/SesameAILabs/silentcipher@d46d7d0893a583d8968ab3a6626e2289faec9152
+# Quantized checkpoints additionally require a torchao build compatible with your Torch.

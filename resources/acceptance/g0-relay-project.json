@@ -1,0 +1,481 @@
+{
+  "id": "98ce08a7-b3fa-49b8-9786-7a7b927f6114",
+  "schemaVersion": 1,
+  "revision": 4,
+  "title": "G0 · 山口中继站",
+  "premise": "修复中继电台并发出求援信号。",
+  "style": "",
+  "characters": [],
+  "worldbook": null,
+  "createdAt": "2026-11-22T05:58:54.712Z",
+  "updatedAt": "2026-11-22T05:58:54.721Z",
+  "sessions": [
+    {
+      "id": "892a8d61-6044-419b-9a7b-abb36b682ef6",
+      "name": "初始世界线",
+      "parentId": null,
+      "events": [
+        {
+          "id": "4b2f8413-50cc-4e00-8ef5-9d11afaff098",
+          "seq": 1,
+          "at": "2026-11-22T05:58:54.715Z",
+          "type": "turn.committed",
+          "data": {
+            "id": "04270d01-822e-4999-a5a9-62da6c1249c1",
+            "action": "作者编写",
+            "seed": 654453773,
+            "scene": {
+              "continuation": true,
+              "title": "停电的值班室",
+              "location": "山口中继站",
+              "lines": [
+                {
+                  "speaker": "narrator",
+                  "text": "电台熄着。桌下还放着一块备用电池。"
+                }
+              ],
+              "choices": [
+                {
+                  "id": "1",
+                  "label": "接通备用电源"
+                },
+                {
+                  "id": "2",
+                  "label": "就地等待"
+                }
+              ],
+              "ending": null,
+              "stateDelta": {},
+              "media": {},
+              "chapter": "停电的值班室"
+            },
+            "provenance": {
+              "provider": "author",
+              "model": null
+            },
+            "createdAt": "2026-11-22T05:58:54.715Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a7cd34a5-71cb-42e0-ade1-cc234f5679bd",
+      "name": "中继台",
+      "parentId": "892a8d61-6044-419b-9a7b-abb36b682ef6",
+      "forkAt": -1,
+      "forkTurnId": null,
+      "removedAssets": [],
+      "events": [
+        {
+          "id": "3a862efa-d9a6-4bd3-bb4b-a0c75ddec808",
+          "seq": 1,
+          "at": "2026-11-22T05:58:54.717Z",
+          "type": "branch.snapshot",
+          "data": {
+            "frames": [],
+            "state": {}
+          }
+        },
+        {
+          "id": "5f4e745e-2a92-4fd3-ad15-a2f7a7ef560e",
+          "seq": 2,
+          "at": "2026-11-22T05:58:54.719Z",
+          "type": "turn.committed",
+          "data": {
+            "id": "a942da83-adb5-4ad4-97cf-13ab7022a8df",
+            "action": "作者编写",
+            "seed": 1111365452,
+            "scene": {
+              "continuation": true,
+              "title": "中继台",
+              "location": "山口中继站",
+              "lines": [
+                {
+                  "speaker": "narrator",
+                  "text": "绿灯亮了两格。可以试着发送求援信号了。"
+                }
+              ],
+              "choices": [
+                {
+                  "id": "1",
+                  "label": "发送求援"
+                },
+                {
+                  "id": "2",
+                  "label": "关闭电台"
+                }
+              ],
+              "ending": null,
+              "stateDelta": {},
+              "media": {},
+              "chapter": "中继台"
+            },
+            "provenance": {
+              "provider": "author",
+              "model": null
+            },
+            "createdAt": "2026-11-22T05:58:54.719Z"
+          }
+        }
+      ]
+    }
+  ],
+  "mechanics": {
+    "enabled": true,
+    "stats": [
+      {
+        "key": "power",
+        "name": "电量",
+        "min": 0,
+        "max": 5,
+        "initial": 2,
+        "visible": true
+      },
+      {
+        "key": "signal",
+        "name": "信号",
+        "min": 0,
+        "max": 3,
+        "initial": 0,
+        "visible": true
+      }
+    ],
+    "changes": [
+      {
+        "id": "connect",
+        "name": "connect",
+        "enabled": true,
+        "event": "choice",
+        "sessionId": "892a8d61-6044-419b-9a7b-abb36b682ef6",
+        "turnId": "04270d01-822e-4999-a5a9-62da6c1249c1",
+        "choiceId": "1",
+        "updates": [
+          {
+            "key": "power",
+            "operation": "add",
+            "value": 9
+          },
+          {
+            "key": "signal",
+            "operation": "add",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "wait",
+        "name": "wait",
+        "enabled": true,
+        "event": "choice",
+        "sessionId": "892a8d61-6044-419b-9a7b-abb36b682ef6",
+        "turnId": "04270d01-822e-4999-a5a9-62da6c1249c1",
+        "choiceId": "2",
+        "updates": [
+          {
+            "key": "power",
+            "operation": "set",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "relay",
+        "name": "relay",
+        "enabled": true,
+        "event": "enter",
+        "sessionId": "a7cd34a5-71cb-42e0-ade1-cc234f5679bd",
+        "turnId": "a942da83-adb5-4ad4-97cf-13ab7022a8df",
+        "updates": [
+          {
+            "key": "signal",
+            "operation": "add",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "send",
+        "name": "send",
+        "enabled": true,
+        "event": "choice",
+        "sessionId": "a7cd34a5-71cb-42e0-ade1-cc234f5679bd",
+        "turnId": "a942da83-adb5-4ad4-97cf-13ab7022a8df",
+        "choiceId": "1",
+        "updates": [
+          {
+            "key": "power",
+            "operation": "add",
+            "value": -9
+          },
+          {
+            "key": "signal",
+            "operation": "add",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "stop",
+        "name": "stop",
+        "enabled": true,
+        "event": "choice",
+        "sessionId": "a7cd34a5-71cb-42e0-ade1-cc234f5679bd",
+        "turnId": "a942da83-adb5-4ad4-97cf-13ab7022a8df",
+        "choiceId": "2",
+        "updates": [
+          {
+            "key": "power",
+            "operation": "set",
+            "value": 0
+          }
+        ]
+      }
+    ],
+    "triggers": [
+      {
+        "id": "radio",
+        "name": "radio",
+        "enabled": true,
+        "match": "all",
+        "conditions": [
+          {
+            "key": "power",
+            "operator": "eq",
+            "value": 5
+          },
+          {
+            "key": "signal",
+            "operator": "eq",
+            "value": 1
+          }
+        ],
+        "target": {
+          "sessionId": "a7cd34a5-71cb-42e0-ade1-cc234f5679bd",
+          "turnId": "a942da83-adb5-4ad4-97cf-13ab7022a8df"
+        }
+      },
+      {
+        "id": "heard",
+        "name": "heard",
+        "enabled": true,
+        "match": "all",
+        "conditions": [
+          {
+            "key": "power",
+            "operator": "eq",
+            "value": 0
+          },
+          {
+            "key": "signal",
+            "operator": "eq",
+            "value": 3
+          }
+        ],
+        "ending": "救援已应答"
+      },
+      {
+        "id": "silent",
+        "name": "silent",
+        "enabled": true,
+        "match": "all",
+        "conditions": [
+          {
+            "key": "power",
+            "operator": "eq",
+            "value": 0
+          },
+          {
+            "key": "signal",
+            "operator": "lt",
+            "value": 3
+          }
+        ],
+        "ending": "静默守候"
+      }
+    ]
+  },
+  "projectEvents": [
+    {
+      "id": "80c82a6b-d26a-42d4-ad91-0a5d76dd5b15",
+      "seq": 1,
+      "at": "2026-11-22T05:58:54.721Z",
+      "type": "mechanics.configured",
+      "data": {
+        "config": {
+          "enabled": true,
+          "stats": [
+            {
+              "key": "power",
+              "name": "电量",
+              "min": 0,
+              "max": 5,
+              "initial": 2,
+              "visible": true
+            },
+            {
+              "key": "signal",
+              "name": "信号",
+              "min": 0,
+              "max": 3,
+              "initial": 0,
+              "visible": true
+            }
+          ],
+          "changes": [
+            {
+              "id": "connect",
+              "name": "connect",
+              "enabled": true,
+              "event": "choice",
+              "sessionId": "892a8d61-6044-419b-9a7b-abb36b682ef6",
+              "turnId": "04270d01-822e-4999-a5a9-62da6c1249c1",
+              "choiceId": "1",
+              "updates": [
+                {
+                  "key": "power",
+                  "operation": "add",
+                  "value": 9
+                },
+                {
+                  "key": "signal",
+                  "operation": "add",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "id": "wait",
+              "name": "wait",
+              "enabled": true,
+              "event": "choice",
+              "sessionId": "892a8d61-6044-419b-9a7b-abb36b682ef6",
+              "turnId": "04270d01-822e-4999-a5a9-62da6c1249c1",
+              "choiceId": "2",
+              "updates": [
+                {
+                  "key": "power",
+                  "operation": "set",
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "id": "relay",
+              "name": "relay",
+              "enabled": true,
+              "event": "enter",
+              "sessionId": "a7cd34a5-71cb-42e0-ade1-cc234f5679bd",
+              "turnId": "a942da83-adb5-4ad4-97cf-13ab7022a8df",
+              "updates": [
+                {
+                  "key": "signal",
+                  "operation": "add",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "id": "send",
+              "name": "send",
+              "enabled": true,
+              "event": "choice",
+              "sessionId": "a7cd34a5-71cb-42e0-ade1-cc234f5679bd",
+              "turnId": "a942da83-adb5-4ad4-97cf-13ab7022a8df",
+              "choiceId": "1",
+              "updates": [
+                {
+                  "key": "power",
+                  "operation": "add",
+                  "value": -9
+                },
+                {
+                  "key": "signal",
+                  "operation": "add",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "id": "stop",
+              "name": "stop",
+              "enabled": true,
+              "event": "choice",
+              "sessionId": "a7cd34a5-71cb-42e0-ade1-cc234f5679bd",
+              "turnId": "a942da83-adb5-4ad4-97cf-13ab7022a8df",
+              "choiceId": "2",
+              "updates": [
+                {
+                  "key": "power",
+                  "operation": "set",
+                  "value": 0
+                }
+              ]
+            }
+          ],
+          "triggers": [
+            {
+              "id": "radio",
+              "name": "radio",
+              "enabled": true,
+              "match": "all",
+              "conditions": [
+                {
+                  "key": "power",
+                  "operator": "eq",
+                  "value": 5
+                },
+                {
+                  "key": "signal",
+                  "operator": "eq",
+                  "value": 1
+                }
+              ],
+              "target": {
+                "sessionId": "a7cd34a5-71cb-42e0-ade1-cc234f5679bd",
+                "turnId": "a942da83-adb5-4ad4-97cf-13ab7022a8df"
+              }
+            },
+            {
+              "id": "heard",
+              "name": "heard",
+              "enabled": true,
+              "match": "all",
+              "conditions": [
+                {
+                  "key": "power",
+                  "operator": "eq",
+                  "value": 0
+                },
+                {
+                  "key": "signal",
+                  "operator": "eq",
+                  "value": 3
+                }
+              ],
+              "ending": "救援已应答"
+            },
+            {
+              "id": "silent",
+              "name": "silent",
+              "enabled": true,
+              "match": "all",
+              "conditions": [
+                {
+                  "key": "power",
+                  "operator": "eq",
+                  "value": 0
+                },
+                {
+                  "key": "signal",
+                  "operator": "lt",
+                  "value": 3
+                }
+              ],
+              "ending": "静默守候"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

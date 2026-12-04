@@ -1,0 +1,48 @@
+{
+  "id": "light-slg",
+  "title": "潮汐前哨",
+  "premise": "潮峰前只剩三班和一支班组。北堤要守住码头，信号灯要引渡船进港。",
+  "pluginId": "light-slg",
+  "capabilityId": "gameplay.light-slg",
+  "version": "1.0.0",
+  "instanceName": "潮汐前哨调度",
+  "params": {
+    "watches": 3,
+    "supplies": 4,
+    "levee": 1,
+    "beacon": 0,
+    "repairCost": 3,
+    "repairGain": 2,
+    "lightCost": 2,
+    "lightGain": 2,
+    "gatherGain": 2,
+    "leveeGoal": 3,
+    "beaconGoal": 2
+  },
+  "intro": {
+    "title": "北堤交班",
+    "location": "潮汐前哨 · 北堤",
+    "lines": [
+      {"speaker":"narrator","text":"潮水淹过了北堤的第一级石阶。离潮峰还有三班，港里只剩一支能出勤的班组。"},
+      {"speaker":"narrator","text":"潮峰来时，堤防至少要有 3，信号至少要有 2。堤防护住码头，灯给渡船指路。"},
+      {"speaker":"narrator","text":"每班先调配一种行动，再交班结算。显示的补给变动已计入本班消耗。"}
+    ]
+  },
+  "outcomes": {
+    "open": {
+      "title": "今夜照常靠岸",
+      "location": "潮汐前哨 · 渡口",
+      "lines": [{"speaker":"narrator","text":"灯光领着渡船绕过浅滩。船一靠上北堤，阿澄就把第一根缆绳递给了等待的居民。天亮前，他们全都到了对岸。"}]
+    },
+    "shelter": {
+      "title": "堤内的灯",
+      "location": "潮汐前哨 · 堤内仓库",
+      "lines": [{"speaker":"narrator","text":"北堤守住了，海上的渡船却看不见进港航道。阿澄在仓库门口贴上避难名单。居民在这里等到了天亮。"}]
+    },
+    "retreat": {
+      "title": "沿坡上行",
+      "location": "潮汐前哨 · 山路",
+      "lines": [{"speaker":"narrator","text":"浪头翻过北堤，低处的栈桥失去了立足点。阿澄把人带上山路。天亮时，他们从高处辨认自己曾经的码头。"}]
+    }
+  }
+}

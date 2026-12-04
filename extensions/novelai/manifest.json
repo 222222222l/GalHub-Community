@@ -1,0 +1,20 @@
+{
+  "id": "novelai",
+  "name": "NovelAI 生图与额度",
+  "description": "NAI V5 High / Medium 文生图、流式结果与额度查询。",
+  "version": "1.0.0",
+  "engineApiVersion": 1,
+  "entry": "index.mjs",
+  "platforms": [
+    "*"
+  ],
+  "capabilities": [
+    {
+      "id": "media.novelai-image",
+      "name": "NovelAI V5"
+    }
+  ],
+  "assets": [
+    "quota.mjs"
+  ]
+}

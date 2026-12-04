@@ -1,0 +1,36 @@
+{
+  "id": "media-trim",
+  "name": "音视频裁切",
+  "description": "试听或预览截取范围，保留源素材并保存独立的 WAV 或 MP4 片段。",
+  "version": "1.0.0",
+  "engineApiVersion": 1,
+  "format": "asset-processor/v1",
+  "entry": "process.mjs",
+  "web": ["media-trim-processor.mjs", "media-trim-editor.mjs"],
+  "platforms": ["*"],
+  "dependencies": ["FFmpeg / FFprobe", "H.264 和 AAC 编码器用于视频裁切"],
+  "permissions": ["project.media.read", "project.library.write"],
+  "capabilities": [
+    {
+      "id": "asset.media-trim",
+      "name": "裁切音视频片段",
+      "httpAction": "media-trim",
+      "assetNode": {"inputs": ["bgm", "sfx", "voice", "video"], "entry": "media-trim-processor.mjs"},
+      "inputs": [{"name": "sourceAssetId", "type": "asset.media"}],
+      "outputs": [{"name": "clip", "type": "asset.media", "mime": ["audio/wav", "video/mp4"]}],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "revision": {"type": "integer", "minimum": 0},
+          "sourceAssetId": {"type": "string"},
+          "sourceProjectId": {"type": "string"},
+          "nodeId": {"type": "string"},
+          "name": {"type": "string", "maxLength": 120},
+          "start": {"type": "number", "minimum": 0},
+          "end": {"type": "number", "minimum": 0}
+        },
+        "required": ["revision", "sourceAssetId", "name", "start", "end"]
+      }
+    }
+  ]
+}

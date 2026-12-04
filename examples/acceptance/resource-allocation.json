@@ -1,0 +1,62 @@
+{
+  "id": "resource-allocation",
+  "title": "观测站最后一次采样",
+  "premise": "观测窗还有三轮，安排供电、校准和采样。",
+  "pluginId": "light-slg",
+  "capabilityId": "gameplay.light-slg",
+  "version": "1.1.0",
+  "instanceName": "观测站资源调度",
+  "params": {
+    "title": "观测站资源调度",
+    "rounds": 3,
+    "resources": [
+      {"id":"energy","name":"电量","initial":5,"limit":5},
+      {"id":"signal","name":"读数","initial":0,"limit":6},
+      {"id":"integrity","name":"校准","initial":1,"limit":5},
+      {"id":"samples","name":"样本","initial":0,"limit":3}
+    ],
+    "actions": [
+      {"id":"scan","name":"读取传感阵列"},
+      {"id":"seal","name":"校准采样仪"},
+      {"id":"collect","name":"收集样本"},
+      {"id":"charge","name":"为设备充电"}
+    ],
+    "changes": [
+      {"action":"scan","resource":"energy","delta":-2},
+      {"action":"scan","resource":"signal","delta":2},
+      {"action":"seal","resource":"energy","delta":-1},
+      {"action":"seal","resource":"integrity","delta":2},
+      {"action":"collect","resource":"energy","delta":-2},
+      {"action":"collect","resource":"samples","delta":1},
+      {"action":"charge","resource":"energy","delta":3}
+    ],
+    "actionConditions": [
+      {"action":"collect","resource":"signal","operator":"gte","value":2},
+      {"action":"seal","resource":"integrity","operator":"lte","value":3}
+    ],
+    "results": [
+      {"id":"complete","name":"封存样本"},
+      {"id":"sent","name":"发送读数"},
+      {"id":"stable","name":"交接设备"},
+      {"id":"close","name":"关停观测站"}
+    ],
+    "resultConditions": [
+      {"result":"complete","resource":"samples","operator":"gte","value":1},
+      {"result":"complete","resource":"integrity","operator":"gte","value":3},
+      {"result":"sent","resource":"signal","operator":"gte","value":4},
+      {"result":"stable","resource":"integrity","operator":"gte","value":3},
+      {"result":"stable","resource":"samples","operator":"eq","value":0}
+    ]
+  },
+  "intro":{
+    "title":"观测窗口",
+    "location":"自动观测站",
+    "lines":[{"speaker":"narrator","text":"控制台上的计时器只剩三个刻度。采样仪尚未校准，手里却已经有了最后一块备用电池。"}]
+  },
+  "outcomes":{
+    "complete":{"title":"封存样本","location":"低温库","lines":[{"speaker":"narrator","text":"他在箱盖上写下采样时间，将最后一管样本推入冷柜。"}]},
+    "sent":{"title":"发送读数","location":"控制台","lines":[{"speaker":"narrator","text":"下一站收到两组完整读数，屏幕右下角终于亮起确认标记。"}]},
+    "stable":{"title":"交接设备","location":"检修间","lines":[{"speaker":"narrator","text":"她将校准后的采样仪交给下一班，在记录上注明明早的观测窗口。"}]},
+    "close":{"title":"关停观测站","location":"控制台","lines":[{"speaker":"narrator","text":"他确认电路安全，拔下主电源，合上控制台。"}]}
+  }
+}

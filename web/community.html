@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <link rel="icon" href="/favicon.svg">
+  <title>作品广场 · GalHub</title>
+  <link rel="stylesheet" href="/community.css">
+</head>
+<body>
+  <a href="#library" class="skip">跳到作品库</a>
+  <header class="mast"><div class="mast-inner">
+    <a class="brand" href="/community" aria-label="GalHub 作品广场首页"><img src="/brand-icon.png" width="32" height="32" alt=""><span>GalHub</span></a>
+    <nav aria-label="浏览"><a href="#library" id="discover">作品库</a><button type="button" id="favorites" aria-pressed="false">我的收藏<span id="favorite-count"></span></button><button type="button" id="upload-entry">上传作品</button><button type="button" id="account-entry">登录 / 注册</button></nav>
+  </div></header>
+  <main>
+    <h1 class="sr">GalHub 作品广场</h1>
+    <section id="feature" aria-label="作品展映" hidden>
+      <div id="feature-art"></div>
+      <div class="feature-inner"><div class="feature-copy"><div class="feature-genre"><span class="projector" aria-hidden="true"></span><span id="feature-label"></span></div>
+        <h2 id="feature-title"></h2><p id="feature-summary"></p>
+        <div class="feature-actions"><a id="feature-play" class="hero-play" target="_blank" rel="noopener noreferrer">开始游玩 <span aria-hidden="true">↗</span></a><button id="feature-details" class="hero-more">作品详情</button></div>
+        <div id="feature-reactions"></div>
+      </div><div class="pager" id="pager"><button id="previous" aria-label="上一部展映作品">‹</button><span id="position" aria-live="polite"></span><button id="next" aria-label="下一部展映作品">›</button></div></div>
+    </section>
+    <section id="library" class="library" aria-labelledby="library-title" tabindex="-1">
+      <div class="library-head"><div class="section-title"><h2 id="library-title">作品库</h2><span id="community-count"></span></div>
+        <div class="tools"><label class="search"><span class="glass" aria-hidden="true"></span><span class="sr">搜索作品或作者</span><input type="search" id="community-query" placeholder="搜索作品或作者" maxlength="80" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+        <label class="sort-label"><span class="sr">排列顺序</span><select id="sort"><option value="recent">最近上架</option><option value="likes">最多点赞</option><option value="favorites">最多收藏</option><option value="oldest">最早上架</option><option value="title">作品名称</option></select></label></div>
+      </div>
+      <div id="filters" role="group" aria-label="作品类型"></div>
+      <div id="community-status" role="status" aria-live="polite">正在读取作品…</div>
+      <div id="community-grid"></div>
+    </section>
+  </main>
+  <dialog id="details" aria-labelledby="detail-title"><button id="close-detail" class="round close" aria-label="关闭详情">×</button><div id="detail-content"></div></dialog>
+  <dialog id="account-dialog" aria-labelledby="account-title"><button data-close class="round close" aria-label="关闭账号窗口">×</button><h2 id="account-title">社区账号</h2><section></section><p role="status" aria-live="polite"></p></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/community.mjs"></script>
+</body></html>

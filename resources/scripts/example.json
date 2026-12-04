@@ -1,0 +1,22 @@
+{
+  "format": "galgame-script",
+  "version": 1,
+  "title": "雨后的选择",
+  "characters": [{"id":"mio","name":"澪"}],
+  "worldlines": [
+    {
+      "id":"main","name":"主线与车站结局","parentId":null,
+      "shots":[
+        {"id":"crossroad","title":"雨停了","location":"广场","messages":[{"role":"narrator","content":"雨停了，路口还积着水。"},{"role":"character","characterId":"mio","content":"接下来，我们去哪里？"}],"choices":[{"label":"去港口"},{"label":"去车站"}]},
+        {"id":"station","title":"最后一班车","location":"车站","action":"去车站","messages":[{"role":"character","characterId":"mio","content":"还来得及，我们一起回家。"}],"ending":"归途"}
+      ]
+    },
+    {
+      "id":"harbor","name":"港口世界线","parentId":"main","forkShotId":"crossroad","entryChoice":"去港口",
+      "shots":[
+        {"id":"crossroad","title":"雨停了","location":"广场","messages":[{"role":"narrator","content":"雨停了，路口还积着水。"},{"role":"character","characterId":"mio","content":"接下来，我们去哪里？"}],"choices":[{"label":"去港口"},{"label":"去车站"}]},
+        {"id":"sea","title":"新的航线","location":"港口","messages":[{"role":"narrator","content":"灯塔亮起，船缓缓离开岸边。"}],"ending":"远航"}
+      ]
+    }
+  ]
+}

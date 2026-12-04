@@ -1,0 +1,26 @@
+{
+  "description": "调用 Replicate 模型生成素材并读取预测任务的输出。",
+  "parameterGroups": [
+    {
+      "name": "在对应媒体 API 配置或生成任务中调整",
+      "fields": [
+        {
+          "name": "模型或版本",
+          "detail": "可指定 owner/model 或模型版本"
+        },
+        {
+          "name": "输入映射",
+          "detail": "可用请求模板映射提示词、参考图或歌词"
+        },
+        {
+          "name": "响应映射",
+          "detail": "配置产物字段和编码"
+        },
+        {
+          "name": "服务连接",
+          "detail": "可配置服务地址与认证方式"
+        }
+      ]
+    }
+  ]
+}

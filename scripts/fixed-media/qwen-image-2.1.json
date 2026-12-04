@@ -1,0 +1,31 @@
+{
+  "modelId": "local-qwen-image21",
+  "repo": "Comfy-Org/Qwen-Image-2.1",
+  "hfRevision": "aacf31a6d48e707f352ecba714cee0680da3479b",
+  "files": [
+    {
+      "name": "diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "size": 7256787829,
+      "sha256": "8144a0182964aa8403ad6dbc011db837304167d235161b9aabaa8532e967314c",
+      "msRevision": "8c798285d642b81a1af415b70f2e444e809820d7"
+    },
+    {
+      "name": "text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+      "size": 9350798360,
+      "sha256": "8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f",
+      "msRevision": "5dc8a8352312860d67e07cc9bee310dc7ed3e55c"
+    },
+    {
+      "name": "vae/qwen_image_2.1_vae_bf16.safetensors",
+      "size": 675509688,
+      "sha256": "bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9",
+      "msRevision": "5dc8a8352312860d67e07cc9bee310dc7ed3e55c"
+    }
+  ],
+  "runtime": {
+    "release": "master-1106-532d2c1",
+    "archive": "sd-master-532d2c1-bin-win-vulkan-x64.zip",
+    "size": 30312081,
+    "sha256": "3e66222c87ca27074e1fd8ce79706eef17a8aaf39949906aa1bee7e060f22ecc"
+  }
+}

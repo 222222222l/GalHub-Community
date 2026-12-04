@@ -1,0 +1,29 @@
+{
+  "name": "agentic-galhub",
+  "version": "0.2.0-beta.3",
+  "private": true,
+  "type": "module",
+  "description": "Local-first AI-native visual novel authoring, live play and immutable replay.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "dev": "node --watch server/index.mjs",
+    "test": "node --test",
+    "check": "node scripts/check.mjs",
+    "verify:orgos-relay": "node scripts/verify-orgos-relay.mjs",
+    "webgal:install": "node scripts/install-webgal-runtime.mjs",
+    "comfy:tunnel": "node scripts/comfy-tunnel.cjs",
+    "release:build": "node --use-env-proxy scripts/build-release.mjs",
+    "release:update": "node scripts/build-update.mjs",
+    "release:verify-update": "node scripts/verify-update.mjs",
+    "release:verify": "node --no-use-env-proxy scripts/verify-release.mjs"
+  },
+  "dependencies": {
+    "ssh2": "1.17.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

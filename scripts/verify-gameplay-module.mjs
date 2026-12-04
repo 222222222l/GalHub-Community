@@ -1,0 +1,96 @@
+// Requires a disposable preview-copy workspace and optional Playwright installation.
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {basename,dirname,join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const copy=resolve(process.argv[2] || '');
+const port=/^preview-(\d+)-\d+$/.exec(basename(copy))?.[1];
+assert.ok(port && dirname(copy)===resolve('.tmp'),'Pass a local preview-copy directory');
+const base='http://127.0.0.1:'+port;
+const driver=process.env.GAL_STUDIO_PLAYWRIGHT_MODULE;
+const {chromium}=await import(driver?pathToFileURL(resolve(driver)).href:'playwright');
+const browser=await chromium.launch({executablePath:process.env.GAL_STUDIO_TEST_CHROME || undefined});
+try {
+  const context=await browser.newContext({viewport:{width:1500,height:960}}), api=context.request;
+  const token=(await readFile(join(copy,'initial-admin-token.txt'),'utf8')).trim();
+  assert.ok((await api.post(base+'/api/auth/login',{data:{token}})).ok());
+  const boot=await (await api.get(base+'/api/bootstrap?pi=skip')).json();
+  assert.equal(resolve(boot.storage.path),copy);
+  const headers={'X-Studio-Token':boot.token};
+  const fixture=await readFile(new URL('../resources/acceptance/g0-relay-project.json',import.meta.url));
+  const title='G1 · 自定义进度与行动';
+  const imported=await api.post(base+'/api/project-import?title='+encodeURIComponent(title),{headers,data:fixture});
+  assert.equal(imported.status(),201);
+  const project=await imported.json(), sessionId=project.sessions[0].id, path=base+'/api/projects/'+project.id;
+  const page=await context.newPage(), errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  const click=name=>page.getByRole('button',{name,exact:true}).click();
+  const pane=name=>page.locator('.rail [data-pane="'+name+'"]').click();
+  async function workshop(){await pane('workflows');await page.locator('#workshop-plugins').click();}
+  await page.goto(base);
+  await page.waitForFunction(()=>document.body.dataset.workspacePane);
+  if(await page.locator('#project-select').inputValue()!==project.id)
+    await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/jobs?projectId='+project.id)),page.locator('#project-select').selectOption(project.id)]);
+  await workshop();
+  await page.locator('#plugin-cards article').filter({hasText:'进度与行动'}).waitFor();
+  if(await page.getByRole('button',{name:'安装进度与行动',exact:true}).count())await click('安装进度与行动');
+  await page.getByRole('button',{name:'卸载进度与行动',exact:true}).waitFor();
+  await page.locator('#modal-close').click();
+  await pane('data');await click('绑定进度与行动');
+  await page.getByLabel('面板标题',{exact:true}).fill('整理档案');
+  await page.getByLabel('进度名称',{exact:true}).fill('已归档页数');
+  await page.getByLabel('目标值',{exact:true}).fill('7');
+  const actionsForm=page.locator('[data-module-list="actions"]');
+  const actionRows=()=>actionsForm.locator('[data-list-row]');
+  await actionRows().first().locator('[data-column="name"]').fill('录入单页');
+  await actionsForm.locator('[data-list-add]').click();
+  await actionRows().last().locator('[data-column="name"]').fill('批量归档');
+  await actionRows().last().locator('[data-column="amount"]').fill('4');
+  await page.locator('#module-ending-0').fill('档案已整理');
+  await click('试玩当前配置');
+  const trial=page.locator('#module-trial');
+  await trial.getByRole('button',{name:'批量归档',exact:true}).click();
+  await trial.getByText('已归档页数 · 4 / 7',{exact:true}).waitFor();
+  await trial.getByRole('button',{name:'批量归档',exact:true}).click();
+  await trial.getByText('试玩结果 · 达到目标',{exact:true}).waitFor();
+  const [saved]=await Promise.all([page.waitForResponse(r=>r.url()===path+'/mechanics'),click('保存绑定')]);
+  assert.ok(saved.ok(),await saved.text());const revision=(await saved.json()).revision;
+  await page.reload();await pane('data');await click('编辑绑定');
+  assert.equal(await page.locator('#module-ending-0').inputValue(),'档案已整理');
+  assert.equal(await actionRows().count(),2);
+  assert.equal(await actionRows().last().locator('[data-column="amount"]').inputValue(),'4');
+  await page.locator('#modal-close').click();
+  const other=(await page.locator('#project-select option').evaluateAll(options=>options.map(o=>o.value))).find(id=>id && id!==project.id);
+  assert.ok(other,'Seed the copy with another project for workspace visibility verification');
+  await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/jobs?projectId='+other)),page.locator('#project-select').selectOption(other)]);
+  await pane('data');await page.getByRole('button',{name:'绑定进度与行动',exact:true}).waitFor();
+  await workshop();
+  const [blocked]=await Promise.all([page.waitForResponse(r=>r.request().method()==='DELETE'),click('卸载进度与行动')]);
+  assert.equal(blocked.status(),409);assert.ok((await blocked.json()).pluginConflict.projects.some(p=>p.id===project.id));
+  await page.getByRole('dialog',{name:'插件占用'}).waitFor();
+  assert.match(await page.locator('[data-plugin-conflict] ul').textContent(),new RegExp(title));
+  await click('知道了');
+  const preview=await api.post(path+'/preview',{headers,data:{revision,sessionId}});
+  assert.ok(preview.ok(),await preview.text());
+  const published=await api.get(path+'/export?sessionId='+sessionId);
+  assert.ok(published.ok());const file=join(copy,'G1-progress.html');await writeFile(file,await published.body());
+  for(const [mode,url] of [['preview',base+(await preview.json()).url],['published',pathToFileURL(file).href]]){
+    await context.setOffline(mode==='published');await page.goto(url);await click('开始游戏');
+    const actions=page.locator('#published-choices');
+    await click('录入单页');await actions.getByText('已归档页数 · 1 / 7').waitFor();
+    await page.locator('#save').click();await click('关闭');
+    await click('批量归档');await actions.getByText('已归档页数 · 5 / 7').waitFor();
+    await page.reload();await click('开始游戏');await page.locator('#quickload').click();
+    await actions.getByText('已归档页数 · 1 / 7').waitFor();
+    await click('批量归档');await click('批量归档');
+    assert.equal(await page.locator('#route').textContent(),'结局 · 档案已整理');
+    const old=await readFile(new URL('../test/fixtures/g0-relay-quicksave.json',import.meta.url),'utf8');
+    const slot='gal-'+mode+'-'+project.id+'-'+sessionId+':quick';
+    await page.evaluate(([k,v])=>localStorage.setItem(k,v),[slot,old]);
+    await page.reload();await click('开始游戏');await page.locator('#quickload').click();
+    await click('关闭电台');assert.equal(await page.locator('#route').textContent(),'结局 · 静默守候');
+    console.log(mode,'1/7 → save → 5/7 → refresh/load → 1/7 → 档案已整理');
+  }
+  assert.deepEqual(errors,[]);console.log('Verified',file);
+} finally {await browser.close();}

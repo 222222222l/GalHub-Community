@@ -1,0 +1,342 @@
+{
+  "id": "ba5e3479-f066-492f-80e4-c7740e53d929",
+  "schemaVersion": 1,
+  "revision": 8,
+  "title": "山口值守 · 三回合",
+  "premise": "最后一班补给车即将穿过山口。",
+  "style": "",
+  "characters": [],
+  "worldbook": null,
+  "createdAt": "2026-11-22T07:14:54.295Z",
+  "updatedAt": "2026-11-22T07:14:54.310Z",
+  "sessions": [
+    {
+      "id": "7e85dbc2-1dd5-469d-9546-2b54bcbf97fb",
+      "name": "初始世界线",
+      "parentId": null,
+      "events": [
+        {
+          "id": "226c4dec-0102-4592-9952-626c4d59f637",
+          "seq": 1,
+          "at": "2026-11-22T07:14:54.299Z",
+          "type": "turn.committed",
+          "data": {
+            "id": "15aec276-7767-4a65-8991-bf98a777ff94",
+            "action": "作者编写",
+            "seed": 1588291925,
+            "scene": {
+              "continuation": true,
+              "title": "山口换班",
+              "location": "山口岗亭",
+              "lines": [
+                {
+                  "speaker": "narrator",
+                  "text": "补给车还差三回合抵达。鸢和舟守在岗亭前，远处的两盏灯正在接近。"
+                }
+              ],
+              "choices": [],
+              "ending": null,
+              "stateDelta": {},
+              "media": {},
+              "chapter": "山口换班"
+            },
+            "provenance": {
+              "provider": "author",
+              "model": null
+            },
+            "createdAt": "2026-11-22T07:14:54.299Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a1c8c46d-1768-4e35-8c41-1a72642658ab",
+      "name": "山路放晴",
+      "parentId": "7e85dbc2-1dd5-469d-9546-2b54bcbf97fb",
+      "forkAt": -1,
+      "forkTurnId": null,
+      "removedAssets": [],
+      "events": [
+        {
+          "id": "b54cb238-6f91-4c3f-80e5-32a3c84270cf",
+          "seq": 1,
+          "at": "2026-11-22T07:14:54.300Z",
+          "type": "branch.snapshot",
+          "data": {
+            "frames": [],
+            "state": {}
+          }
+        },
+        {
+          "id": "16c8fe04-753d-405e-a7c6-d60bca93af1c",
+          "seq": 2,
+          "at": "2026-11-22T07:14:54.302Z",
+          "type": "turn.committed",
+          "data": {
+            "id": "e247a785-09d2-4351-b41c-4cd3de8fa514",
+            "action": "作者编写",
+            "seed": 456072013,
+            "scene": {
+              "title": "山路放晴",
+              "location": "山口岗亭",
+              "lines": [
+                {
+                  "speaker": "narrator",
+                  "text": "山道安静下来。鸢放下信号灯，给补给车让出道路。"
+                }
+              ],
+              "choices": [],
+              "ending": "山路放晴",
+              "stateDelta": {},
+              "media": {},
+              "chapter": "山路放晴"
+            },
+            "provenance": {
+              "provider": "author",
+              "model": null
+            },
+            "createdAt": "2026-11-22T07:14:54.302Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "29653c91-52ad-4636-9ea8-a464fed3fe77",
+      "name": "车队穿过山口",
+      "parentId": "7e85dbc2-1dd5-469d-9546-2b54bcbf97fb",
+      "forkAt": -1,
+      "forkTurnId": null,
+      "removedAssets": [],
+      "events": [
+        {
+          "id": "a03df2e7-6ede-492d-b8bf-2407eac2503e",
+          "seq": 1,
+          "at": "2026-11-22T07:14:54.303Z",
+          "type": "branch.snapshot",
+          "data": {
+            "frames": [],
+            "state": {}
+          }
+        },
+        {
+          "id": "aabc02d5-a57e-4fa4-a0f7-d2b2483c6a77",
+          "seq": 2,
+          "at": "2026-11-22T07:14:54.305Z",
+          "type": "turn.committed",
+          "data": {
+            "id": "a03c55d2-b712-4ba2-8401-f13e07199cc7",
+            "action": "作者编写",
+            "seed": 707241995,
+            "scene": {
+              "title": "车队穿过山口",
+              "location": "山口岗亭",
+              "lines": [
+                {
+                  "speaker": "narrator",
+                  "text": "第三声汽笛响起。最后一辆车越过岗亭，舟终于松开了攥紧的手。"
+                }
+              ],
+              "choices": [],
+              "ending": "车队穿过山口",
+              "stateDelta": {},
+              "media": {},
+              "chapter": "车队穿过山口"
+            },
+            "provenance": {
+              "provider": "author",
+              "model": null
+            },
+            "createdAt": "2026-11-22T07:14:54.305Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "94b165b7-89b1-4e1e-9c75-b129d2381d59",
+      "name": "岗亭失联",
+      "parentId": "7e85dbc2-1dd5-469d-9546-2b54bcbf97fb",
+      "forkAt": -1,
+      "forkTurnId": null,
+      "removedAssets": [],
+      "events": [
+        {
+          "id": "498be66f-195a-4a9a-95c0-3a5d34a4659d",
+          "seq": 1,
+          "at": "2026-11-22T07:14:54.306Z",
+          "type": "branch.snapshot",
+          "data": {
+            "frames": [],
+            "state": {}
+          }
+        },
+        {
+          "id": "ddecc452-e1d8-4145-9aa9-15ca0e6cb38b",
+          "seq": 2,
+          "at": "2026-11-22T07:14:54.308Z",
+          "type": "turn.committed",
+          "data": {
+            "id": "e5aed21c-eb9d-41c0-ab83-42850469e0e0",
+            "action": "作者编写",
+            "seed": 1358512496,
+            "scene": {
+              "title": "岗亭失联",
+              "location": "山口岗亭",
+              "lines": [
+                {
+                  "speaker": "narrator",
+                  "text": "值班室最后一次呼叫没有收到回音。车队暂时退回了山脚。"
+                }
+              ],
+              "choices": [],
+              "ending": "岗亭失联",
+              "stateDelta": {},
+              "media": {},
+              "chapter": "岗亭失联"
+            },
+            "provenance": {
+              "provider": "author",
+              "model": null
+            },
+            "createdAt": "2026-11-22T07:14:54.308Z"
+          }
+        }
+      ]
+    }
+  ],
+  "mechanics": {
+    "enabled": true,
+    "stats": [],
+    "changes": [],
+    "triggers": [],
+    "modules": [
+      {
+        "id": "checkpoint",
+        "pluginId": "turn-holdout",
+        "version": "1.0.0",
+        "capabilityId": "gameplay.holdout",
+        "sessionId": "7e85dbc2-1dd5-469d-9546-2b54bcbf97fb",
+        "turnId": "15aec276-7767-4a65-8991-bf98a777ff94",
+        "params": {
+          "allyCount": 2,
+          "allyName0": "鸢",
+          "allyHp0": 5,
+          "allyName1": "舟",
+          "allyHp1": 5,
+          "foeCount": 2,
+          "foeName0": "前锋",
+          "foeHp0": 4,
+          "foeName1": "后卫",
+          "foeHp1": 4,
+          "ap": 2,
+          "attackCost": 1,
+          "damage": 2,
+          "guardCost": 1,
+          "block": 3,
+          "itemCost": 1,
+          "heal": 3,
+          "stock": 2,
+          "guardTarget": "ally",
+          "enemyDamage": 3,
+          "policy": "weak",
+          "rounds": 3
+        },
+        "exits": [
+          {
+            "outcome": "victory",
+            "target": {
+              "sessionId": "a1c8c46d-1768-4e35-8c41-1a72642658ab",
+              "turnId": "e247a785-09d2-4351-b41c-4cd3de8fa514"
+            }
+          },
+          {
+            "outcome": "held",
+            "target": {
+              "sessionId": "29653c91-52ad-4636-9ea8-a464fed3fe77",
+              "turnId": "a03c55d2-b712-4ba2-8401-f13e07199cc7"
+            }
+          },
+          {
+            "outcome": "defeat",
+            "target": {
+              "sessionId": "94b165b7-89b1-4e1e-9c75-b129d2381d59",
+              "turnId": "e5aed21c-eb9d-41c0-ab83-42850469e0e0"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "projectEvents": [
+    {
+      "id": "a3e71602-4cbe-4046-a6f1-32ef1912fc1f",
+      "seq": 1,
+      "at": "2026-11-22T07:14:54.310Z",
+      "type": "mechanics.configured",
+      "data": {
+        "config": {
+          "enabled": true,
+          "stats": [],
+          "changes": [],
+          "triggers": [],
+          "modules": [
+            {
+              "id": "checkpoint",
+              "pluginId": "turn-holdout",
+              "version": "1.0.0",
+              "capabilityId": "gameplay.holdout",
+              "sessionId": "7e85dbc2-1dd5-469d-9546-2b54bcbf97fb",
+              "turnId": "15aec276-7767-4a65-8991-bf98a777ff94",
+              "params": {
+                "allyCount": 2,
+                "allyName0": "鸢",
+                "allyHp0": 5,
+                "allyName1": "舟",
+                "allyHp1": 5,
+                "foeCount": 2,
+                "foeName0": "前锋",
+                "foeHp0": 4,
+                "foeName1": "后卫",
+                "foeHp1": 4,
+                "ap": 2,
+                "attackCost": 1,
+                "damage": 2,
+                "guardCost": 1,
+                "block": 3,
+                "itemCost": 1,
+                "heal": 3,
+                "stock": 2,
+                "guardTarget": "ally",
+                "enemyDamage": 3,
+                "policy": "weak",
+                "rounds": 3
+              },
+              "exits": [
+                {
+                  "outcome": "victory",
+                  "target": {
+                    "sessionId": "a1c8c46d-1768-4e35-8c41-1a72642658ab",
+                    "turnId": "e247a785-09d2-4351-b41c-4cd3de8fa514"
+                  }
+                },
+                {
+                  "outcome": "held",
+                  "target": {
+                    "sessionId": "29653c91-52ad-4636-9ea8-a464fed3fe77",
+                    "turnId": "a03c55d2-b712-4ba2-8401-f13e07199cc7"
+                  }
+                },
+                {
+                  "outcome": "defeat",
+                  "target": {
+                    "sessionId": "94b165b7-89b1-4e1e-9c75-b129d2381d59",
+                    "turnId": "e5aed21c-eb9d-41c0-ab83-42850469e0e0"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

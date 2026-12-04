@@ -1,0 +1,61 @@
+name: Sync consumer source
+
+on:
+  push:
+    branches: [integration/community-desktop-main-20261202]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-consumer-source
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == '222222222l/Agentic-galgame-maker'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Read the current consumer branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git --hostname github.com
+          git init --quiet
+          git remote add source "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 source "$GITHUB_REF"
+          git update-ref refs/sync/source FETCH_HEAD
+
+      - name: Update the community repository
+        env:
+          SYNC_KEY: ${{ secrets.GALHUB_COMMUNITY_SYNC_KEY }}
+        run: |
+          umask 077
+          key="$RUNNER_TEMP/community-sync-key"
+          hosts="$RUNNER_TEMP/community-known-hosts"
+          trap 'rm -f "$key" "$hosts"' EXIT
+          printf '%s\n' "$SYNC_KEY" > "$key"
+          unset SYNC_KEY
+          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$hosts"
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$hosts"
+          git remote add community git@github.com:222222222l/GalHub-Community.git
+          source_commit=$(git rev-parse refs/sync/source)
+          tree=$(git rev-parse 'refs/sync/source^{tree}')
+          current=$(git ls-remote community refs/heads/main)
+          parents=()
+          if [[ -n "$current" ]]; then
+            git fetch --no-tags --depth=1 community refs/heads/main
+            previous=$(git rev-parse FETCH_HEAD)
+            if [[ $(git show -s --format='%(trailers:key=Source-Commit,valueonly)' "$previous") == "$source_commit" && $(git rev-parse "$previous^{tree}") == "$tree" ]]; then
+              echo "Already synced $source_commit"
+              exit 0
+            fi
+            parents=(-p "$previous")
+          fi
+          git config user.name 'GalHub Community Sync'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          subject=$(git show -s --format=%s "$source_commit")
+          snapshot=$(git commit-tree "$tree" "${parents[@]}" -m "$subject" -m "Source-Commit: $source_commit")
+          git push community "$snapshot:refs/heads/main"
+          echo "Synced $source_commit to $snapshot"

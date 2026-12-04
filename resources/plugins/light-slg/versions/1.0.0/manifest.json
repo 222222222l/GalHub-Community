@@ -1,0 +1,36 @@
+{
+  "id": "light-slg",
+  "name": "潮汐前哨 · 轻策略",
+  "description": "每班调配一种行动，按补给、堤防和信号结算潮峰后的港口去向。",
+  "version": "1.0.0",
+  "engineApiVersion": 1,
+  "format": "gameplay/v1",
+  "platforms": ["*"],
+  "capabilities": [
+    {
+      "id": "gameplay.light-slg",
+      "name": "轻策略调度",
+      "gameplay": {
+        "runtime": "package/v1",
+        "parameters": [
+          {"id":"watches","name":"交班次数","min":1,"max":12,"default":3},
+          {"group":"初始资源","id":"supplies","name":"仓库补给","min":0,"max":99,"default":4},
+          {"group":"初始资源","id":"levee","name":"北堤强度","min":0,"max":99,"default":1},
+          {"group":"初始资源","id":"beacon","name":"渡船信号","min":0,"max":99,"default":0},
+          {"group":"每班调度","id":"repairCost","name":"加固所需补给（含交班消耗）","min":1,"max":99,"default":3},
+          {"group":"每班调度","id":"repairGain","name":"加固提升的堤防","min":1,"max":99,"default":2},
+          {"group":"每班调度","id":"lightCost","name":"点灯所需补给（含交班消耗）","min":1,"max":99,"default":2},
+          {"group":"每班调度","id":"lightGain","name":"点灯提升的信号","min":1,"max":99,"default":2},
+          {"group":"每班调度","id":"gatherGain","name":"取物净增补给（扣除交班消耗）","min":0,"max":99,"default":2},
+          {"group":"潮峰目标","id":"leveeGoal","name":"守住码头所需堤防","min":0,"max":99,"default":3},
+          {"group":"潮峰目标","id":"beaconGoal","name":"引导渡船所需信号","min":0,"max":99,"default":2}
+        ],
+        "outcomes": [
+          {"id":"open","name":"今夜照常靠岸"},
+          {"id":"shelter","name":"堤内的灯"},
+          {"id":"retreat","name":"沿坡上行"}
+        ]
+      }
+    }
+  ]
+}

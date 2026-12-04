@@ -1,0 +1,218 @@
+[
+  {
+    "name": "say",
+    "source": "say:例句 -speaker=旁白;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "intro",
+    "source": "intro:开场|第二行;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "miniAvatar",
+    "source": "miniAvatar:none;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "filmMode",
+    "source": "filmMode:true;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "setTextbox",
+    "source": "setTextbox:hide;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "getUserInput",
+    "source": "getUserInput:playerName -title=名字 -defaultValue=旅人;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "changeBg",
+    "source": "changeBg:none;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "changeFigure",
+    "source": "changeFigure:none;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "changeFigureDiff",
+    "source": "changeFigureDiff:none;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "bgm",
+    "source": "bgm:none;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "playVideo",
+    "source": "playVideo:过场.mp4;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "playEffect",
+    "source": "playEffect:none;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "pixiPerform",
+    "source": "pixiPerform:rain;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "pixiInit",
+    "source": "pixiInit;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "setComplexAnimation",
+    "source": "setComplexAnimation:universalSoftIn -target=bg-main -duration=500;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "setFilter",
+    "source": "setFilter:blur;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "no-op"
+  },
+  {
+    "name": "setAnimation",
+    "source": "setAnimation:淡入 -target=bg-main;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "setTempAnimation",
+    "source": "setTempAnimation:[{\"duration\":500,\"alpha\":1}] -target=bg-main;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "setTransform",
+    "source": "setTransform:{\"alpha\":0.5} -target=bg-main -duration=500;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "setTransition",
+    "source": "setTransition: -target=bg-main -enter=淡入;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "applyStyle",
+    "source": "applyStyle:classA->classB;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "changeScene",
+    "source": "changeScene:wait.txt;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "choose",
+    "source": "choose:等待:wait.txt|离开:leave.txt;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "end",
+    "source": "end;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "label",
+    "source": "label:arrival;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "jumpLabel",
+    "source": "jumpLabel:arrival;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "chooseLabel",
+    "source": "chooseLabel:等待:arrival;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "unregistered"
+  },
+  {
+    "name": "setVar",
+    "source": "setVar:trust=0;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "if",
+    "source": "if:trust>0;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "unregistered"
+  },
+  {
+    "name": "callScene",
+    "source": "callScene:wait.txt;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "showVars",
+    "source": "showVars;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "wait",
+    "source": "wait:500;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "return",
+    "source": "return;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "unlockCg",
+    "source": "unlockCg:海岸.png -name=海岸;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "unlockBgm",
+    "source": "unlockBgm:海风.ogg -name=海风;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "registered"
+  },
+  {
+    "name": "callSteam",
+    "source": "callSteam:achievement -achievementId=arrival;",
+    "purpose": "syntax-roundtrip-only",
+    "runtimeStatus": "host-required"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "id": "runway",
+  "name": "Runway 视频",
+  "description": "通过自己的 API 连接使用Runway 视频。",
+  "version": "1.0.0",
+  "engineApiVersion": 1,
+  "entry": "index.mjs",
+  "platforms": [
+    "*"
+  ],
+  "capabilities": [
+    {
+      "id": "media.runway-video",
+      "name": "Runway 视频"
+    }
+  ]
+}

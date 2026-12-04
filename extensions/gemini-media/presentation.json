@@ -1,0 +1,22 @@
+{
+  "description": "使用 Gemini 生成图像，也可发送带参考图的图文请求。",
+  "parameterGroups": [
+    {
+      "name": "在对应媒体 API 配置或生成任务中调整",
+      "fields": [
+        {
+          "name": "模型 ID",
+          "detail": "选择支持图像输出的模型"
+        },
+        {
+          "name": "生成参数",
+          "detail": "高级配置的 params 会传入 generationConfig"
+        },
+        {
+          "name": "服务连接",
+          "detail": "可配置服务地址与认证方式"
+        }
+      ]
+    }
+  ]
+}

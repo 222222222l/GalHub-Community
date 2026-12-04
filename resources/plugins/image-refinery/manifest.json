@@ -1,0 +1,36 @@
+{
+  "id": "image-refinery",
+  "name": "图片精修",
+  "description": "使用裁片、魔棒及套索编辑图片，保留源素材并将结果保存为 PNG。",
+  "version": "1.0.0",
+  "engineApiVersion": 1,
+  "format": "asset-processor/v1",
+  "entry": "process.mjs",
+  "web": ["asset-refinery.mjs", "image-edit.mjs", "image-viewport.mjs"],
+  "platforms": ["*"],
+  "permissions": ["project.image.read", "project.library.write"],
+  "capabilities": [
+    {
+      "id": "asset.image-edit",
+      "name": "精修图片",
+      "httpAction": "image-edit",
+      "assetNode": {"inputs": ["portrait", "background", "cg", "ui"], "entry": "asset-refinery.mjs"},
+      "inputs": [{"name": "sourceAssetId", "type": "asset.image"}],
+      "outputs": [{"name": "image", "type": "asset.image", "mime": ["image/png"]}],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "revision": {"type": "integer", "minimum": 0},
+          "sourceAssetId": {"type": "string"},
+          "sourceProjectId": {"type": "string"},
+          "nodeId": {"type": "string"},
+          "name": {"type": "string", "maxLength": 120},
+          "base64": {"type": "string", "maxLength": 25165824},
+          "outputKind": {"type": "string", "enum": ["portrait", "background", "cg", "ui"]},
+          "replacePortrait": {"type": "object"}
+        },
+        "required": ["revision", "sourceAssetId", "base64"]
+      }
+    }
+  ]
+}

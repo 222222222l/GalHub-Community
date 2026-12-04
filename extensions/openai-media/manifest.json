@@ -1,0 +1,21 @@
+{
+  "id": "openai-media",
+  "name": "OpenAI 兼容图像与语音",
+  "description": "通过 OpenAI 或兼容网关生成图像、编辑图像和合成配音。",
+  "version": "1.0.0",
+  "engineApiVersion": 1,
+  "entry": "index.mjs",
+  "platforms": [
+    "*"
+  ],
+  "capabilities": [
+    {
+      "id": "media.openai-image",
+      "name": "图像生成与编辑"
+    },
+    {
+      "id": "media.openai-speech",
+      "name": "语音合成"
+    }
+  ]
+}

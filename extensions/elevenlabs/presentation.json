@@ -1,0 +1,26 @@
+{
+  "description": "使用 ElevenLabs 将文本转为配音，或根据描述生成音效和音乐。",
+  "parameterGroups": [
+    {
+      "name": "在对应媒体 API 配置或生成任务中调整",
+      "fields": [
+        {
+          "name": "配音",
+          "detail": "模型 ID 与 Voice ID"
+        },
+        {
+          "name": "时长",
+          "detail": "音效和音乐可传入所需时长"
+        },
+        {
+          "name": "音乐内容",
+          "detail": "可生成纯音乐或传入歌词"
+        },
+        {
+          "name": "服务连接",
+          "detail": "可配置服务地址与认证方式"
+        }
+      ]
+    }
+  ]
+}

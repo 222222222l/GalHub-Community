@@ -1,0 +1,114 @@
+{
+  "1": {
+    "class_type": "IrodoriModelLoader",
+    "inputs": {
+      "source": "local",
+      "model_name": "Irodori-TTS-v4.1-Anime/model.safetensors",
+      "keep_loaded": true,
+      "model_device": "auto",
+      "model_precision": "bf16",
+      "codec_device": "auto",
+      "codec_precision": "fp32",
+      "codec_deterministic_encode": true,
+      "codec_deterministic_decode": true,
+      "compile_model": false,
+      "compile_dynamic": false
+    }
+  },
+  "2": {
+    "class_type": "IrodoriDialogueBatch",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "dialogue_json": "[{\"id\": \"mio_reassure\", \"character\": \"mio\", \"text\": \"大丈夫。何があっても、私はあなたの味方だから。\", \"caption\": \"穏やかで優しい若い女性。近い距離で、相手を安心させるように話す。\"}, {\"id\": \"mio_shy\", \"character\": \"mio\", \"text\": \"べ、別に、あなたのことを待っていたわけじゃないんだからね。\", \"caption\": \"同じ若い女性。照れ隠しをして、少し早口で、頬を赤らめながら話す。\"}, {\"id\": \"mio_whisper\", \"character\": \"mio\", \"text\": \"ねえ、少しだけ、このまま一緒にいてくれない？\", \"caption\": \"同じ若い女性。静かに、息を含んだ柔らかなささやき声で、親密に話す。\"}, {\"id\": \"mio_emoji\", \"character\": \"mio\", \"text\": \"あははっ🤭、もう、そんな顔しないで。明日もまた、ここで会おうね。\", \"caption\": \"同じ若い女性。楽しそうに小さく笑い、明るく自然に話す。\"}]",
+      "seed": 100,
+      "num_steps": "40",
+      "seconds": "none",
+      "duration_scale": 1.0,
+      "num_candidates": 1,
+      "decode_mode": "sequential",
+      "reference": [
+        "4",
+        0
+      ],
+      "options": [
+        "5",
+        0
+      ]
+    }
+  },
+  "3": {
+    "class_type": "IrodoriSaveWav",
+    "inputs": {
+      "audio": [
+        "2",
+        0
+      ],
+      "receipt_json": [
+        "2",
+        1
+      ],
+      "filename_prefix": "irodori_galgame/02_mio_dialogue",
+      "wav_subtype": "PCM_16"
+    }
+  },
+  "4": {
+    "class_type": "IrodoriReference",
+    "inputs": {
+      "mode": "audio",
+      "audio": [
+        "6",
+        0
+      ]
+    }
+  },
+  "5": {
+    "class_type": "IrodoriAdvancedOptions",
+    "inputs": {
+      "lora_adapter": "none",
+      "max_ref_seconds": "120",
+      "ref_normalize_db": "-16.0",
+      "ref_ensure_max": true,
+      "max_text_len": "none",
+      "max_caption_len": "none",
+      "t_schedule_mode": "linear",
+      "sway_coeff": -1.0,
+      "cfg_scale_text": 3.0,
+      "cfg_scale_caption": 3.0,
+      "cfg_scale_speaker": 5.0,
+      "cfg_guidance_mode": "independent",
+      "cfg_scale": "none",
+      "cfg_min_t": 0.5,
+      "cfg_max_t": 1.0,
+      "truncation_factor": "none",
+      "rescale_k": "none",
+      "rescale_sigma": "none",
+      "context_kv_cache": true,
+      "speaker_kv_scale": "none",
+      "speaker_kv_min_t": 0.9,
+      "speaker_kv_max_layers": "none",
+      "speaker_uncond_mode": "mask",
+      "trim_tail": true,
+      "tail_window_size": 20,
+      "tail_std_threshold": 0.05,
+      "tail_mean_threshold": 0.1
+    }
+  },
+  "6": {
+    "class_type": "LoadAudio",
+    "inputs": {
+      "audio": "reference.wav"
+    }
+  },
+  "90": {
+    "class_type": "PreviewAudio",
+    "inputs": {
+      "audio": [
+        "2",
+        0
+      ]
+    }
+  }
+}

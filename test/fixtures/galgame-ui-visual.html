@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Galgame UI Aesthetic System · Visual Baseline</title>
+  <link rel="stylesheet" href="../../web/ui.css">
+  <style>
+    *{box-sizing:border-box}body{margin:0;padding:28px;background:#101722;color:#e9edef;font-family:system-ui,'Microsoft YaHei',sans-serif}
+    .controls{display:flex;align-items:center;gap:14px;margin:0 0 18px;font-size:14px;flex-wrap:wrap}.controls label{display:flex;align-items:center;gap:8px}
+    select,button{background:#1c2a36;color:inherit;border:1px solid #527089;padding:8px 13px;border-radius:4px}
+    .stage{width:min(100%,1280px);aspect-ratio:16/9;position:relative;overflow:hidden;background:linear-gradient(180deg,#8fbdc8 0%,#b3d0ce 45%,#f4bb98 75%,#485a69 100%);box-shadow:0 10px 40px #0009}
+    .stage::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 32% 57%,#ffffff6c 0%,#e2e5d513 36%,transparent 65%),linear-gradient(100deg,#1a354238 5%,transparent 52%,#182b327a 100%)}
+    .stage[data-preset="sugar-ribbon"]{background:linear-gradient(155deg,#ffd9e6 0%,#fff0f4 45%,#fce4d8 78%,#f3b9cb 100%)}
+    .stage[data-preset="soda-pop"]{background:linear-gradient(145deg,#87d6ff 0%,#d8f3ff 48%,#fff7d6 82%,#72c2f8 100%)}
+    .stage[data-preset="velvet-gilt"]{background:radial-gradient(ellipse at 50% 35%,#3b2d3e 0%,#1a1520 52%,#0b090e 100%)}
+    .stage[data-preset="ivory-editorial"]{background:linear-gradient(145deg,#dfd5c5 0%,#f3ede3 50%,#e7dccb 100%)}
+    .stage[data-preset="swiss-mist"]{background:linear-gradient(145deg,#cdd8e0 0%,#e9eff3 52%,#d5dfe6 100%)}
+    .stage[data-preset="graphite-slate"]{background:linear-gradient(145deg,#1d2632 0%,#2d3947 48%,#131820 100%)}
+    .stage[data-preset="uncanny-abyss"]{background:radial-gradient(ellipse at 48% 36%,#42141b 0%,#180c0f 52%,#070506 100%)}
+    .stage[data-preset="clinical-glitch"]{background:linear-gradient(180deg,#e4ece9 0%,#f7faf8 52%,#d7e2de 100%)}
+    .stage[data-preset="soft-romance"]{background:linear-gradient(150deg,#9e7d91,#d8afb7 38%,#e7d2c5 65%,#806171)}
+    .stage[data-preset="analog-mystery"]{background:linear-gradient(135deg,#0e1822,#1a343e 42%,#5e4c49 70%,#1b282f)}
+    .stage[data-preset="ink-noir"]{background:radial-gradient(ellipse at 38% 45%,#625247 0%,#292526 46%,#0a0c11 100%)}
+    .stage[data-preset="retro-terminal"]{background:linear-gradient(140deg,#122e44,#44425c 48%,#15252c 100%)}
+    .stage-caption{position:absolute;left:7%;bottom:5%;font-size:13px;letter-spacing:.22em;opacity:.45;color:#888}
+    #ui{position:absolute;inset:0}
+    #published-choices{position:absolute;left:26%;right:26%;top:22%;z-index:45;display:grid;gap:10px}
+    #published-choices[hidden]{display:none}
+    .note{font-size:12px;color:#9facbc;margin-top:12px;line-height:1.6}
+  </style>
+</head>
+<body>
+  <nav class="controls">
+    <label>审美质感预设<select id="preset"></select></label>
+    <label>界面<select id="screen"><option value="title">开始界面</option><option value="ingame">对白与 HUD</option><option value="choices">分支选择态</option></select></label>
+    <label>宽度<select id="width"><option value="auto">自适应</option><option>390</option><option>640</option><option>1280</option><option>1920</option></select></label>
+    <label>标题<input id="title" value="海边的回信" maxlength="120"></label>
+    <button id="audit">检查全部预设与尺寸</button>
+    <span id="meta" style="font-size:12px;color:#9bc0d9"></span>
+  </nav>
+  <main class="stage" id="stage">
+    <div class="stage-caption">ORIGINAL DESIGN SYSTEM · VISUAL REGRESSION PREVIEW</div>
+    <div id="ui"></div>
+    <div id="published-choices" hidden></div>
+  </main>
+  <p class="note">开发用 13 套质感视觉检查页（覆盖偏可爱、偏高级、偏中性、偏诡异与题材经典）。背景为抽象光影占位；正式作品需结合角色立绘与真实封面逐张验收。</p>
+  <pre id="audit-status" role="status"></pre><details><summary>文字边界检查记录</summary><pre id="audit-results"></pre></details>
+  <script type="module">
+    import {GALGAME_UI_PRESETS,makeGalgameUIDesignPreset,makeGalgameUIDialogueStyle} from '../../web/ui-design-presets.mjs';
+    import {normalizeGameUI} from '../../web/ui-config.mjs';
+    import {mountGameUI} from '../../web/game-ui-player.mjs';
+    import {typographyStyle} from '../../web/typography.mjs';
+    const preset=document.querySelector('#preset'),screen=document.querySelector('#screen'),stage=document.querySelector('#stage'),choices=document.querySelector('#published-choices'),meta=document.querySelector('#meta'),width=document.querySelector('#width'),title=document.querySelector('#title');
+    for(const cat of ['偏可爱','偏高级','偏中性','偏诡异','题材经典']){
+      const og=document.createElement('optgroup');og.label=cat;
+      for(const p of GALGAME_UI_PRESETS.filter(x=>x.categoryLabel===cat)){
+        const o=document.createElement('option');o.value=p.id;o.textContent=p.name+' · '+(p.polarity==='light'?'亮调':'暗调');og.append(o);
+      }
+      preset.append(og);
+    }
+    const query=new URL(location.href).searchParams;
+    if([...preset.options].some(o=>o.value===query.get('preset')))preset.value=query.get('preset');
+    if(['title','ingame','choices'].includes(query.get('screen')))screen.value=query.get('screen');
+    function render(){
+      const id=preset.value,info=GALGAME_UI_PRESETS.find(p=>p.id===id);
+      const config=normalizeGameUI(makeGalgameUIDesignPreset(id,title.value));
+      const dStyle=makeGalgameUIDialogueStyle(id);
+      stage.dataset.preset=id;
+      for(const k of ['accent','text','button','panel'])stage.style.setProperty('--ui-'+k,config.theme[k]);
+      stage.style.setProperty('--ui-radius',config.theme.radius+'px');
+      meta.textContent=info.categoryLabel+' | 适用：'+info.use+' | 推荐嵌入字体：'+info.recommendedFontId;
+      mountGameUI(document.querySelector('#ui'),config,{
+        screen:screen.value==='title'?'title':'ingame',
+        dialogue:{speaker:'夏织',text:'海风从很远的地方吹来。你听见了吗？我们约好，再回到这里。'},
+        dialogueStyle:dStyle,typographyStyle,onAction:()=>{}
+      });
+      choices.replaceChildren();choices.hidden=screen.value!=='choices';
+      if(!choices.hidden){
+        for(const text of ['拆开那封没有署名的信','假装什么都没有看见，转身离开','把录音带放回原处']){
+          const b=document.createElement('button');b.className='ui-themed-button';b.textContent=text;choices.append(b);
+        }
+      }
+    }
+    preset.onchange=screen.onchange=title.oninput=render;width.onchange=()=>{stage.style.width=width.value==='auto'?'':width.value+'px';render();};render();
+    document.querySelector('#audit').onclick=async()=>{
+      const results=[],status=document.querySelector('#audit-status'),sandbox=document.createElement('div');sandbox.style.cssText='position:absolute;left:-100000px;top:0';document.body.append(sandbox);status.textContent='检查中…';
+      for(const p of GALGAME_UI_PRESETS)for(const w of [390,640,1280,1920])for(const text of ['这是一段用于验证长标题在各种预设中都能完整显示并且不会超出标题文本框的中文作品名称以及额外的副标题内容','The Lighthouse Letters and the Unforgettable Summer Beyond Our Last Adventure Together']){
+        const host=document.createElement('main'),root=document.createElement('div');host.style.cssText='position:relative;width:'+w+'px;aspect-ratio:16/9';host.append(root);sandbox.append(host);
+        mountGameUI(root,normalizeGameUI(makeGalgameUIDesignPreset(p.id,text)),{screen:'title'});await new Promise(requestAnimationFrame);
+        const node=root.querySelector('[data-ui-element="design-title"]'),label=node.querySelector('span'),box=node.getBoundingClientRect(),rect=label.getBoundingClientRect();
+        results.push({preset:p.id,width:w,language:text.startsWith('The')?'en':'zh',pass:rect.width<=box.width+1&&rect.height<=box.height+1&&label.scrollWidth<=label.clientWidth+1,font:parseFloat(getComputedStyle(node).fontSize),box:[box.width,box.height],text:[rect.width,rect.height]});
+        root._titleResizeObserver?.disconnect();host.remove();
+      }
+      sandbox.remove();document.querySelector('#audit-results').textContent=JSON.stringify(results,null,2);status.textContent='完成：'+results.filter(r=>r.pass).length+'/'+results.length+' 通过；失败 '+results.filter(r=>!r.pass).length+' 项';
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "id": "field-investigation",
+  "title": "找回观测记录",
+  "premise": "利用现场痕迹辨认遗失的观测记录。",
+  "pluginId": "investigation-puzzle",
+  "capabilityId": "gameplay.investigation",
+  "version": "1.1.0",
+  "instanceName": "鉴别观测记录",
+  "params": {
+    "title": "鉴别观测记录",
+    "roomLabel": "站房示意图",
+    "initialFeedback": "调查站房，将能确认记录归属的三项证据放在一起。",
+    "inventoryLabel": "待核对证据",
+    "combineLabel": "核对归属",
+    "combinedItem": "已核验的记录",
+    "wrongFeedback": "这些证据无法确认是哪一份记录。可以换一组。",
+    "successFeedback": "站号、时刻与签名一致，归属已经确认。",
+    "exitLabel": "归档记录",
+    "hotspots": [
+      {"id":"bench","name":"工作台","x":18,"y":26,"clue":"工作台上有剪下的记录页和一张旧标签。"},
+      {"id":"cabinet","name":"档案柜","x":55,"y":22,"clue":"档案柜保留着签字登记，也夹着一张空白表。"},
+      {"id":"clock","name":"校时钟","x":84,"y":24,"clue":"校时钟后的便笺记着这次观测的开始时刻。"},
+      {"id":"wall","name":"墙上的通知","x":28,"y":74,"clue":"这张公告只写了站房开放时间。"},
+      {"id":"shelf","name":"收纳架","x":72,"y":74,"clue":"某个空盒上标有另一座观测站的编号。"}
+    ],
+    "evidence": [
+      {"id":"station","name":"记录页站号","hotspot":"bench","role":"required"},
+      {"id":"sticker","name":"旧标签","hotspot":"bench","role":"optional"},
+      {"id":"signature","name":"观测登记签名","hotspot":"cabinet","role":"required"},
+      {"id":"emptyForm","name":"空白表","hotspot":"cabinet","role":"optional"},
+      {"id":"timestamp","name":"开始时刻","hotspot":"clock","role":"required"}
+    ]
+  },
+  "intro":{
+    "title":"谁的记录",
+    "location":"站房",
+    "lines":[{"speaker":"narrator","text":"记录页失去封面后，很难分辨它是昨天的观测，还是从外站送来的副本。档案员铺开站房示意图，让你先查眼前的痕迹。"}]
+  },
+  "outcomes":{
+    "unlocked":{"title":"入档","location":"档案柜","lines":[{"speaker":"narrator","text":"档案员记下三项证据，将散落的记录页收进同一只文件夹。"}]}
+  }
+}

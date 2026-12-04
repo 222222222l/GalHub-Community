@@ -1,0 +1,17 @@
+{
+  "id": "prompt-enhancer",
+  "name": "素材提示词润色",
+  "description": "用配置的语言模型润色素材提示词，或从图像布局生成提示词。",
+  "version": "1.0.0",
+  "engineApiVersion": 1,
+  "entry": "index.mjs",
+  "platforms": [
+    "*"
+  ],
+  "capabilities": [
+    {
+      "id": "prompt.enhance",
+      "name": "提示词润色与布局编译"
+    }
+  ]
+}

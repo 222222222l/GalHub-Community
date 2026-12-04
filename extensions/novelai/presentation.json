@@ -1,0 +1,34 @@
+{
+  "description": "用 NovelAI V5 High 或 Medium 根据提示词生成 PNG。",
+  "parameterGroups": [
+    {
+      "name": "在对应媒体 API 配置或生成任务中调整",
+      "fields": [
+        {
+          "name": "模型",
+          "detail": "High 或 Medium"
+        },
+        {
+          "name": "图像宽高",
+          "detail": "64–4096，须为 64 的倍数，默认 1024 × 1024"
+        },
+        {
+          "name": "提示词引导 scale",
+          "detail": "0–10，默认 7"
+        },
+        {
+          "name": "采样步数",
+          "detail": "High 可选 1–50，默认 23；Medium 固定 14"
+        },
+        {
+          "name": "High 采样设置",
+          "detail": "可调整采样器、负面提示词和 cfg_rescale（0–1）"
+        },
+        {
+          "name": "服务连接",
+          "detail": "可配置服务地址与认证方式"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+.immersive-only{display:none}
+#immersive-opening{display:none}
+body.immersive-mode #stage-empty > :not(#immersive-opening){display:none}
+body.immersive-mode #immersive-opening{display:block}
+body.immersive-mode{height:100dvh;display:block;overflow:hidden;background:var(--bg)}
+body.immersive-mode .topbar,body.immersive-mode .rail,body.immersive-mode .statusbar,body.immersive-mode #text-workspace,body.immersive-mode #workspace-divider,body.immersive-mode #preview-tools-divider,body.immersive-mode #visual-edit-pane,body.immersive-mode .visual-workspace-head,body.immersive-mode #preview-controls,body.immersive-mode .playback-toolbar,body.immersive-mode .studio-agent-panel,body.immersive-mode .studio-agent-ball,body.immersive-mode .canvas-toolbar,body.immersive-mode .stage-top,body.immersive-mode .stage-footer,body.immersive-mode #game-controls,body.immersive-mode .composer-label,body.immersive-mode #composer-hint,body.immersive-mode .timeline{display:none!important}
+body.immersive-mode .workspace{display:block!important;height:100dvh;min-height:0;padding:0;overflow:hidden}
+body.immersive-mode .workspace>main{display:block!important;width:100%;height:100%;padding:0!important;overflow:hidden}
+body.immersive-mode #visual-preview-pane{display:grid!important;grid-template-rows:minmax(0,1fr) auto;width:100%;height:100%;min-height:0;gap:0;padding:0;overflow:hidden}
+body.immersive-mode #stage-viewport{display:flex!important;align-items:center;justify-content:center;min-height:0;padding:12px;background:var(--bg);overflow:hidden;container-type:size}
+body.immersive-mode main .stage{flex:none;width:min(100cqw,calc(100cqh * 16 / 9));height:auto;aspect-ratio:16/9;max-height:100%;min-height:0;margin:0;container-type:inline-size;border:1px solid var(--line);border-radius:var(--radius)}
+body.immersive-mode .interaction{display:block!important;max-width:1100px;width:100%;margin:0 auto;padding:0 16px max(12px,env(safe-area-inset-bottom));min-width:0;box-sizing:border-box}
+body.immersive-mode .composer{padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);margin:0}
+body.immersive-mode #player-action{width:100%;height:64px;min-height:44px;max-height:140px;resize:vertical;margin:0;padding:8px 0;border:0;border-radius:0;background:transparent;font-size:14px;line-height:1.6;box-shadow:none}
+body.immersive-mode .composer-footer{display:flex;align-items:center;gap:9px;margin:0;padding:0;border:0;min-width:0}
+body.immersive-mode .immersive-only:not([hidden]){display:flex}
+body.immersive-mode #immersive-status{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px}
+body.immersive-mode #immersive-status.has-error{color:var(--danger)}
+body.immersive-mode #immersive-controls{position:absolute;z-index:30;inset:10px 12px auto;gap:6px;align-items:center;flex-wrap:wrap;pointer-events:none}
+body.immersive-mode #immersive-controls span{flex:1}
+body.immersive-mode #immersive-controls button{pointer-events:auto;background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--text);font-size:11px;padding:6px 10px;min-height:32px;backdrop-filter:blur(8px)}
+body.immersive-mode #immersive-history{pointer-events:auto;width:auto;max-width:min(34vw,220px);min-height:32px;padding:4px 8px;font-size:11px;background:var(--panel);color:var(--text)}
+body.immersive-mode #choices{position:absolute;inset:22% 12% auto;z-index:25;display:flex;flex-direction:column;gap:8px;max-height:48%;overflow:auto;padding:4px}
+body.immersive-mode #choices:empty{display:none}
+body.immersive-mode #choices button{background:color-mix(in srgb,var(--panel) 94%,transparent);color:var(--text);padding:12px 18px;text-align:left;border:1px solid var(--accent);border-radius:var(--radius);white-space:normal;font-size:clamp(12px,1.7cqw,18px)}
+body.immersive-mode #immersive-attachments{gap:8px;overflow-x:auto;max-height:64px}
+body.immersive-mode .immersive-attachment{display:flex;align-items:center;gap:6px;max-width:220px;padding:4px 6px;border:1px solid var(--line);border-radius:var(--radius-sm);font-size:11px}
+body.immersive-mode .immersive-attachment img{width:36px;height:36px;object-fit:cover;border-radius:4px}
+body.immersive-mode .immersive-attachment span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.immersive-mode .immersive-attachment button{padding:2px 6px}
+body.immersive-mode .drag-over .composer{border-color:var(--accent);box-shadow:var(--ring)}
+body.immersive-mode #stage-empty{top:30%}
+body.immersive-mode #stage-empty h1{font-size:clamp(18px,3cqw,36px)}
+body.immersive-mode #stage-empty p{display:block;font-size:clamp(12px,1.6cqw,17px)}
+@media(max-width:600px){
+ body.immersive-mode #stage-viewport{padding:0}
+ body.immersive-mode main .stage{width:100%;height:100%;max-height:none;aspect-ratio:auto;border:0;border-radius:0}
+ body.immersive-mode #stage-background{object-fit:cover}
+ body.immersive-mode .interaction{padding:8px 8px max(8px,env(safe-area-inset-bottom))}
+ body.immersive-mode .composer{padding:8px 10px}
+ body.immersive-mode .stage #dialogue-text{font-size:15px;line-height:1.7}
+ body.immersive-mode #choices{inset:20% 5% auto;max-height:42%}
+ body.immersive-mode #immersive-controls{inset:8px 8px auto}
+ body.immersive-mode #stage-empty{top:32%}
+}

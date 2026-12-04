@@ -1,0 +1,17 @@
+{
+  "id": "custom-media",
+  "name": "自定义 HTTP 媒体接口",
+  "description": "用请求模板、状态轮询和结果字段接入自建媒体服务。",
+  "version": "1.0.0",
+  "engineApiVersion": 1,
+  "entry": "index.mjs",
+  "platforms": [
+    "*"
+  ],
+  "capabilities": [
+    {
+      "id": "media.custom-http",
+      "name": "自定义 HTTP 协议"
+    }
+  ]
+}

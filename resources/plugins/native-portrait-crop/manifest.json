@@ -1,0 +1,39 @@
+{
+  "id": "native-portrait-crop",
+  "name": "原生立绘裁切",
+  "version": "1.0.0",
+  "engineApiVersion": 1,
+  "entry": "crop.mjs",
+  "platforms": ["*"],
+  "dependencies": ["Node.js >=22", "JPEG 解码仅支持 Windows PowerShell 和 System.Drawing"],
+  "permissions": ["project.designPortrait.read", "project.characterPortrait.write"],
+  "capabilities": [
+    {
+      "id": "portrait.crop",
+      "name": "从原画裁切演出立绘",
+      "tool": "game_portrait_crop",
+      "httpAction": "character-crop",
+      "inputs": [{"name":"sourceFilename","type":"asset.image","slot":"designPortrait","mime":["image/png","image/jpeg"],"maxPixels":16777216}],
+      "outputs": [{"name":"portrait","type":"asset.image","slot":"portrait","mime":["image/png"]}],
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "projectId": {"type":"string","maxLength":100,"description":"已授权工程 ID，助手可省略"},
+          "revision": {"type":"integer","minimum":0},
+          "characterId": {"type":"string","maxLength":60},
+          "sourceFilename": {"type":"string","maxLength":240,"description":"当前角色设定图文件名"},
+          "rect": {
+            "type":"object","description":"原图内的整数像素矩形，裁片最多 16777216 像素",
+            "properties":{"x":{"type":"integer","minimum":0,"maximum":16384},"y":{"type":"integer","minimum":0,"maximum":16384},"width":{"type":"integer","minimum":16,"maximum":16384},"height":{"type":"integer","minimum":16,"maximum":16384}},
+            "required":["x","y","width","height"],"additionalProperties":false
+          },
+          "framing": {"type":"string","enum":["waist","bust"],"default":"waist"},
+          "removeBackground": {"type":"boolean","default":false,"description":"兼容旧请求；为 true 时只接受已有透明度的原图"},
+          "replaceStageUses": {"type":"boolean","default":false,"description":"同步未归档镜头内对旧基底的直接引用，保留站位"}
+        },
+        "required": ["revision","characterId","sourceFilename","rect"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
