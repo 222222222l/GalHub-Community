@@ -26,12 +26,12 @@ const copy = value => structuredClone(value);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const field = (label, id, value, type = 'text', extra = '') => '<label class="field">' + esc(uiText(label)) + '<input id="' + id + '" type="' + type + '" value="' + esc(value) + '" ' + extra + '></label>';
 
-export function createUIEditor({ context, recovery = () => null, api, toast, onProject, redraw, openModal, closeModal, dialogueStyles=()=>null,removeAssets=async()=>{throw Error(uiText('素材移除服务未接入'));} }) {
+export function createUIEditor({ refresh, ensureCatalog, context, recovery = () => null, api, toast, onProject, redraw, openModal, closeModal, dialogueStyles=()=>null,removeAssets=async()=>{throw Error(uiText('素材移除服务未接入'));} }) {
   const drafts = new Map();
   let layoutMode=false,workbenchSplitter=null,restoreWorkbench=null,compositionObserver=null,settingsTab='reading',arrangeColumns=3,arrangeGap=2;
   const layoutEditor=createImageLayoutEditor({context,cover:()=>ensure().config.title?.background,value:()=>ensure().config.imageLayout,change:(fn,render=true)=>change(d=>{d.config.imageLayout||=emptyImageLayout();fn(d.config.imageLayout);},render),save,redraw,api,toast,openModal});
   if(!document.querySelector('link[href="/image-layout.css"]'))document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="/image-layout.css">');
-  let assets = [], assetProjects=[], assetScope='current', assetKind='all', assetQuery='', loaded = false, loading = null, canvasGestures = null;
+  let assets = [], assetProjects=[], assetScope='current', assetKind='all', assetQuery='', loaded = false, canvasGestures = null;
   let processorFilter;
   const activeProcessorFilter = () => processorFilter?.projectId === context().project?.id ? processorFilter : undefined;
   const assetOpen=new Map(),assetLimits=new Map(),assetSelection=new Set();let assetSelectionProject='';
@@ -128,10 +128,16 @@ export function createUIEditor({ context, recovery = () => null, api, toast, onP
     if(context().project.id!==projectId||ensure().screen!==screen)throw Error(uiText('界面已切换，请重新放入图片'));
     change(d=>{const e=placeUIElement(item,x,y);e.z=Math.min(1000,Math.max(0,...elements().map(e=>e.z))+1);elements().push(e);d.selected=e.id;d.multi=[e.id];});
   }
-  async function refresh() {
-    if (loading) return loading;
-    loading = api('/assets').then(data => { assets = data.items; assetProjects=data.projects; loaded = true;editCanvas.render(); if ($('ui-assets')) { $('ui-assets').innerHTML = assetCards(); mountAssets(); } }).catch(e => toast(uiText('素材加载失败：') + e.message, true)).finally(() => { loading = null; });
-    return loading;
+  function setCatalog(data) {
+    assets = data.items;
+    assetProjects = data.projects;
+    loaded = true;
+    editCanvas.render();
+    const panel = $('ui-assets');
+    if (panel) {
+      panel.innerHTML = assetCards();
+      mountAssets();
+    }
   }
   function assetCards() {
     syncAssetSelection();if (!loaded) return uiMarkup('<p class="form-note">正在加载素材…</p>');
@@ -154,7 +160,7 @@ export function createUIEditor({ context, recovery = () => null, api, toast, onP
     }).join(''))).join(''))).join('')||'<p class="form-note">'+(processor?uiText('当前筛选没有符合条件的素材。可清除筛选或导入相应类型的文件。'):uiText('没有符合条件的素材。可切换项目或导入文件。'))+'</p>';
   }
   function sidebar() {
-    if (!loaded && !loading) refresh();
+    if (!loaded) ensureCatalog();
     const d = ensure();
     const toggle='<button id="ui-layout-mode" class="layout-mode-toggle">'+(layoutMode?uiText('返回游戏 UI 设计'):uiText('区域布局 · 海报 / 封面生图'))+'</button>';
     if(layoutMode)return toggle+layoutEditor.sidebar();
@@ -465,7 +471,7 @@ export function createUIEditor({ context, recovery = () => null, api, toast, onP
       }
     };
   }
-  return { focusProcessor, resetAfterRemoval:pid=>{const screen=drafts.get(pid)?.screen;drafts.delete(pid);recovery()?.remove('ui-draft:'+pid);if(context().project.id===pid&&screen)ensure().screen=screen;assetSelection.clear();void refresh();},imageDirty:refinery.isDirty,hasImageDrafts:refinery.hasDrafts,pendingImageDrafts:refinery.pendingDrafts,saveImage:refinery.save,saveImages:refinery.saveAll,save, sidebar, inspector, mountSidebar, mountInspector, mountStage, unmountStage, refresh, isDirty:()=>context().project?ensure().dirty:false, screen:()=>ensure().screen, config:()=>ensure().config, setScreen, useAsset:item=>safe(()=>add(item))() };
+  return { setCatalog, focusProcessor, resetAfterRemoval:pid=>{const screen=drafts.get(pid)?.screen;drafts.delete(pid);recovery()?.remove('ui-draft:'+pid);if(context().project.id===pid&&screen)ensure().screen=screen;assetSelection.clear();},imageDirty:refinery.isDirty,hasImageDrafts:refinery.hasDrafts,pendingImageDrafts:refinery.pendingDrafts,saveImage:refinery.save,saveImages:refinery.saveAll,save, sidebar, inspector, mountSidebar, mountInspector, mountStage, unmountStage, refresh, isDirty:()=>context().project?ensure().dirty:false, screen:()=>ensure().screen, config:()=>ensure().config, setScreen, useAsset:item=>safe(()=>add(item))() };
 }
 
 export async function loadReferenceCapacity(api,workflowId,{isCurrent=()=>true,onRetry=()=>{},wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){

@@ -16,7 +16,7 @@ export function filterAssetItems(list,{folder='all',kind='all',query=''}={}){
 }
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
-export function createAssetStudio({ context, recovery, api, toast, onProject, redraw, openModal, onScene, onUIAsset, onVoiceAsset, onSceneAsset, isSource=()=>false, dialogueStyles=()=>null,beforeRemove=async()=>{},onRemoved=()=>{} }) {
+export function createAssetStudio({ context, recovery, api, toast, onProject, redraw, openModal, onScene, onUIAsset, onVoiceAsset, onSceneAsset, isSource=()=>false, dialogueStyles=()=>null,beforeRemove=async()=>{},onRemoved=()=>{}, onCatalog }) {
   let catalog = [], loading = null, loaded = false, failure = '', scope = 'project', folder = 'all', kind = 'all', query = '', selected = '', showDialogue = true;
   let activeKey = '', entry, gesture = null;let snapEnabled=recovery()?.read('stage-snap')?.enabled!==false;
   const portraitStage=createPortraitStage({host:$('stage-actors'),actorStyle,resolveModel:dynamicModelForActor,assetUrl:a=>a.url,onError:e=>toast(e.message,true)});
@@ -69,10 +69,27 @@ export function createAssetStudio({ context, recovery, api, toast, onProject, re
     delete actor.expressionPatch; Object.assign(actor, { asset: copy(item.asset), label: item.title, variantId: item.variantId || '' });
     changed();
   }
+  let refreshAgain = false;
+  function ensureCatalog() { return loading || (loaded ? undefined : refresh()); }
   async function refresh() {
-    if (loading) return loading;
+    if (loading) {
+      // A write may have finished after the pending read took its snapshot.
+      refreshAgain = true;
+      return loading;
+    }
     loading = (async () => {
-      try { const data = await api('/assets'); catalog = data.items; fontFaces(); loaded = true; failure = ''; }
+      try {
+        let data;
+        do {
+          refreshAgain = false;
+          data = await api('/assets');
+        } while (refreshAgain);
+        catalog = data.items;
+        loaded = true;
+        failure = '';
+        fontFaces();
+        onCatalog(data);
+      }
       catch (error) { failure = error.message; toast(uiText('素材库加载失败：') + failure, true); }
       finally { loading = null; if (['assets','stage'].includes(context().pane)) { renderGrid(); renderInspector(); updateCounts(); renderGizmo(ensure().stage); } }
     })();
@@ -88,7 +105,7 @@ export function createAssetStudio({ context, recovery, api, toast, onProject, re
     const label = document.createElement('label'); label.className = 'field'; label.textContent = uiText('编排目标镜头'); label.append(select); if(context().pane==='stage')$('asset-scope').closest('label').before(label);
     $('asset-scope').onchange = e => { scope = e.target.value; renderGrid(); updateCounts(); redraw(); renderInspector(); };
     $('asset-add-chapter').onclick=()=>editChapter();
-    if (!loaded) refresh(); else updateCounts();
+    if (!loaded) ensureCatalog(); else updateCounts();
   }
   function updateCounts() {
     const root=$('asset-tree');if(!root)return;const list=currentItems();
@@ -116,15 +133,18 @@ export function createAssetStudio({ context, recovery, api, toast, onProject, re
     const dest = { scope: target === 'common' ? 'common' : 'chapter', chapterId: target === 'common' ? null : target.slice(8) };
     let uploaded = 0;
     toast(uiText('正在导入 ') + files.length + uiText(' 个本地素材…'));
-    for (const file of files) {
-      if (context().project.id !== pid) throw new Error(uiText('作品已切换，导入已中止'));
-      const uploadKind = inferUploadKind(file);
-      const base64 = await fileToBase64(file);
-      const p = await api('/projects/' + pid + '/library-upload', { revision: context().project.revision, ...dest, kind: uploadKind, filename: file.name, base64 });
-      if (context().project.id === pid) onProject(p);
-      uploaded++;
+    try {
+      for (const file of files) {
+        if (context().project.id !== pid) throw new Error(uiText('作品已切换，导入已中止'));
+        const uploadKind = inferUploadKind(file);
+        const base64 = await fileToBase64(file);
+        const p = await api('/projects/' + pid + '/library-upload', { revision: context().project.revision, ...dest, kind: uploadKind, filename: file.name, base64 });
+        if (context().project.id === pid) onProject(p);
+        uploaded++;
+      }
+    } finally {
+      if (uploaded) { await refresh(); renderGrid(); updateCounts(); redraw(); }
     }
-    await refresh(); renderGrid(); updateCounts(); redraw();
     toast(uiText('已成功导入 ') + uploaded + uiText(' 个本地素材到当前作品'));
   }
   function triggerQuickUpload() {
@@ -582,7 +602,7 @@ export function createAssetStudio({ context, recovery, api, toast, onProject, re
     groupLimits.clear();
     batchAssets.clear();
   }
-  return { focusLibrary, removeAssets:async ids=>{await refresh();return removeAssets(ids);},effectFrames,acceptEffectStage, pendingDrafts, saveAll, save, selectKind:value=>{kind=value;folder='all';}, sidebar, mountSidebar, mount, renderInspector, refresh, drawActors, libraryTarget:()=>({folder:folder==='all'?'common':folder,kind:kind==='all'?'background':kind}), stage: () => {const c=context(),base=ensure(),list=['replay','live'].includes(c.mode)?c.frames:draftFrames(c),style=['replay','live'].includes(c.mode)?c.project.dialogueStyle:dialogueStyles()?.value()||c.project.dialogueStyle,audio=resolveStage(list,c.index,c.line,style,c.project.characters);return ['replay','live'].includes(c.mode)||!base.dirty?audio:{...base.stage,...(style?{dialogueOpacity:style.dialogueOpacity,typography:style.typography,backgroundColor:style.backgroundColor,panel:style.panel,uiScale:style.uiScale,controls:style.controls}:{}),bgm:audio.bgm,bgmVolume:audio.bgmVolume,sfx:audio.sfx,sfxCueKey:audio.sfxCueKey,audioEffects:audio.audioEffects};}, isDirty: () => !['replay','live'].includes(context().mode) && ensure().dirty,
+  return { focusLibrary, ensureCatalog, removeAssets:async ids=>{await refresh();return removeAssets(ids);},effectFrames,acceptEffectStage, pendingDrafts, saveAll, save, selectKind:value=>{kind=value;folder='all';}, sidebar, mountSidebar, mount, renderInspector, refresh, drawActors, libraryTarget:()=>({folder:folder==='all'?'common':folder,kind:kind==='all'?'background':kind}), stage: () => {const c=context(),base=ensure(),list=['replay','live'].includes(c.mode)?c.frames:draftFrames(c),style=['replay','live'].includes(c.mode)?c.project.dialogueStyle:dialogueStyles()?.value()||c.project.dialogueStyle,audio=resolveStage(list,c.index,c.line,style,c.project.characters);return ['replay','live'].includes(c.mode)||!base.dirty?audio:{...base.stage,...(style?{dialogueOpacity:style.dialogueOpacity,typography:style.typography,backgroundColor:style.backgroundColor,panel:style.panel,uiScale:style.uiScale,controls:style.controls}:{}),bgm:audio.bgm,bgmVolume:audio.bgmVolume,sfx:audio.sfx,sfxCueKey:audio.sfxCueKey,audioEffects:audio.audioEffects};}, isDirty: () => !['replay','live'].includes(context().mode) && ensure().dirty,
     async previewCharacter(character, variantId) { await refresh(); const item = catalog.find(a => a.kind === 'portrait' && a.characterId === character.id && (a.variantId || '') === variantId && a.references.some(r => r.type === 'character' && r.projectId === context().project.id)); if (!item) throw new Error(uiText('此角色还没有可用立绘')); useAsset(item); }
   };
 }
