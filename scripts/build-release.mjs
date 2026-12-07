@@ -49,6 +49,7 @@ for(const name of ['community-practice.mjs','fog-radio.mjs','generate-fog-dawn.m
   await put('app/scripts/'+name,await readFile(join(root,'scripts',name)));
 await copyTree(join(root,'examples/fog-radio'),'app/examples/fog-radio');
 await put('docs/雾频来信.html',await fogRadio());
+await copyTree(join(root,'docs/media/fog-radio'),'docs/media/fog-radio');
 const catalog = await packagePlugins(join(destination,'app/resources/offline-plugins'));
 await put('app/resources/plugin-index.json',JSON.stringify(catalog.map(item=>({...item,bundled:true})),null,2));
 for(const skill of ['gal-script-json','gal-worldbook','galgame-ui-design','qwen-image21-edit'])await copyTree(join(root,'skills',skill),'app/skills/'+skill);

@@ -1,14 +1,22 @@
 # 从一句回答到一部作品
 
+[播放 1 分 46 秒中文教程](media/fog-radio/GalHub-Fog-Radio-Tutorial.mp4) · [按功能看实录和截图](media/fog-radio/README.md)
+
 ## 先替凛回答一次
 
 解压 Windows x64 包，双击 `docs/雾频来信.html`，再点「戴上耳机」。你是雾港电台的见习报务员。替凛接起呼叫，会收到一颗橘子糖。把话筒递给她，会一起等到日出。结局页点「换一句回答」可以走另一条路线。图片、对白、选项和结局都在同一个 HTML 里，断网也能玩。两条路线是预写剧情，游玩不需要模型账号。
 
 ## 把故事改成自己的
 
-双击 `Start.cmd` 打开个人创作工作室，或用 `Install.cmd` 安装。遇到端口占用时可运行 `Start.cmd -Port 4311` 或指定其他空闲端口。使用启动窗口显示的本机 Token 文件进入工作台。
+双击 `Start.cmd` 打开个人创作工作室，或用 `Install.cmd` 安装。默认端口占用时，启动器会选择空闲端口。也可运行 `Start.cmd -Port 4311` 或指定其他空闲端口。使用启动窗口显示的本机 Token 文件进入工作台。
 
-在工程的剧本 JSON 导入入口选择 `app/examples/fog-radio/story.json`，可以编辑凛的台词与世界线。该文件是可编辑的文字剧本。教学成品的画面排版和图片在同目录的 `index.html`、`rin.jpg`、`station.jpg` 和 `dawn.png`。修改前先复制示例目录。打开复制后的 index.html 即可预览。要分享原版，请直接使用 docs 中的单文件成品。
+按 **Ctrl + K** 打开「项目管理」，点「导入工程」，选择 `app/examples/fog-radio/雾频来信.galgame`。预检会列出三条世界线（一条共用开场、两条结局）、一个角色和三份素材。确认导入后可以在分镜编辑对白和背景，使用「发布游戏」导出当前工程。
+
+如果只想研究文字结构，在剧本 JSON 导入入口选择 `app/examples/fog-radio/story.json`，可以编辑凛的台词与世界线。该文件是可编辑的文字剧本。教学成品的画面排版和图片在同目录的 `index.html`、`rin.jpg`、`station.jpg` 和 `dawn.png`。修改前先复制示例目录。打开复制后的 index.html 即可预览。要打包自己的改编，从解压目录运行下面的命令。把第一个路径改成你复制的示例目录。打开导出的单文件复玩，再用它投稿。如果修改的是工作台中的剧本，使用工作台「发布游戏」导出当前工程。
+
+```powershell
+.\runtime\node\node.exe .\app\scripts\fog-radio.mjs ".\我的改编" ".\我的雾港.html"
+```
 
 ## 让 ComfyUI 画结局
 

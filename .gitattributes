@@ -26,3 +26,5 @@
 *.flac binary
 *.m4a binary
 *.zip binary
+*.mp4 binary
+*.galgame binary

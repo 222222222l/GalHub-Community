@@ -16,4 +16,4 @@
 
 ## C 端社区首版候选包
 
-先提交源码，在干净工作树构建 Windows x64 完整包。逐文件清单记录源码提交、资源哈希和运行时，交付 ZIP、同名 SHA-256、安装核验结果、单文件示例和实录。使用已核验的运行时包时仍需校验本次新包。包中附 licenses/LICENSE、NOTICE 及第三方许可。练习场只监听回环地址，使用独立玩家来源和临时数据。真实投稿的交付规格和验收步骤见 [社区教程](COMMUNITY-PREVIEW.md)。
+先提交源码，在干净工作树构建 Windows x64 完整包。逐文件清单记录源码提交、资源哈希和运行时，交付 ZIP、同名 SHA-256、安装核验结果、单文件示例和实录。使用已核验的运行时包时仍需校验本次新包。包中附 licenses/LICENSE、NOTICE 及第三方许可。练习场只监听回环地址，使用独立玩家来源和临时数据。本次复用的 FFmpeg 报告为 n8.1.3-24-g92611900bb-20261024，确切源修订见 [FFmpeg 源码](https://github.com/FFmpeg/FFmpeg/tree/92611900bb112123e9bf997fdcc2d78e4c4922fc)。包内 licenses/THIRD-PARTY.txt 记录运行时版本、上游构建入口与 FFmpeg 编译配置。真实投稿的交付规格和验收步骤见 [社区教程](COMMUNITY-PREVIEW.md)。

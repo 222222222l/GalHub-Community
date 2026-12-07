@@ -9,7 +9,13 @@ if($existing){
     Write-Host ('工作室已运行：'+$url)
     if(-not $NoBrowser){Start-Process $url};return
 }
-if(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue){throw ('端口 '+$Port+' 被其他程序占用。可使用 Start.cmd -Port 4311；不会停止其他程序。')}
+if(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue){
+    if($PSBoundParameters.ContainsKey('Port')){throw ('指定端口 '+$Port+' 被其他程序占用，请选择其他端口。')}
+    $occupied=@(Get-NetTCPConnection -State Listen | Select-Object -ExpandProperty LocalPort)
+    $available=4311..4340 | Where-Object {$_ -notin $occupied} | Select-Object -First 1
+    if(-not $available){throw '默认端口范围已占用，请用 Start.cmd -Port 指定其他端口'}
+    $Port=$available
+}
 $version=$location.Version;$node=Join-Path $version 'runtime\node\node.exe';$app=Join-Path $version 'app'
 if(-not(Test-Path -LiteralPath $node)){throw '运行时不完整，请重新解压或安装'}
 New-Item -ItemType Directory -Path $DataRoot -Force | Out-Null
