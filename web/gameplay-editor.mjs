@@ -1,4 +1,5 @@
 import {createGameplayFields} from './gameplay-tables.mjs';
+import {GAMEPLAY_PANEL_PRESETS,GAMEPLAY_PANEL_ORNAMENTS,resolveGameplayPreset} from './ui-config.mjs';
 // This section loads the workspace catalog each time the State pane opens.
 export async function mountGameplayEditor(host, {context, api, save, openModal, closeModal, safe, esc, unique}) {
   const p=context().project;
@@ -82,16 +83,30 @@ export async function mountGameplayEditor(host, {context, api, save, openModal, 
     renderRoutes();
     const tryButton=element('module-try');
     if(tryButton)tryButton.onclick=safe(async()=>{
+      if(!document.querySelector('link[href="/ui-components.css"]'))document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="/ui-components.css">');
       const params=readParams(), root=element('module-trial');
+      const gp=p.gameUI?.gameplay||{};
+      let previewTheme=resolveGameplayPreset(gp.preset,p.gameUI?.designPresetId);
+      let previewOrnament=gp.ornament||'auto';
       const {default:create}=await import('/api/gameplay-player.mjs?capability='+encodeURIComponent(c.id)+'&version='+encodeURIComponent(c.version));
       const player=create(params);let state=player.initial();
       function draw(){
         root.replaceChildren();
-        player.draw(root,state,command=>{
+        const bar=document.createElement('div');bar.className='gp-trial-bar';
+        bar.innerHTML='<span>预览皮肤</span><select data-trial-theme>'+GAMEPLAY_PANEL_PRESETS.filter(x=>x.id!=='auto').map(x=>'<option value="'+x.id+'"'+(x.id===previewTheme?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select><span>雕饰</span><select data-trial-orn>'+GAMEPLAY_PANEL_ORNAMENTS.map(x=>'<option value="'+x.id+'"'+(x.id===previewOrnament?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>';
+        const stage=document.createElement('div');
+        stage.dataset.gpTheme=previewTheme;stage.dataset.gpOrnament=previewOrnament;
+        stage.style.setProperty('--gp-opacity',String(gp.opacity??0.94));
+        if(Number.isFinite(gp.radius))stage.style.setProperty('--gp-custom-radius',gp.radius+'px');
+        if(gp.accent)stage.style.setProperty('--gp-custom-accent',gp.accent);
+        bar.querySelector('[data-trial-theme]').onchange=e=>{previewTheme=e.target.value;stage.dataset.gpTheme=previewTheme;};
+        bar.querySelector('[data-trial-orn]').onchange=e=>{previewOrnament=e.target.value;stage.dataset.gpOrnament=previewOrnament;};
+        root.append(bar,stage);
+        player.draw(stage,state,command=>{
           const result=player.act(state,command);
           if(!result)return;
           state=result.state;
-          if(result.outcome)root.textContent='试玩结果 · '+(outcomes().find(o=>o.id===result.outcome)?.name || result.outcome);
+          if(result.outcome)stage.textContent='试玩结果 · '+(outcomes().find(o=>o.id===result.outcome)?.name || result.outcome);
           else draw();
         });
       }

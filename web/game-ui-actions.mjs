@@ -1,13 +1,23 @@
 // DOM-only actions shared by editor replay and the self-contained HTML player.
-export function createGameUIActions({ host, config, key, progressKey=key, frames=[], getFrames=()=>frames, validPosition, initialPosition={index:0,line:0}, characters = [], getPosition, seek, next, canAdvance=()=>true, onScreen, onHide, onSound, onPreferences, onPlayback=()=>{}, getEnding=()=>null, gallery = [], assetUrl = a => a.url, onError = message => alert(message),renderMenu }) {
-  const defaults={sound:true,masterVolume:1,bgmVolume:1,sfxVolume:1,voiceVolume:1,autoSeconds:config.menus?.autoSeconds||3,textSpeed:36,textEffect:'typewriter',dialogueOpacity:1,skipMode:'read',continueSkipAfterChoice:false,continueAutoAfterChoice:false,quickTransitions:false,keepVoiceOnAdvance:false,characterVoices:{}};
+export function createGameUIActions({ host, config, key, progressKey=key, frames=[], getFrames=()=>frames, validPosition, initialPosition={index:0,line:0}, characters = [], languages = [], voiceLanguages = [], getPosition, seek, next, canAdvance=()=>true, onScreen, onHide, onSound, onPreferences, onPlayback=()=>{}, getEnding=()=>null, gallery = [], assetUrl = a => a.url, onError = message => alert(message),renderMenu }) {
+  const gpPresets=['','velvet-gilt','noir-dossier','sugar-ribbon','soda-pop','astral-tactical','ivory-editorial','glass-mist','uncanny-abyss'];
+  const gpLayouts=['','center','left','right','compact'];
+  const gpOrnaments=['','auto','minimal','hairline','double-frame','corner-gems','pop-offset'];
+  const langCodes=['','zh','ja','en'];
+  const defaults={sound:true,masterVolume:1,bgmVolume:1,sfxVolume:1,voiceVolume:1,autoSeconds:config.menus?.autoSeconds||3,textSpeed:36,textEffect:'typewriter',dialogueOpacity:1,skipMode:'read',continueSkipAfterChoice:false,continueAutoAfterChoice:false,quickTransitions:false,keepVoiceOnAdvance:false,gameplayPreset:'',gameplayLayout:'',gameplayOrnament:'',gameplayOpacity:0,language:'',voiceLanguage:'',characterVoices:{}};
   let settings={...defaults};
   function normalize(value){
     const out={...defaults,characterVoices:{}};if(!value||typeof value!=='object')return out;
     for(const k of ['sound','continueSkipAfterChoice','continueAutoAfterChoice','quickTransitions','keepVoiceOnAdvance'])if(typeof value[k]==='boolean')out[k]=value[k];
     for(const [k,min,max] of [['masterVolume',0,1],['bgmVolume',0,1],['sfxVolume',0,1],['voiceVolume',0,1],['autoSeconds',1,15],['textSpeed',0,100],['dialogueOpacity',0,1]])if(Number.isFinite(value[k])&&value[k]>=min&&value[k]<=max)out[k]=value[k];
+    if(value.gameplayOpacity===0||(Number.isFinite(value.gameplayOpacity)&&value.gameplayOpacity>=0.65&&value.gameplayOpacity<=1))out.gameplayOpacity=value.gameplayOpacity;
     if(['instant','typewriter','fade','crossfade'].includes(value.textEffect))out.textEffect=value.textEffect;
     if(['read','all'].includes(value.skipMode))out.skipMode=value.skipMode;
+    if(gpPresets.includes(value.gameplayPreset))out.gameplayPreset=value.gameplayPreset;
+    if(gpLayouts.includes(value.gameplayLayout))out.gameplayLayout=value.gameplayLayout;
+    if(gpOrnaments.includes(value.gameplayOrnament))out.gameplayOrnament=value.gameplayOrnament;
+    if(langCodes.includes(value.language))out.language=value.language;
+    if(langCodes.includes(value.voiceLanguage))out.voiceLanguage=value.voiceLanguage;
     for(const c of characters)if(typeof value.characterVoices?.[c.id]==='boolean')out.characterVoices[c.id]=value.characterVoices[c.id];
     return out;
   }
@@ -114,6 +124,8 @@ export function createGameUIActions({ host, config, key, progressKey=key, frames
       input.oninput=input.onchange=()=>{if(type==='range'&&!input.checkValidity())return;changeSettings({[name]:type==='checkbox'?input.checked:type==='range'?Number(input.value):input.value});display();};label.append(input,output);body.append(label);component(p,'setting-'+name,label);
     }
     if(tab==='阅读'){
+      const langNames={zh:'简体中文',ja:'日本語',en:'English'};
+      if(languages.length>1)field('language','字幕 / 文本语言','select',[['','跟随作品默认'],...languages.map(k=>[k,langNames[k]||k])]);
       field('textEffect','文字出现效果','select',[['instant','即时显示'],['typewriter','逐字流式'],['fade','淡入'],['crossfade','淡出后淡入']]);
       field('textSpeed','文字速度（0 为即时）','range',[0,100,1]);field('autoSeconds','自动阅读等待','range',[1,15,1]);
       field('skipMode','快进范围','select',[['read','仅已读文字'],['all','全部文字']]);
@@ -121,9 +133,18 @@ export function createGameUIActions({ host, config, key, progressKey=key, frames
     }else if(tab==='声音'){
       const sound=button(settings.sound?'声音：开启':'声音：关闭',()=>{toggleSound();sound.textContent=settings.sound?'声音：开启':'声音：关闭';},body);
       component(p,'setting-sound',sound);
+      const vNames={zh:'中文配音 (CN)',ja:'日本語 CV (JP)',en:'English Voice (EN)'};
+      if(voiceLanguages.length>1)field('voiceLanguage','配音语言（声优音轨）','select',[['','跟随字幕语言'],...voiceLanguages.map(k=>[k,vNames[k]||k])]);
       for(const [name,title] of [['masterVolume','总音量'],['bgmVolume','音乐音量'],['sfxVolume','音效音量'],['voiceVolume','配音音量']])field(name,title,'range',[0,1,.05]);
       const voices=document.createElement('div');body.append(voices);for(const c of characters){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=settings.characterVoices[c.id]!==false;input.setAttribute('aria-label',c.name+'配音');input.onchange=()=>changeSettings({characterVoices:{...settings.characterVoices,[c.id]:input.checked}});label.append(input,document.createTextNode(c.name+'配音'));voices.append(label);}component(p,'setting-characterVoices',voices);
-    }else{field('dialogueOpacity','对话框不透明度','range',[0,1,.05]);field('quickTransitions','关闭舞台转场动画','checkbox');component(p,'setting-fullscreen',button('切换全屏',()=>action('fullscreen'),body));}
+    }else{
+      field('dialogueOpacity','对话框不透明度','range',[0,1,.05]);
+      field('gameplayPreset','玩法面板风格','select',[['','跟随作品默认'],['velvet-gilt','丝绒鎏金（暗调奢雅）'],['noir-dossier','绯夜档案（暗调乙女）'],['sugar-ribbon','奶霜丝带（亮调甜系）'],['soda-pop','汽水波普（亮调元气）'],['astral-tactical','星轨战术（暗调科幻）'],['ivory-editorial','象牙画报（亮调文艺）'],['glass-mist','琉璃雾幕（现代磨砂）'],['uncanny-abyss','朱砂怪谈（暗调异质）']]);
+      field('gameplayLayout','玩法面板位置','select',[['','跟随作品默认'],['center','居中舞台'],['left','靠左避让立绘'],['right','靠右避让立绘'],['compact','紧凑悬浮']]);
+      field('gameplayOrnament','玩法面板雕饰','select',[['','跟随皮肤默认'],['minimal','极简无雕饰'],['hairline','单细线边框'],['double-frame','双层内嵌细线'],['corner-gems','四角菱徽/刻度'],['pop-offset','硬边错位投影']]);
+      field('quickTransitions','关闭舞台转场动画','checkbox');
+      component(p,'setting-fullscreen',button('切换全屏',()=>action('fullscreen'),body));
+    }
     component(p,'settings-reset',button('恢复默认设置',()=>{changeSettings(defaults);showSettings(tab);},p));
   }
   function toggleSound(){changeSettings({sound:!settings.sound});if(!onPreferences)onSound?.();}
@@ -206,5 +227,5 @@ export function createGameUIActions({ host, config, key, progressKey=key, frames
       else if(name==='gallery'||name.startsWith('gallery-'))showGallery(name.slice(8));
     } catch(error) { onError(error.message); }
   }
-  return { action, stop, toggleSound,observeLine,observeStage,completeEnding,skinButton,pauseForChoice,afterChoice,playback:()=>playing,preferences:()=>({...settings}),dispose:()=>{stop();close();} };
+  return { action, stop, toggleSound,observeLine,observeStage,completeEnding,skinButton,pauseForChoice,afterChoice,updatePreferences:changeSettings,playback:()=>playing,preferences:()=>({...settings}),dispose:()=>{stop();close();} };
 }

@@ -1,7 +1,7 @@
 import {validateGallery} from './gallery-config.mjs';
 import {validateImageLayout} from '../web/image-layout.mjs';
 import { assert, text, clone } from './util.mjs';
-import { defaultGameUI, START_ACTIONS, HUD_ACTIONS, gameUIAssets, normalizeGameUI, screenActions,UI_SCREENS,MENU_SCREENS } from '../web/ui-config.mjs';
+import { defaultGameUI, START_ACTIONS, HUD_ACTIONS, gameUIAssets, normalizeGameUI, screenActions,UI_SCREENS,MENU_SCREENS,GAMEPLAY_PANEL_PRESETS,GAMEPLAY_PANEL_LAYOUTS,GAMEPLAY_PANEL_ORNAMENTS } from '../web/ui-config.mjs';
 import { GALGAME_UI_PRESETS } from '../web/ui-design-presets.mjs';
 import { fontLibrary, fontBytes } from './fonts.mjs';
 
@@ -16,8 +16,8 @@ export async function validateGameUI(store, input, catalog, projectId) {
   const asset = value => { if (value === null || value === undefined) return null; const a = catalog.find(c => c.asset.filename === (typeof value === 'string' ? value : value.filename) && c.asset.mime.startsWith('image/')); assert(a, 'UI 图片不在本地素材库'); return clone(a.asset); };
   if (input.enabled !== undefined) out.enabled = bool(input.enabled, '游戏 UI');
   if (input.designPresetId !== undefined) out.designPresetId = input.designPresetId === null ? null : choice(input.designPresetId, GALGAME_UI_PRESETS.map(p => p.id), 'Galgame UI 设计预设');
-  for (const block of ['title','hud','theme','menus']) if (input[block] !== undefined) assert(input[block] && typeof input[block] === 'object' && !Array.isArray(input[block]), block + '设置无效');
-  const title = input.title || {}, hud = input.hud || {}, theme = input.theme || {}, menus = input.menus || {};
+  for (const block of ['title','hud','theme','gameplay','menus']) if (input[block] !== undefined) assert(input[block] && typeof input[block] === 'object' && !Array.isArray(input[block]), block + '设置无效');
+  const title = input.title || {}, hud = input.hud || {}, theme = input.theme || {}, gameplay = input.gameplay || {}, menus = input.menus || {};
   for (const [k,max] of [['text',120],['subtitle',240]]) if (title[k] !== undefined) out.title[k] = text(title[k], k, max, true);
   if (title.enabled !== undefined) out.title.enabled = bool(title.enabled,'标题界面');
   if (title.align !== undefined) out.title.align = choice(title.align,['left','center','right'],'标题对齐');
@@ -32,6 +32,13 @@ export async function validateGameUI(store, input, catalog, projectId) {
   if (theme.fontId !== undefined) { assert(typeof theme.fontId === 'string' && /^[a-z0-9_-]{1,80}$/.test(theme.fontId),'字体 ID 无效'); out.theme.fontId=theme.fontId; }
   if (out.theme.fontId !== 'system') { const f=(await fontLibrary(store)).find(f=>f.id===out.theme.fontId); assert(f,'UI 字体不存在'); await fontBytes(store,f); }
   for (const k of ['buttonSkin','hoverSkin','panelSkin','dialogueSkin']) out.theme[k]=asset(theme[k]);
+  if (gameplay.preset !== undefined) out.gameplay.preset = choice(gameplay.preset, GAMEPLAY_PANEL_PRESETS.map(p => p.id), '玩法面板风格');
+  if (gameplay.layout !== undefined) out.gameplay.layout = choice(gameplay.layout, GAMEPLAY_PANEL_LAYOUTS.map(l => l.id), '玩法面板位置');
+  if (gameplay.ornament !== undefined) out.gameplay.ornament = choice(gameplay.ornament, GAMEPLAY_PANEL_ORNAMENTS.map(o => o.id), '玩法面板边框雕饰');
+  if (gameplay.opacity !== undefined) out.gameplay.opacity = number(gameplay.opacity, 0.65, 1, '玩法面板不透明度');
+  if (gameplay.radius !== undefined) out.gameplay.radius = gameplay.radius === null ? null : Math.round(number(gameplay.radius, 0, 28, '玩法面板圆角'));
+  if (gameplay.blur !== undefined) out.gameplay.blur = Math.round(number(gameplay.blur, 0, 24, '玩法面板磨砂模糊'));
+  if (gameplay.accent !== undefined) { assert(typeof gameplay.accent === 'string' && (gameplay.accent === '' || /^#[a-f0-9]{6}$/i.test(gameplay.accent)), '玩法面板强调色无效'); out.gameplay.accent = gameplay.accent; }
   for (const [k,min,max] of [['width',40,96],['height',40,96],['slots',1,12],['autoSeconds',1,15]]) if (menus[k] !== undefined) out.menus[k]=number(menus[k],min,max,k);
   assert(Number.isInteger(out.menus.slots),'存档槽数量应为整数');
   if (menus.credits !== undefined) out.menus.credits=text(menus.credits,'制作名单',6000,true);

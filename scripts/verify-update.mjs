@@ -41,7 +41,8 @@ try {
   const made=await fetch(url+'/api/projects',{method:'POST',headers:{Cookie:cookie,'Content-Type':'application/json','X-Studio-Token':boot.token},body:JSON.stringify({title:'旧版升级保留工程',premise:'增量更新验收',characters:[]})});
   assert(made.ok);const project=await made.json();
   const secondary=[];
-  for (const role of ['admin','editor','viewer']) {
+  const personalBase=before.edition==='consumer';
+  for (const role of (personalBase?[]:['admin','editor','viewer'])) {
     const result=await fetch(url+'/api/auth/tokens',{method:'POST',headers:{Cookie:cookie,'Content-Type':'application/json','X-Studio-Token':boot.token},body:JSON.stringify({role,name:'旧版账号 '+role})});
     assert(result.ok);secondary.push((await result.json()).token);
   }
@@ -70,14 +71,20 @@ try {
   const nextBoot=await (await fetch(url+'/api/bootstrap?pi=skip',{headers:{Cookie:nextCookie}})).json();
   assert.equal(nextBoot.access.id,token.split('_')[1]);
   assert.equal(nextBoot.capabilities.accessControl,false);
-  assert(nextBoot.capabilities.studioAgent && nextBoot.capabilities.live2d && nextBoot.capabilities.promptEnhancer);
-  assert.equal(Object.keys(nextBoot.mediaProtocols).length,11);
+  if(personalBase){
+    for(const feature of ['studioAgent','live2d','promptEnhancer'])assert.equal(nextBoot.capabilities[feature],boot.capabilities[feature]);
+    for(const kind of Object.keys(boot.mediaProtocols))assert(kind in nextBoot.mediaProtocols);
+  }else{
+    assert(nextBoot.capabilities.studioAgent && nextBoot.capabilities.live2d && nextBoot.capabilities.promptEnhancer);
+    assert.equal(Object.keys(nextBoot.mediaProtocols).length,11);
+  }
+  if(after.files.some(file=>file.path==='Community-Practice.cmd'))await access(join(install,'Community-Practice.cmd'));
   assert.equal((await (await fetch(url+'/api/projects/'+project.id,{headers:{Cookie:nextCookie}})).json()).title,project.title);
   for(const other of secondary) assert.equal((await fetch(url+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:other})})).status,401);
-  assert((await(await fetch(url+'/system-prompts.mjs',{headers:{Cookie:nextCookie},signal:AbortSignal.timeout(30000)})).text()).includes('openSystemPrompts'));
+  if(!personalBase || nextBoot.capabilities.promptEnhancer)assert((await(await fetch(url+'/system-prompts.mjs',{headers:{Cookie:nextCookie},signal:AbortSignal.timeout(30000)})).text()).includes('openSystemPrompts'));
   for(const file of files)assert.equal(releaseHash(await readFile(join(dataRoot,file))),hashes[file]);
   const report={baseVersion:before.version,targetVersion:after.version,baseBuildId:before.buildId,targetBuildId:after.buildId,
-    exactTargetManifest:true,personalOwnerPreserved:true,legacySecondaryCredentialsRejected:secondary.length,legacyAuthoringPluginsRestored:true,oldVersionPreserved:true,dataAndAuthenticationPreserved:true,customDataRootPreserved:true,
+    exactTargetManifest:true,personalOwnerPreserved:true,legacySecondaryCredentialsRejected:secondary.length,legacyAuthoringPluginsRestored:!personalBase,personalPluginSelectionPreserved:personalBase,oldVersionPreserved:true,dataAndAuthenticationPreserved:true,customDataRootPreserved:true,
     tamperedPayloadRejected:true,wrongBaseRejected:true,idempotent:true,runningServicePreserved:true,restartedNewVersion:true,
     removedFiles:delta.removed.length,scratch};
   await writeFile(update+'.verification.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));

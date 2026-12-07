@@ -1,0 +1,23 @@
+{
+  "id": "crimson-protocol",
+  "title": "绯色禁令：23:59",
+  "authorName": "夜幕绯闻社",
+  "genre": "romance",
+  "language": "zh/ja",
+  "tags": [
+    "乙女向",
+    "调查解谜",
+    "禁欲共犯",
+    "中日双配"
+  ],
+  "description": "潜入冷冽上司陆沉舟的顶层书房窃取密档，却在警报前 60 秒被他反手锁门。包含 Qwen-2.1 角色差分、磁性中文男主配音，以及原生「调查解谜」轻玩法插件：搜证组合解锁共犯真结局。",
+  "plugin": "investigation-puzzle@1.1.0",
+  "htmlFile": "crimson-protocol.html",
+  "packageFile": "crimson-protocol.galgame",
+  "coverFile": "cover.jpg",
+  "htmlBytes": 2315863,
+  "htmlSha256": "90fc32186792a18a85e53d3d9314902ded79b6a913f03d0f22688d9c213a4b95",
+  "packageBytes": 1644993,
+  "packageSha256": "9008e20981cd67efb21257debf94b40df8c347ed79b1c60d747ce781460a8add",
+  "uiPreset": "ink-noir"
+}

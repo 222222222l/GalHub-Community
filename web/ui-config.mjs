@@ -28,11 +28,51 @@ export function menuUITemplate(screen,options){
   return [element('menu-panel','text','','menu-panel',6,5,88,90,0),element('menu-heading','text',UI_SCREENS[screen],'menu-title',10,8,65,9,2),element('menu-back','button','返回','menu-close',79,8,11,8,3),...menuComponentElements(screen,options)];
 }
 export const UI_SLOTS = { atlas: '整套透明 UI 图集', titleBackground: '开始界面背景', dialogueSkin: '对白框', panelSkin: '菜单面板', buttonSkin: '普通按钮', hoverSkin: '悬停按钮', quicksave: '快速存档图标', quickload: '快速读档图标', auto: '自动播放图标', skip: '快进图标', history: '历史图标', settings: '设置图标', hide: '隐藏对白图标', title: '返回标题图标', fullscreen: '全屏图标' };
+export const GAMEPLAY_PANEL_PRESETS = [
+  { id: 'auto', name: '跟随作品预设', polarity: 'auto', desc: '自动匹配当前作品的 Galgame UI 质感预设' },
+  { id: 'velvet-gilt', name: '丝绒鎏金', polarity: 'dark', desc: '黑曜紫檀 + 1px 香槟古金嵌线，适合酒馆/歌剧/复古' },
+  { id: 'noir-dossier', name: '绯夜档案', polarity: 'dark', desc: '深酒黑 + 绯红玫瑰书签，适合乙女/悬疑/搜证' },
+  { id: 'sugar-ribbon', name: '奶霜丝带', polarity: 'light', desc: '草莓奶霜亮底 + 虚线内缝线，适合甜酷/日常/萌系' },
+  { id: 'soda-pop', name: '汽水波普', polarity: 'light', desc: '冰汽水白 + 硬边波普错位投影，适合元气/偶像/喜剧' },
+  { id: 'astral-tactical', name: '星轨战术', polarity: 'dark', desc: '深空舰桥蓝 + 冰蓝遥测刻度，适合科幻/回合对抗' },
+  { id: 'ivory-editorial', name: '象牙画报', polarity: 'light', desc: '棉麻象牙纸 + 古铜藏书票双线，适合文艺/书信/治愈' },
+  { id: 'glass-mist', name: '琉璃雾幕', polarity: 'dark', desc: '高透冷夜磨砂玻璃 + 柔光高光边，百搭现代都市' },
+  { id: 'uncanny-abyss', name: '朱砂怪谈', polarity: 'dark', desc: '冥墨焦黑 + 0px 辰砂错位双框，适合民俗/怪谈/暗黑' }
+];
+export const GAMEPLAY_PANEL_LAYOUTS = [
+  { id: 'center', name: '居中舞台' },
+  { id: 'left', name: '靠左避让立绘' },
+  { id: 'right', name: '靠右避让立绘' },
+  { id: 'compact', name: '紧凑悬浮' }
+];
+export const GAMEPLAY_PANEL_ORNAMENTS = [
+  { id: 'auto', name: '跟随皮肤默认' },
+  { id: 'minimal', name: '极简无雕饰' },
+  { id: 'hairline', name: '单细线边框' },
+  { id: 'double-frame', name: '双层内嵌细线' },
+  { id: 'corner-gems', name: '四角菱徽/刻度' },
+  { id: 'pop-offset', name: '硬边错位投影' }
+];
+export function resolveGameplayPreset(preset, designPresetId) {
+  if (preset && preset !== 'auto' && GAMEPLAY_PANEL_PRESETS.some(p => p.id === preset)) return preset;
+  const map = {
+    'velvet-gilt': 'velvet-gilt', 'analog-mystery': 'velvet-gilt', 'soft-romance': 'noir-dossier',
+    'ink-noir': 'noir-dossier', 'sugar-ribbon': 'sugar-ribbon', 'soda-pop': 'soda-pop',
+    'graphite-slate': 'astral-tactical', 'summer-air': 'astral-tactical', 'retro-terminal': 'astral-tactical',
+    'ivory-editorial': 'ivory-editorial', 'swiss-mist': 'ivory-editorial',
+    'uncanny-abyss': 'uncanny-abyss', 'clinical-glitch': 'ivory-editorial'
+  };
+  return map[designPresetId] || 'velvet-gilt';
+}
+export function defaultGameplayStyle() {
+  return { preset: 'auto', layout: 'center', ornament: 'auto', opacity: 0.94, radius: null, blur: 14, accent: '' };
+}
 export function defaultGameUI() {
   return { version: 2, enabled: true, designPresetId: null, gallery:defaultGallery(), imageLayout:emptyImageLayout(),
     title: { enabled: true, text: '', subtitle: 'A story waiting to happen', x: 50, y: 30, align: 'center', buttonWidth: 250, gap: 10, background: null },
     hud: { anchor: 'bottom-right', direction: 'row', offsetX: 2, offsetY: 2, scale: 100, gap: 5, opacity: 1, showLabels: true },
     theme: { accent: '#83b9ab', text: '#f3f4ed', button: '#243d49', panel: '#142e3a', panelOpacity: 0.94, radius: 7, fontId: 'system', fontSize: 18, buttonSkin: null, hoverSkin: null, panelSkin: null, dialogueSkin: null },
+    gameplay: defaultGameplayStyle(),
     menus: { width: 82, height: 86, slots: 6, credits: '使用Agentic-Galhub 制作', autoSeconds: 3 },
     startButtons: [], hudButtons: [], screens: Object.fromEntries(Object.keys(UI_SCREENS).map(id=>[id,{elements:[]}]))
   };
@@ -61,7 +101,7 @@ export function gameUIAssets(config) {
 export function normalizeGameUI(config, { migrateLegacy = true } = {}) {
   const out = defaultGameUI();
   if (!config) return out;
-  for (const key of ['title', 'hud', 'theme', 'menus', 'gallery']) Object.assign(out[key], structuredClone(config[key] || {}));
+  for (const key of ['title', 'hud', 'theme', 'gameplay', 'menus', 'gallery']) Object.assign(out[key], structuredClone(config[key] || {}));
   if(config.gallery&&config.gallery.mode===undefined)out.gallery.mode='automatic';
   out.enabled = config.enabled !== false;
   out.designPresetId = config.designPresetId ?? null;

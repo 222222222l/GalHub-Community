@@ -38,7 +38,7 @@ async function body(req) {
   for await(const chunk of req){size+=chunk.length;requireValue(size<=8192,413,'请求太大');chunks.push(chunk);}
   try {return JSON.parse(Buffer.concat(chunks));} catch {throw new Fault(400,'无效 JSON');}
 }
-export function cloudService({mode,bucket,storage=googleStorage(bucket),accountStore,deliverMail,playOrigin,creators='',reviewHash=''}) {
+export function cloudService({mode,bucket,storage=googleStorage(bucket),accountStore,deliverMail,playOrigin,creators='',reviewHash='',webRoot=new URL('./public/',import.meta.url)}) {
   const accounts=accountStore&&accountService(accountStore,deliverMail);
   const catalog=createCatalog(storage,playOrigin);
   const owners=new Map(creators.split(',').filter(Boolean).map(entry=>{const [name,hash]=entry.split(':');return [hash,name];}));
@@ -75,10 +75,10 @@ export function cloudService({mode,bucket,storage=googleStorage(bucket),accountS
         }
         if(method==='GET' && assets.has(p)){
           const [file,type]=assets.get(p);
-          return send(200,type+(type.startsWith('text/')?'; charset=utf-8':''),await readFile(new URL('./public/'+file,import.meta.url)));
+          return send(200,type+(type.startsWith('text/')?'; charset=utf-8':''),await readFile(new URL(file,webRoot)));
         }
         if(method==='GET' && ['/v1/games','/api/community/games'].includes(p))return json(await catalog.browse(url.searchParams));
-        const accountRoute=p.match(/^\/v1\/account\/(me|register|requestActivation|requestBinding|bind|requestReset|emailPassword|login|recover|logout|password|profile|setup|enable|like|favorite|credential|submissions|upload|finishUpload)$/);
+        const accountRoute=p.match(/^\/v1\/account\/(me|register|requestActivation|requestBinding|bind|requestReset|emailPassword|login|recover|logout|password|profile|setup|enable|like|favorite|credential|submissions|upload|finishUpload|withdraw)$/);
         if(accountRoute&&accounts){
           const action=accountRoute[1];
           async function includeReactions(result){
@@ -94,12 +94,13 @@ export function cloudService({mode,bucket,storage=googleStorage(bucket),accountS
           requireValue(method==='POST'&&!['me','submissions'].includes(action),405,'无效请求方式');
           requireValue(req.headers['x-galhub-request']==='account' && /^application\/json\b/i.test(req.headers['content-type']||''),403,'请求来源无效');
           const input=await body(req);
-          if(action==='upload'||action==='finishUpload'){
+          if(['upload','finishUpload','withdraw'].includes(action)){
             const {user}=await accounts.account(req,res,'me');requireValue(user,401,'请先登录');
             requireValue(req.headers['x-galhub-account']===user.id,409,'账号已切换，请刷新页面');
             const author='member-'+user.id;
-            if(action==='finishUpload'){
+            if(action!=='upload'){
               requireValue([input?.id,input?.version].every(v=>typeof v==='string'&&/^[a-f0-9]{32}$/.test(v)),400,'投稿编号无效');
+              if(action==='withdraw')return json(await catalog.change(input.id,input.version,'withdraw',author));
               return json(await catalog.finish(input.id,input.version,author));
             }
             requireValue(typeof input?.filename==='string'&&/\.html?$/i.test(input.filename),400,'请选择 .html 或 .htm 文件');
@@ -109,7 +110,7 @@ export function cloudService({mode,bucket,storage=googleStorage(bucket),accountS
             const title=input.title.trim();
             const edition={title,description:input.description,genre:input.genre,language:input.language,rightsConfirmed:input.rightsConfirmed,
               authorName:user.nickname,projectId:'web-'+digest(title.normalize('NFC')),sha256:input.sha256,releaseId:input.sha256,size:input.size,revision:0};
-            return json(await catalog.begin(author,edition,{memberHtml:true,origin}),201);
+            return json(await catalog.begin(author,edition,{memberHtml:true,origin,workId:input.workId}),201);
           }
           if(action==='like'||action==='favorite'){
             const {user}=await accounts.account(req,res,'me');requireValue(user,401,'请先登录');

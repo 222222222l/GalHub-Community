@@ -16,7 +16,7 @@ const forms={
   password:['更改密码','currentPassword','password'],setup:['设置两步验证','currentPassword'],
   enable:['确认绑定验证器','code'],credential:['生成新的发布凭证','currentPassword']
 };
-export async function connectAccount({onChange,onCounts,notify}){
+export async function connectAccount({onChange,onCounts,onCatalogChange,notify}){
   const entry=document.querySelector('#account-entry'),dialog=document.querySelector('#account-dialog');
   const panel=dialog.querySelector('section'),status=dialog.querySelector('[role=status]');
   let user=null, generation=0,uploadIntent=false,uploadController;
@@ -36,11 +36,11 @@ export async function connectAccount({onChange,onCounts,notify}){
   function clear(){uploadController?.abort();uploadController=null;panel.replaceChildren();status.textContent='';document.querySelector('#account-title').textContent='社区账号';}
   function message(text){const p=document.createElement('p');p.textContent=text;panel.append(p);}
   function secret(label,value,fn){clear();message(label);const output=document.createElement('input');output.readOnly=true;output.value=value;output.setAttribute('aria-label',label);output.onclick=()=>output.select();panel.append(output,btn('已保存，继续',fn));}
-  function upload(){
+  function upload(work){
     clear();uploadIntent=true;if(!user){form('login');status.textContent='请先登录，登录后即可上传作品。';return;}
     uploadIntent=false;document.querySelector('#account-title').textContent='上传作品';
     const controller=new AbortController(),id=user.id;uploadController=controller;
-    mountUpload(panel,status,{initial:studioFile,signal:controller.signal,showSubmissions,request:(action,data)=>{
+    mountUpload(panel,status,{initial:studioFile,work:work?.version?work:null,signal:controller.signal,showSubmissions,request:(action,data)=>{
       controller.signal.throwIfAborted();if(user?.id!==id)throw Error('账号已切换，请重新上传。');return request(action,data);
     }});
   }
@@ -49,7 +49,25 @@ export async function connectAccount({onChange,onCounts,notify}){
     try{const {items}=await request('submissions');if(user?.id!==id||!dialog.open)return;
       clear();document.querySelector('#account-title').textContent='我的投稿';if(!items.length)message('还没有投稿。');
       const labels={pending:'待审核',published:'已上架',uploading:'上传中',withdrawn:'已撤回'};
-      for(const item of items)message(item.title+' · '+(labels[item.status]||item.status));
+      for(const item of items){
+        const row=document.createElement('article'),title=document.createElement('strong'),meta=document.createElement('small');
+        row.className='submission-row';title.textContent=item.title;
+        meta.textContent=(labels[item.status]||item.status)+' · 版本 '+item.version.slice(0,8)+' · '+new Date(item.updatedAt).toLocaleString();
+        row.append(title,meta);
+        if(item.playUrl){const play=document.createElement('a');play.href=item.playUrl;play.target='_blank';play.rel='noopener noreferrer';play.textContent='试玩此版';row.append(play);}
+        if(item.status!=='withdrawn'){
+          const withdraw=btn('撤回此版',async()=>{
+            if(!confirm('撤回《'+item.title+'》的 '+item.version.slice(0,8)+' 版？该版的在线试玩和下载将关闭。'))return;
+            withdraw.disabled=true;
+            try{
+              await request('withdraw',{id:item.id,version:item.version});
+              await showSubmissions();await onCatalogChange();
+            }catch(error){status.textContent=error.message;withdraw.disabled=false;}
+          });
+          row.append(withdraw);
+        }
+        row.append(btn('投稿新版本',()=>upload(item)));panel.append(row);
+      }
       panel.append(btn('上传作品',upload),btn('返回账号',home));
     }catch(e){status.textContent=e.message;}
   }

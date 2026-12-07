@@ -21,7 +21,7 @@ import { randomInt } from 'node:crypto';
 import { id, clone, assert, text, MEDIA_KINDS, safeId } from './util.mjs';
 import { validateGameUI } from './game-ui.mjs';
 import { UI_SLOTS, defaultGameUI } from '../web/ui-config.mjs';
-import { dialogueDraft, LANGUAGES } from '../web/dialogue-data.mjs';
+import { dialogueDraft, detectLanguage, LANGUAGES } from '../web/dialogue-data.mjs';
 import { generate } from './providers.mjs';
 import { join } from 'node:path';
 import { validateWorldBook, worldInitialState, buildStoryContext } from './worldbook.mjs';
@@ -254,7 +254,27 @@ export function attachDialogueVoice(project, sessionId, turnId, lineIndex, asset
   const line=frame.scene.lines[lineIndex];
   if(options.sourceLine)assert(line.text===options.sourceLine.text&&line.speaker===options.sourceLine.speaker,'对白已修改，请重新打开配音面板');
   if(asset)assert(asset.mime?.startsWith('audio/')&&/^[a-f0-9]{64}\.(wav|mp3|ogg|flac|m4a)$/.test(asset.filename),'配音必须为本地音频');
-  const voice=asset?{asset:clone(asset),text:text(options.text||line.text,'配音文本',4000),caption:text(options.caption||'','音色与情绪',3000,true),lineText:line.text,speaker:line.speaker}:null;
+  const lang=options.language;
+  if(lang!==undefined)assert(Object.hasOwn(LANGUAGES,lang),'配音语言无效');
+  const prev=frame.voices?.[lineIndex];
+  let voice;
+  if(lang){
+    const prevLang=prev?.language||detectLanguage(prev?.text||line.text);
+    const variants=prev?.variants?clone(prev.variants):(prev?.asset?{[prevLang]:{asset:clone(prev.asset),text:prev.text,caption:prev.caption||'',...(prev.volume!==undefined?{volume:prev.volume}:{})}}:{});
+    if(asset){
+      const entry={asset:clone(asset),text:text(options.text||line.text,'配音文本',4000),caption:text(options.caption||'','音色与情绪',3000,true)};
+      variants[lang]=entry;
+      const usePrimary=!prev?.asset||options.primary===true||prevLang===lang;
+      const head=usePrimary?entry:{asset:clone(prev.asset),text:prev.text,caption:prev.caption||''};
+      voice={...head,language:usePrimary?lang:prevLang,lineText:line.text,speaker:line.speaker,variants,...(!usePrimary&&prev?.volume!==undefined?{volume:prev.volume}:{})};
+    }else{
+      delete variants[lang];
+      const nextKey=Object.keys(variants)[0];
+      voice=nextKey?{...variants[nextKey],language:nextKey,lineText:line.text,speaker:line.speaker,variants}:null;
+    }
+  }else{
+    voice=asset?{asset:clone(asset),text:text(options.text||line.text,'配音文本',4000),caption:text(options.caption||'','音色与情绪',3000,true),lineText:line.text,speaker:line.speaker}:null;
+  }
   appendEvent(session,'voice.attached',{turnId,lineIndex,voice});
 }
 export async function bindDialogueVoice(store,projectId,input,catalog){
@@ -268,7 +288,14 @@ export function validateDialogueDraft(d) {
   assert(d&&typeof d==='object'&&!Array.isArray(d),'多语言文本无效');
   assert(typeof d.selected==='boolean'&&Object.hasOwn(LANGUAGES,d.sourceLanguage)&&Object.hasOwn(LANGUAGES,d.captionLanguage),'文本语言或提取状态无效');
   assert(d.variants&&typeof d.variants==='object'&&!Array.isArray(d.variants)&&Object.keys(d.variants).every(k=>Object.hasOwn(LANGUAGES,k)),'语言版本无效');
-  return {lineText:text(d.lineText,'对白原文',3000),speaker:text(d.speaker,'说话人',60),selected:d.selected,sourceLanguage:d.sourceLanguage,variants:Object.fromEntries(Object.keys(LANGUAGES).map(k=>[k,text(d.variants[k]||'','语言文本',4000,true)])),captionSource:text(d.captionSource||'','情绪原文',3000,true),captionLanguage:d.captionLanguage,captionJa:text(d.captionJa||'','日语情绪',3000,true)};
+  const langMap=(src,label,max)=>{if(src===undefined)return undefined;assert(src&&typeof src==='object'&&!Array.isArray(src)&&Object.keys(src).every(k=>Object.hasOwn(LANGUAGES,k)),label+'无效');return Object.fromEntries(Object.entries(src).map(([k,v])=>[k,text(v||'',label,max,true)]));};
+  const speakerVariants=langMap(d.speakerVariants,'说话人译名',120);
+  const locationVariants=langMap(d.locationVariants,'地点译文',240);
+  const titleVariants=langMap(d.titleVariants,'标题译文',160);
+  const endingVariants=langMap(d.endingVariants,'结局译文',160);
+  let choiceVariants;
+  if(d.choiceVariants!==undefined){assert(d.choiceVariants&&typeof d.choiceVariants==='object'&&!Array.isArray(d.choiceVariants)&&Object.keys(d.choiceVariants).every(k=>Object.hasOwn(LANGUAGES,k)&&Array.isArray(d.choiceVariants[k])&&d.choiceVariants[k].length<=20),'选项译文无效');choiceVariants=Object.fromEntries(Object.entries(d.choiceVariants).map(([k,arr])=>[k,arr.map(s=>text(s||'','选项译文',400,true))]));}
+  return {lineText:text(d.lineText,'对白原文',3000),speaker:text(d.speaker,'说话人',60),selected:d.selected,sourceLanguage:d.sourceLanguage,variants:Object.fromEntries(Object.keys(LANGUAGES).map(k=>[k,text(d.variants[k]||'','语言文本',4000,true)])),captionSource:text(d.captionSource||'','情绪原文',3000,true),captionLanguage:d.captionLanguage,captionJa:text(d.captionJa||'','日语情绪',3000,true),...(speakerVariants?{speakerVariants}:{}),...(locationVariants?{locationVariants}:{}),...(titleVariants?{titleVariants}:{}),...(endingVariants?{endingVariants}:{}),...(choiceVariants?{choiceVariants}:{})};
 }
 function locatedLine(p,input){
   const session=getSession(p,input.sessionId),frame=projectState(session).frames.find(f=>f.id===input.turnId),line=frame?.scene.lines[input.lineIndex];
@@ -1382,7 +1409,10 @@ function filterRemovedAssets(frames, filenames=[]) {
     for(const [kind,asset] of Object.entries(f.assets||{}))if(missing(asset))delete f.assets[kind];
     for(const cue of Object.values(f.shotCues||{})){for(const key of ['background','bgm','sfx'])if(missing(cue.stage[key]))cue.stage[key]=null;cue.stage.actors=cue.stage.actors.filter(a=>!missing(a.asset)&&!missing(a.expressionPatch?.base));for(const a of cue.stage.actors)if(missing(a.expressionPatch?.asset))delete a.expressionPatch;}
     if(f.composition){for(const key of ['background','bgm','sfx'])if(missing(f.composition[key]))f.composition[key]=null;f.composition.actors=f.composition.actors.filter(a=>!missing(a.asset)&&!missing(a.expressionPatch?.base));for(const a of f.composition.actors)if(missing(a.expressionPatch?.asset))delete a.expressionPatch;}
-    for(const [i,v] of Object.entries(f.voices||{}))if(missing(v.asset))delete f.voices[i];
+    for(const [i,v] of Object.entries(f.voices||{})){
+      if(v.variants)for(const [lang,entry] of Object.entries(v.variants))if(missing(entry?.asset))delete v.variants[lang];
+      if(missing(v.asset)){const nextKey=v.variants&&Object.keys(v.variants)[0];if(nextKey)Object.assign(v,{...v.variants[nextKey],language:nextKey});else delete f.voices[i];}
+    }
     for(const cue of Object.values(f.audioCues||{}))for(const kind of ['bgm','sfx'])if(missing(cue[kind]))cue[kind]=null;
     f.audioRegions=(f.audioRegions||[]).filter(r=>!missing(r.asset));
   }return frames;

@@ -59,7 +59,7 @@ export async function assetLibrary(store) {
       const ref = { ...origin, sessionId: s.id, sessionName: s.name, turnId: f.id, turnTitle: f.scene.title, type: 'scene' };
       for(const region of f.audioRegions||[])add(region.asset,region.kind,{...ref,regionId:region.id,lineIndex:region.targets[0].lineIndex},region.name);
       for(const [lineIndex,cue] of Object.entries(f.audioCues||{}))for(const kind of ['bgm','sfx'])add(cue[kind],kind,{...ref,lineIndex:Number(lineIndex)},f.scene.lines[lineIndex]?.text||f.scene.title);
-      for(const [lineIndex,v] of Object.entries(f.voices||{}))add(v.asset,'voice',{...ref,lineIndex:Number(lineIndex)},v.text);
+      for(const [lineIndex,v] of Object.entries(f.voices||{})){add(v.asset,'voice',{...ref,lineIndex:Number(lineIndex)},v.text);for(const entry of Object.values(v.variants||{}))if(entry?.asset)add(entry.asset,'voice',{...ref,lineIndex:Number(lineIndex)},entry.text||v.text);}
       for (const [kind, a] of Object.entries(f.assets)) add(a, kind, ref, f.scene.title);
       for(const [lineIndex,cue] of Object.entries(f.shotCues||{})){for(const kind of ['background','bgm','sfx'])add(cue.stage[kind],kind,{...ref,lineIndex:Number(lineIndex)},f.scene.title);for(const actor of cue.stage.actors)add(actor.asset,'portrait',{...ref,lineIndex:Number(lineIndex)},actor.label);}
       if (f.composition) {

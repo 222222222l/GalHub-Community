@@ -44,7 +44,8 @@ export async function exportHtml(store, project, sessionId, {preview=false,optio
   const playerFactories='{'+Object.entries(gameplayPlayers).map(([id,src])=>JSON.stringify(id)+':'+src).join(',')+'}';
   const allFrames=story.sessions.flatMap(s=>s.frames);
   const assets = {}, gameUI = normalizeGameUI(project.gameUI); let total = 0;
-  const usedAssets = [...galleryAssets(gallery),...allFrames.flatMap(frame => [...(frame.audioRegions||[]).map(r=>r.asset), ...Object.values(frame.audioCues||{}).flatMap(c=>[c.bgm,c.sfx]).filter(Boolean), ...Object.values(frame.voices||{}).map(v=>v.asset), ...Object.values(frame.assets), ...stageAssets(frame.composition || {}),...Object.values(frame.shotCues||{}).flatMap(c=>stageAssets(c.stage))]), ...gameUIAssets({...gameUI,gallery:null})];
+  const voiceAssetsOf=v=>v?[v.asset,...Object.values(v.variants||{}).map(x=>x?.asset)].filter(Boolean):[];
+  const usedAssets = [...galleryAssets(gallery),...allFrames.flatMap(frame => [...(frame.audioRegions||[]).map(r=>r.asset), ...Object.values(frame.audioCues||{}).flatMap(c=>[c.bgm,c.sfx]).filter(Boolean), ...Object.values(frame.voices||{}).flatMap(voiceAssetsOf), ...Object.values(frame.assets), ...stageAssets(frame.composition || {}),...Object.values(frame.shotCues||{}).flatMap(c=>stageAssets(c.stage))]), ...gameUIAssets({...gameUI,gallery:null})];
   const actorAssets=story.sessions.flatMap(s=>s.frames.flatMap((f,index)=>[0,...Object.keys(f.shotCues||{}).map(Number)].flatMap(lineIndex=>resolveStage(s.frames,index,lineIndex,project.dialogueStyle,characters).actors)));
   usedAssets.push(...actorAssets.flatMap(a=>[a.asset,a.expressionPatch?.asset,a.expressionPatch?.base].filter(Boolean)));
   // The standalone resolver still starts from the authored cue. Preserve the
@@ -63,7 +64,7 @@ export async function exportHtml(store, project, sessionId, {preview=false,optio
   const backgroundNames=new Set([...allFrames.flatMap(f=>[f.assets?.background,f.assets?.cg,f.composition?.background]),...gallery.filter(s=>['backgrounds','cg'].includes(s.id)).flatMap(s=>s.entries.map(e=>e.asset))].filter(Boolean).map(a=>a.filename));
   const patches=[...actorAssets.map(a=>a.expressionPatch),...characters.flatMap(c=>c.portraitVariants.map(v=>v.patch?{...v.patch,asset:v.asset}:null)),...gallery.flatMap(s=>s.entries.map(e=>e.patch?{...e.patch,asset:e.asset}:null))].filter(Boolean);
   const keepDimensions=new Set(patches.flatMap(p=>[p.base?.filename,p.asset?.filename]).filter(Boolean));
-  const voiceNames=new Set([...allFrames.flatMap(f=>[...Object.values(f.voices||{}).map(v=>v.asset),f.assets?.voice]),...gallery.flatMap(s=>s.entries.filter(e=>e.kind==='voice').map(e=>e.asset))].filter(Boolean).map(a=>a.filename));
+  const voiceNames=new Set([...allFrames.flatMap(f=>[...Object.values(f.voices||{}).flatMap(voiceAssetsOf),f.assets?.voice]),...gallery.flatMap(s=>s.entries.filter(e=>e.kind==='voice').map(e=>e.asset))].filter(Boolean).map(a=>a.filename));
   const bgmNames=new Set([...allFrames.flatMap(f=>[f.assets?.bgm,f.composition?.bgm,...Object.values(f.audioCues||{}).map(c=>c.bgm),...(f.audioRegions||[]).filter(r=>r.kind==='bgm').map(r=>r.asset)]),...gallery.filter(s=>s.id==='bgm').flatMap(s=>s.entries.filter(e=>!['voice','sfx'].includes(e.kind)).map(e=>e.asset))].filter(Boolean).map(a=>a.filename));
   const audioStats=()=>({count:0,compressed:0,retained:0,sourceBytes:0,embeddedBytes:0});
   const unique=[...new Map(usedAssets.map(a=>[a.filename,a])).values()],report={options,sourceBytes:0,embeddedBytes:0,assetCount:unique.length,imagesCompressed:0,dimensionProtected:0,audio:{voice:audioStats(),bgm:audioStats()}};let completed=0;

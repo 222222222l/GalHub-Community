@@ -1,0 +1,24 @@
+{
+  "id": "potion-after-hours",
+  "title": "魔药店打烊后：请负责喝下这瓶真话水",
+  "authorName": "琥珀星露工坊",
+  "genre": "visual-novel",
+  "language": "zh/ja",
+  "tags": [
+    "沉浸全流程",
+    "奇幻轻喜剧",
+    "魔药浸湿差分",
+    "双女主CG",
+    "中日双配"
+  ],
+  "description": "仿《精灵幻想》全流程在 C 端发布版中从零实时录制！零预设角色直接进入沉浸模式，RTX 4070 Ti 12GB 本地稳跑 23 项任务：傲娇精灵店长「芙蕾雅」× 腹黑魅魔学徒「莉莉丝」自动建角抠图、像素锁定脸红与 /meta「魔药浸湿」完整透明差分、两张双人同框 16:9 结局 CG、Stable Audio 3 音效、YuE2 原创配乐，并支持中字中配 / 中字日配 / 日字日配实时切换！",
+  "plugin": "immersive-live+dual-voice",
+  "htmlFile": "potion-after-hours.html",
+  "packageFile": "potion-after-hours.galgame",
+  "coverFile": "cover.jpg",
+  "htmlBytes": 10872246,
+  "htmlSha256": "83522eb37198f86aaf33eba74fec18653b281a047ac1d74e6edbe70deca94b11",
+  "packageBytes": 32177034,
+  "packageSha256": "1a14c77f9ad6646ae9ada4c18ea5d427a192ed397702e42a76f7c2bbbd00173e",
+  "uiPreset": "velvet-gilt"
+}

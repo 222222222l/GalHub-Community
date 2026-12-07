@@ -20,7 +20,7 @@ body.immersive-mode #immersive-controls{position:absolute;z-index:30;inset:10px 
 body.immersive-mode #immersive-controls span{flex:1}
 body.immersive-mode #immersive-controls button{pointer-events:auto;background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--text);font-size:11px;padding:6px 10px;min-height:32px;backdrop-filter:blur(8px)}
 body.immersive-mode #immersive-history{pointer-events:auto;width:auto;max-width:min(34vw,220px);min-height:32px;padding:4px 8px;font-size:11px;background:var(--panel);color:var(--text)}
-body.immersive-mode #choices{position:absolute;inset:22% 12% auto;z-index:25;display:flex;flex-direction:column;gap:8px;max-height:48%;overflow:auto;padding:4px}
+body.immersive-mode #choices{position:absolute;inset:auto 12% 33%;z-index:25;display:flex;flex-direction:column;gap:8px;max-height:36%;overflow:auto;padding:4px}
 body.immersive-mode #choices:empty{display:none}
 body.immersive-mode #choices button{background:color-mix(in srgb,var(--panel) 94%,transparent);color:var(--text);padding:12px 18px;text-align:left;border:1px solid var(--accent);border-radius:var(--radius);white-space:normal;font-size:clamp(12px,1.7cqw,18px)}
 body.immersive-mode #immersive-attachments{gap:8px;overflow-x:auto;max-height:64px}

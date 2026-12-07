@@ -35,3 +35,316 @@
 .ui-skin-targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:5px;max-height:250px;overflow:auto;padding:5px;border:1px solid var(--line);border-radius:8px}
 .ui-skin-targets label{display:flex;align-items:center;gap:7px;padding:8px;font-size:12px}.ui-skin-targets input{width:16px;flex-shrink:0}.ui-skin-targets span{flex:1}.ui-skin-targets small{color:var(--muted)}
 .gallery-picker button.gallery-pick{grid-template-columns:60px minmax(0,1fr)}.gallery-picker button.gallery-pick.active{outline:2px solid var(--accent)}
+
+/* ── Galgame Gameplay Plugin Skins & User-Customizable Panel Themes ── */
+/* Every palette pairs foreground + background explicitly for WCAG AA (>=4.5:1) across default, hover, active and disabled states. */
+[data-gp-theme]{
+  --gp-font-display:"Noto Serif SC","Source Han Serif SC","Songti SC","Hiragino Mincho ProN","STZhongsong",Georgia,serif;
+  --gp-font-body:"Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;
+  --gp-bg-rgb:18,14,23;--gp-opacity:.94;--gp-blur:14px;
+  --gp-surface:rgba(31,24,41,.92);--gp-surface-alt:rgba(24,18,32,.95);
+  --gp-ink:#f7f0e4;--gp-muted:#d2c5b2;
+  --gp-border:rgba(216,182,123,.52);--gp-border-soft:rgba(216,182,123,.24);
+  --gp-accent:#d8b67b;--gp-accent-ink:#1c140a;--gp-accent-soft:rgba(216,182,123,.16);
+  --gp-btn-bg:#251d30;--gp-btn-ink:#f7f0e4;--gp-btn-border:rgba(216,182,123,.38);
+  --gp-btn-hover-bg:#332842;--gp-btn-hover-ink:#fffaf0;
+  --gp-active-bg:#d8b67b;--gp-active-ink:#1c140a;--gp-active-hover-bg:#e6ca96;
+  --gp-disabled-bg:#1c1624;--gp-disabled-ink:#b0a392;--gp-disabled-border:rgba(216,182,123,.2);
+  --gp-ally:#6ec8b4;--gp-ally-ink:#9ee3d3;--gp-foe:#e6828b;--gp-foe-ink:#ffb3ba;
+  --gp-ring:#ffe49e;--gp-track:#120d18;
+  --gp-map-bg:radial-gradient(circle at 50% 42%,rgba(48,36,60,.94),rgba(19,14,26,.98));
+  --gp-map-grid:rgba(216,182,123,.11);
+  --gp-radius:3px;--gp-btn-radius:3px;
+  --gp-shadow:0 22px 54px rgba(4,2,8,.68),0 2px 10px rgba(0,0,0,.4);
+  --gp-scheme:dark;
+  --gp-default-ornament:double-frame;
+}
+[data-gp-theme="velvet-gilt"]{
+  --gp-bg-rgb:18,14,23;--gp-surface:rgba(31,24,41,.92);--gp-surface-alt:rgba(23,18,31,.96);
+  --gp-ink:#f7f0e4;--gp-muted:#d2c5b2;--gp-border:rgba(216,182,123,.56);--gp-border-soft:rgba(216,182,123,.24);
+  --gp-accent:#d8b67b;--gp-accent-ink:#1c140a;--gp-accent-soft:rgba(216,182,123,.16);
+  --gp-btn-bg:#251d30;--gp-btn-ink:#f7f0e4;--gp-btn-border:rgba(216,182,123,.4);
+  --gp-btn-hover-bg:#342944;--gp-btn-hover-ink:#fffaf0;
+  --gp-active-bg:#d8b67b;--gp-active-ink:#1c140a;--gp-active-hover-bg:#e8cc98;
+  --gp-disabled-bg:#1b1523;--gp-disabled-ink:#b0a392;--gp-disabled-border:rgba(216,182,123,.2);
+  --gp-ring:#ffe49e;--gp-radius:3px;--gp-btn-radius:3px;--gp-scheme:dark;
+}
+[data-gp-theme="noir-dossier"]{
+  --gp-bg-rgb:17,11,18;--gp-surface:rgba(32,21,34,.93);--gp-surface-alt:rgba(22,14,24,.97);
+  --gp-ink:#faf0f3;--gp-muted:#d9c2ca;--gp-border:rgba(224,96,130,.52);--gp-border-soft:rgba(224,152,172,.22);
+  --gp-accent:#e6557b;--gp-accent-ink:#ffffff;--gp-accent-soft:rgba(230,85,123,.18);
+  --gp-btn-bg:#291a2c;--gp-btn-ink:#faf0f3;--gp-btn-border:rgba(224,132,158,.4);
+  --gp-btn-hover-bg:#3a243d;--gp-btn-hover-ink:#ffffff;
+  --gp-active-bg:#c42450;--gp-active-ink:#ffffff;--gp-active-hover-bg:#dc3060;
+  --gp-disabled-bg:#1f1421;--gp-disabled-ink:#b79fa8;--gp-disabled-border:rgba(224,132,158,.22);
+  --gp-ally:#8ecae6;--gp-ally-ink:#b8e1f5;--gp-foe:#ef6b88;--gp-foe-ink:#ffb3c3;
+  --gp-ring:#ffd1dc;--gp-track:#110a12;
+  --gp-map-bg:radial-gradient(circle at 52% 40%,rgba(49,26,41,.94),rgba(17,10,18,.98));
+  --gp-map-grid:rgba(230,118,148,.11);
+  --gp-radius:4px;--gp-btn-radius:4px;--gp-scheme:dark;
+  --gp-shadow:0 24px 56px rgba(6,1,8,.74),0 0 0 1px rgba(230,85,123,.14);
+}
+[data-gp-theme="sugar-ribbon"]{
+  --gp-font-display:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","YouYuan","PingFang SC","Microsoft YaHei UI",sans-serif;
+  --gp-bg-rgb:255,246,249;--gp-surface:#ffecf2;--gp-surface-alt:#fffbfd;
+  --gp-ink:#3f1b2b;--gp-muted:#6b394f;--gp-border:#e38daa;--gp-border-soft:rgba(227,141,170,.42);
+  --gp-accent:#d6336c;--gp-accent-ink:#ffffff;--gp-accent-soft:rgba(214,51,108,.11);
+  --gp-btn-bg:#ffffff;--gp-btn-ink:#3f1b2b;--gp-btn-border:#e39cb4;
+  --gp-btn-hover-bg:#ffe3ec;--gp-btn-hover-ink:#2f121f;
+  --gp-active-bg:#c2255c;--gp-active-ink:#ffffff;--gp-active-hover-bg:#a61e4d;
+  --gp-disabled-bg:#f4e3e9;--gp-disabled-ink:#674051;--gp-disabled-border:#dcc1cb;
+  --gp-ally:#1c8a72;--gp-ally-ink:#115e4d;--gp-foe:#d6336c;--gp-foe-ink:#8f1b45;
+  --gp-ring:#9c1646;--gp-track:#f2d7e0;
+  --gp-map-bg:radial-gradient(circle at 50% 40%,#fff9fb,#ffeaf1);
+  --gp-map-grid:rgba(214,51,108,.12);
+  --gp-radius:18px;--gp-btn-radius:12px;--gp-scheme:light;
+  --gp-shadow:0 18px 42px rgba(74,24,48,.24),0 4px 0 rgba(227,141,170,.5);
+}
+[data-gp-theme="soda-pop"]{
+  --gp-font-display:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","YouYuan","PingFang SC","Microsoft YaHei UI",sans-serif;
+  --gp-bg-rgb:245,250,255;--gp-surface:#e6f2fc;--gp-surface-alt:#ffffff;
+  --gp-ink:#132b45;--gp-muted:#2f4f72;--gp-border:#132b45;--gp-border-soft:rgba(19,43,69,.22);
+  --gp-accent:#0d74b8;--gp-accent-ink:#ffffff;--gp-accent-soft:rgba(13,116,184,.12);
+  --gp-btn-bg:#ffffff;--gp-btn-ink:#132b45;--gp-btn-border:#1d4e78;
+  --gp-btn-hover-bg:#dff0ff;--gp-btn-hover-ink:#0c1e33;
+  --gp-active-bg:#c41f68;--gp-active-ink:#ffffff;--gp-active-hover-bg:#a41856;
+  --gp-disabled-bg:#e3ecf5;--gp-disabled-ink:#3a526c;--gp-disabled-border:#9db4ca;
+  --gp-ally:#0d74b8;--gp-ally-ink:#095282;--gp-foe:#c41f68;--gp-foe-ink:#8e144a;
+  --gp-ring:#c41f68;--gp-track:#cde0f2;
+  --gp-map-bg:linear-gradient(180deg,#f2f9ff,#e2f1fd);
+  --gp-map-grid:rgba(13,116,184,.13);
+  --gp-radius:12px;--gp-btn-radius:8px;--gp-scheme:light;
+  --gp-shadow:5px 5px 0 rgba(19,43,69,.88),0 18px 36px rgba(10,25,45,.25);
+}
+[data-gp-theme="astral-tactical"]{
+  --gp-font-display:"Noto Sans SC","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;
+  --gp-bg-rgb:11,18,33;--gp-surface:rgba(19,31,56,.92);--gp-surface-alt:rgba(13,22,40,.96);
+  --gp-ink:#edf5ff;--gp-muted:#b7cbe4;--gp-border:rgba(104,200,255,.48);--gp-border-soft:rgba(104,200,255,.22);
+  --gp-accent:#68c8ff;--gp-accent-ink:#071526;--gp-accent-soft:rgba(104,200,255,.15);
+  --gp-btn-bg:#162542;--gp-btn-ink:#edf5ff;--gp-btn-border:rgba(104,200,255,.36);
+  --gp-btn-hover-bg:#1f345b;--gp-btn-hover-ink:#ffffff;
+  --gp-active-bg:#7ad0ff;--gp-active-ink:#071526;--gp-active-hover-bg:#a3e0ff;
+  --gp-disabled-bg:#121c30;--gp-disabled-ink:#9eb3cd;--gp-disabled-border:rgba(104,200,255,.18);
+  --gp-ally:#56d6b3;--gp-ally-ink:#89ecd0;--gp-foe:#ff7f8f;--gp-foe-ink:#ffb5bf;
+  --gp-ring:#ffe28a;--gp-track:#08101f;
+  --gp-map-bg:radial-gradient(circle at 50% 50%,rgba(22,42,74,.95),rgba(9,16,30,.98));
+  --gp-map-grid:rgba(104,200,255,.12);
+  --gp-radius:5px;--gp-btn-radius:4px;--gp-scheme:dark;
+  --gp-shadow:0 22px 52px rgba(2,6,18,.72),0 0 24px rgba(56,160,240,.12);
+}
+[data-gp-theme="ivory-editorial"]{
+  --gp-bg-rgb:250,246,238;--gp-surface:#f1eadc;--gp-surface-alt:#fffdf8;
+  --gp-ink:#231e1b;--gp-muted:#574a40;--gp-border:#9a744c;--gp-border-soft:rgba(154,116,76,.34);
+  --gp-accent:#805932;--gp-accent-ink:#ffffff;--gp-accent-soft:rgba(128,89,50,.11);
+  --gp-btn-bg:#fffdf8;--gp-btn-ink:#231e1b;--gp-btn-border:#b5946f;
+  --gp-btn-hover-bg:#efe6d6;--gp-btn-hover-ink:#181310;
+  --gp-active-bg:#6e4b28;--gp-active-ink:#ffffff;--gp-active-hover-bg:#55391e;
+  --gp-disabled-bg:#eae2d3;--gp-disabled-ink:#584d43;--gp-disabled-border:#c9ba9f;
+  --gp-ally:#2b6e5e;--gp-ally-ink:#1f5246;--gp-foe:#9f323b;--gp-foe-ink:#7a222a;
+  --gp-ring:#231e1b;--gp-track:#dfd5c3;
+  --gp-map-bg:radial-gradient(circle at 50% 45%,#fdfaf3,#ede4d3);
+  --gp-map-grid:rgba(128,89,50,.13);
+  --gp-radius:2px;--gp-btn-radius:2px;--gp-scheme:light;
+  --gp-shadow:0 18px 44px rgba(38,26,14,.26);
+}
+[data-gp-theme="glass-mist"]{
+  --gp-font-display:"Noto Sans SC","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;
+  --gp-bg-rgb:14,19,34;--gp-opacity:.82;--gp-blur:20px;
+  --gp-surface:rgba(28,36,62,.78);--gp-surface-alt:rgba(20,26,46,.84);
+  --gp-ink:#f4f7fc;--gp-muted:#c4cee2;--gp-border:rgba(255,255,255,.28);--gp-border-soft:rgba(255,255,255,.14);
+  --gp-accent:#ff6b96;--gp-accent-ink:#ffffff;--gp-accent-soft:rgba(255,107,150,.16);
+  --gp-btn-bg:rgba(30,39,66,.9);--gp-btn-ink:#f4f7fc;--gp-btn-border:rgba(255,255,255,.24);
+  --gp-btn-hover-bg:rgba(46,58,94,.96);--gp-btn-hover-ink:#ffffff;
+  --gp-active-bg:#c92458;--gp-active-ink:#ffffff;--gp-active-hover-bg:#e02e66;
+  --gp-disabled-bg:rgba(20,26,44,.9);--gp-disabled-ink:#a7b4ce;--gp-disabled-border:rgba(255,255,255,.14);
+  --gp-ally:#66d7c4;--gp-ally-ink:#9aeae0;--gp-foe:#ff7a98;--gp-foe-ink:#ffb8c8;
+  --gp-ring:#9be0ff;--gp-track:rgba(9,13,24,.7);
+  --gp-map-bg:radial-gradient(circle at 50% 45%,rgba(36,46,78,.72),rgba(14,19,34,.84));
+  --gp-map-grid:rgba(255,255,255,.09);
+  --gp-radius:14px;--gp-btn-radius:9px;--gp-scheme:dark;
+  --gp-shadow:0 24px 60px rgba(3,6,18,.56),inset 0 1px 0 rgba(255,255,255,.18);
+}
+[data-gp-theme="uncanny-abyss"]{
+  --gp-font-display:"Kaiti SC","STKaiti","KaiTi","Noto Serif SC",Georgia,serif;
+  --gp-bg-rgb:15,10,12;--gp-surface:rgba(29,18,22,.94);--gp-surface-alt:rgba(20,12,15,.97);
+  --gp-ink:#efe4d8;--gp-muted:#cfc0b4;--gp-border:#ce3b4b;--gp-border-soft:rgba(206,59,75,.32);
+  --gp-accent:#d94152;--gp-accent-ink:#ffffff;--gp-accent-soft:rgba(217,65,82,.18);
+  --gp-btn-bg:#24151a;--gp-btn-ink:#efe4d8;--gp-btn-border:rgba(206,59,75,.5);
+  --gp-btn-hover-bg:#381e26;--gp-btn-hover-ink:#fff8f0;
+  --gp-active-bg:#b82538;--gp-active-ink:#fff7f5;--gp-active-hover-bg:#d12e43;
+  --gp-disabled-bg:#1a1013;--gp-disabled-ink:#b09f96;--gp-disabled-border:rgba(206,59,75,.24);
+  --gp-ally:#8db596;--gp-ally-ink:#b6d9be;--gp-foe:#e05263;--gp-foe-ink:#ffa6b0;
+  --gp-ring:#ffe3a8;--gp-track:#0b0708;
+  --gp-map-bg:radial-gradient(circle at 50% 45%,rgba(40,20,25,.95),rgba(12,7,9,.99));
+  --gp-map-grid:rgba(206,59,75,.14);
+  --gp-radius:0px;--gp-btn-radius:0px;--gp-scheme:dark;
+  --gp-shadow:4px 4px 0 rgba(168,36,52,.45),0 22px 50px rgba(0,0,0,.8);
+}
+
+/* Shared Galgame stage card placement for gameplay modules (avoid covering characters & dialogue!) */
+#published-choices.has-gp-module{
+  top:7.5%;bottom:auto;left:4%;right:4%;margin:0 auto;
+  max-width:min(680px,92%);max-height:55cqh;overflow:visible;
+  display:grid;gap:0;align-content:start;pointer-events:none;
+}
+#published-choices.has-gp-module>*{pointer-events:auto}
+#published-choices.has-gp-module[data-gp-layout="left"]{
+  left:4%;right:auto;margin:0;width:min(550px,54%);max-width:550px;
+}
+#published-choices.has-gp-module[data-gp-layout="right"]{
+  left:auto;right:4%;margin:0;width:min(550px,54%);max-width:550px;
+}
+#published-choices.has-gp-module[data-gp-layout="compact"]{
+  top:auto;bottom:calc(30% + 12px);max-width:min(510px,84%);max-height:52cqh;
+}
+#published-choices.has-gp-module [data-gp-card]{
+  max-height:55cqh;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:var(--gp-border) transparent;
+}
+@container (max-width:760px){
+  #published-choices.has-gp-module,
+  #published-choices.has-gp-module[data-gp-layout="left"],
+  #published-choices.has-gp-module[data-gp-layout="right"]{
+    left:3%;right:3%;width:auto;max-width:none;top:8%;max-height:54cqh;
+  }
+}
+
+/* Base card shell + pure-CSS Galgame ornaments */
+[data-gp-card]{
+  position:relative;box-sizing:border-box;
+  background:rgba(var(--gp-bg-rgb),var(--gp-opacity,.94));
+  color:var(--gp-ink);
+  border:1.5px solid var(--gp-border);
+  border-radius:var(--gp-custom-radius,var(--gp-radius,6px));
+  box-shadow:var(--gp-shadow);
+  backdrop-filter:blur(var(--gp-blur,14px));-webkit-backdrop-filter:blur(var(--gp-blur,14px));
+  color-scheme:var(--gp-scheme,dark);
+  font-family:var(--gp-font-body);
+  padding:clamp(14px,1.9vw,20px) clamp(16px,2.2vw,22px);
+}
+[data-gp-theme][data-gp-ornament="double-frame"] [data-gp-card]::before,
+[data-gp-theme="velvet-gilt"][data-gp-ornament="auto"] [data-gp-card]::before,
+[data-gp-theme="ivory-editorial"][data-gp-ornament="auto"] [data-gp-card]::before,
+[data-gp-theme="noir-dossier"][data-gp-ornament="auto"] [data-gp-card]::before{
+  content:"";position:absolute;inset:5px;pointer-events:none;
+  border:1px solid var(--gp-border-soft);
+  border-radius:max(0px,calc(var(--gp-custom-radius,var(--gp-radius,4px)) - 3px));
+}
+[data-gp-theme="sugar-ribbon"][data-gp-ornament="auto"] [data-gp-card]::before{
+  content:"";position:absolute;inset:5px;pointer-events:none;
+  border:1.5px dashed rgba(214,51,108,.34);
+  border-radius:max(0px,calc(var(--gp-custom-radius,var(--gp-radius,18px)) - 4px));
+}
+[data-gp-theme][data-gp-ornament="corner-gems"] [data-gp-card]::before,
+[data-gp-theme="astral-tactical"][data-gp-ornament="auto"] [data-gp-card]::before,
+[data-gp-theme="uncanny-abyss"][data-gp-ornament="auto"] [data-gp-card]::before{
+  content:"";position:absolute;inset:6px;pointer-events:none;
+  background:
+    linear-gradient(var(--gp-custom-accent,var(--gp-accent)),var(--gp-custom-accent,var(--gp-accent))) left top/10px 2px no-repeat,
+    linear-gradient(var(--gp-custom-accent,var(--gp-accent)),var(--gp-custom-accent,var(--gp-accent))) left top/2px 10px no-repeat,
+    linear-gradient(var(--gp-custom-accent,var(--gp-accent)),var(--gp-custom-accent,var(--gp-accent))) right top/10px 2px no-repeat,
+    linear-gradient(var(--gp-custom-accent,var(--gp-accent)),var(--gp-custom-accent,var(--gp-accent))) right top/2px 10px no-repeat,
+    linear-gradient(var(--gp-custom-accent,var(--gp-accent)),var(--gp-custom-accent,var(--gp-accent))) left bottom/10px 2px no-repeat,
+    linear-gradient(var(--gp-custom-accent,var(--gp-accent)),var(--gp-custom-accent,var(--gp-accent))) left bottom/2px 10px no-repeat,
+    linear-gradient(var(--gp-custom-accent,var(--gp-accent)),var(--gp-custom-accent,var(--gp-accent))) right bottom/10px 2px no-repeat,
+    linear-gradient(var(--gp-custom-accent,var(--gp-accent)),var(--gp-custom-accent,var(--gp-accent))) right bottom/2px 10px no-repeat;
+}
+[data-gp-theme][data-gp-ornament="pop-offset"] [data-gp-card],
+[data-gp-theme="soda-pop"][data-gp-ornament="auto"] [data-gp-card]{
+  border-width:2px;box-shadow:5px 5px 0 var(--gp-border),0 18px 34px rgba(0,0,0,.22);
+}
+[data-gp-theme][data-gp-ornament="minimal"] [data-gp-card]{border-color:var(--gp-border-soft)}
+[data-gp-theme][data-gp-ornament="minimal"] [data-gp-card]::before,
+[data-gp-theme][data-gp-ornament="hairline"] [data-gp-card]::before{display:none}
+[data-gp-card]>*{position:relative;z-index:1}
+
+/* Styled mechanics HUD pill matching active Galgame gameplay theme */
+#mechanics-hud[data-gp-theme]{
+  background:rgba(var(--gp-bg-rgb),.88)!important;
+  color:var(--gp-ink)!important;
+  border:1px solid var(--gp-border)!important;
+  border-left:3px solid var(--gp-custom-accent,var(--gp-accent))!important;
+  border-radius:var(--gp-custom-radius,var(--gp-btn-radius,6px))!important;
+  text-shadow:none!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.32)!important;
+  backdrop-filter:blur(10px);
+  font-family:var(--gp-font-body)!important;font-weight:600;letter-spacing:.03em;
+  padding:7px 13px!important;font-size:13px!important;
+}
+
+/* Inline player style customizer chip & popover */
+.gp-style-host{position:relative;width:100%}
+.gp-style-toggle{
+  position:absolute;top:11px;right:13px;z-index:6;
+  display:inline-flex;align-items:center;gap:4px;
+  min-height:26px;padding:3px 9px;font-size:11.5px;font-weight:600;line-height:1.2;
+  background:var(--gp-btn-bg);color:var(--gp-btn-ink);
+  border:1px solid var(--gp-btn-border);border-radius:999px;cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+.gp-style-toggle:hover,.gp-style-toggle:focus-visible{background:var(--gp-btn-hover-bg);color:var(--gp-btn-hover-ink);border-color:var(--gp-custom-accent,var(--gp-accent))}
+.gp-style-toggle:focus-visible{outline:2px solid var(--gp-ring);outline-offset:2px}
+.gp-style-popover{
+  position:absolute;top:42px;right:12px;z-index:12;width:min(310px,92%);
+  padding:12px 13px;display:grid;gap:9px;text-align:left;
+  background:rgba(var(--gp-bg-rgb),.98);color:var(--gp-ink);
+  border:1.5px solid var(--gp-border);border-radius:10px;
+  box-shadow:0 18px 46px rgba(0,0,0,.58);font-family:var(--gp-font-body);font-size:12px;
+}
+.gp-style-popover[hidden]{display:none}
+.gp-style-popover .gp-pop-head{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:12.5px}
+.gp-style-popover .gp-pop-label{font-size:11px;color:var(--gp-muted);margin-bottom:4px;display:block}
+.gp-style-popover .gp-swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.gp-style-popover .gp-swatch,.gp-style-popover .gp-seg button,.gp-style-popover .gp-pop-reset{
+  display:flex;align-items:center;gap:6px;padding:5px 8px;min-height:28px;font-size:11.5px;font-weight:600;
+  border:1px solid var(--gp-btn-border);border-radius:6px;background:var(--gp-btn-bg);color:var(--gp-btn-ink);
+  cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.gp-style-popover .gp-swatch i{width:11px;height:11px;border-radius:50%;flex:none;border:1px solid rgba(128,128,128,.45)}
+.gp-style-popover button[aria-pressed="true"]{background:var(--gp-active-bg);color:var(--gp-active-ink);border-color:var(--gp-active-bg)}
+.gp-style-popover .gp-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.gp-style-popover .gp-seg button{justify-content:center;padding:4px 3px;font-size:11px}
+.gp-style-popover .gp-range{display:flex;align-items:center;gap:8px}
+.gp-style-popover .gp-range input{flex:1;accent-color:var(--gp-custom-accent,var(--gp-accent))}
+.gp-style-popover .gp-pop-foot{display:flex;justify-content:space-between;gap:6px}
+.gp-style-popover .gp-pop-reset{flex:1;justify-content:center}
+#module-trial{margin-top:10px}
+.gp-trial-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:12px}
+.gp-trial-bar select{padding:3px 8px;font-size:12px}
+
+/* Multilingual text & voiceover quick-switch popover in exported HTML player */
+.gal-lang-popover{
+  position:absolute;right:4%;bottom:calc(2% + var(--game-controls-height,38px) + 12px);z-index:55;
+  width:min(286px,90vw);padding:12px 13px;display:grid;gap:8px;text-align:left;
+  background:rgba(var(--gp-bg-rgb,18,14,23),.97);color:var(--gp-ink,#f7f0e4);
+  border:1.5px solid var(--gp-border,rgba(216,182,123,.48));border-radius:10px;
+  box-shadow:0 18px 46px rgba(0,0,0,.62);backdrop-filter:blur(14px);
+  font-family:var(--gp-font-body,system-ui,sans-serif);font-size:12px;
+}
+.gal-lang-popover[hidden]{display:none}
+.gal-lang-popover .gp-pop-head{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:12.5px}
+.gal-lang-popover .gp-pop-close{min-width:24px;min-height:24px;padding:0 6px;border-radius:6px;border:1px solid var(--gp-btn-border,rgba(216,182,123,.35));background:var(--gp-btn-bg,#221b2c);color:var(--gp-btn-ink,#f7f0e4);cursor:pointer;font-size:14px;line-height:1}
+.gal-lang-popover .gp-pop-label{font-size:11px;color:var(--gp-muted,#d2c5b2);display:block;margin-top:2px}
+.gal-lang-row{display:flex;flex-wrap:wrap;gap:5px}
+.gal-lang-row button{
+  flex:1 1 0;min-height:29px;padding:4px 8px;font-size:11.5px;font-weight:600;white-space:nowrap;
+  border:1px solid var(--gp-btn-border,rgba(216,182,123,.35));border-radius:6px;
+  background:var(--gp-btn-bg,#221b2c);color:var(--gp-btn-ink,#f7f0e4);cursor:pointer;
+}
+.gal-lang-row button:hover,.gal-lang-row button:focus-visible{background:var(--gp-btn-hover-bg,#30263e);color:var(--gp-btn-hover-ink,#fff)}
+.gal-lang-row button[aria-pressed="true"]{background:var(--gp-active-bg,#d8b67b);color:var(--gp-active-ink,#1c140a);border-color:var(--gp-active-bg,#d8b67b)}
+#lang-toggle{font-weight:600;letter-spacing:.02em}
+#lang-toggle.gal-lang-floating{
+  position:absolute;right:4%;bottom:calc(32% + 5px);z-index:46;
+  padding:.3em .95em;font-size:clamp(11px,1.08cqw,14px);line-height:1.3;
+  border:1px solid var(--ui-accent,#d7b679);
+  border-radius:max(2px,calc(var(--ui-radius,7px) * .72));
+  box-shadow:0 3px 12px #00000038;cursor:pointer;white-space:nowrap;
+  transition:filter .15s,transform .15s;
+}
+#lang-toggle.gal-lang-floating:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.gal-lang-popover.is-floating{right:4%;bottom:calc(32% + 42px)}
+@media(max-width:600px){
+  #lang-toggle.gal-lang-floating{bottom:calc(30% + 63px);font-size:12px;padding:4px 10px}
+  .gal-lang-popover.is-floating{bottom:calc(30% + 98px);right:4%}
+}

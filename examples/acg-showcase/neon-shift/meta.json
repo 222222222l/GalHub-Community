@@ -1,0 +1,23 @@
+{
+  "id": "neon-shift",
+  "title": "霓虹夜班：心动营业中",
+  "authorName": "草莓汽水工坊",
+  "genre": "rpg",
+  "language": "zh/ja",
+  "tags": [
+    "轻策略SLG",
+    "元气甜酷",
+    "多结局",
+    "中日双配"
+  ],
+  "description": "和粉发兔耳看板娘星野蜜一起打理深夜赛博甜品屋！接入原生「轻策略调度」v1.1 插件，三晚合理调配体力、人气与默契度，冲刺天台日出约会真结局。",
+  "plugin": "light-slg@1.1.0",
+  "htmlFile": "neon-shift.html",
+  "packageFile": "neon-shift.galgame",
+  "coverFile": "cover.jpg",
+  "htmlBytes": 2883882,
+  "htmlSha256": "4978bc60e0754450662315333695da0dee3e65d630b5d3a006ffeb6347fef427",
+  "packageBytes": 2079489,
+  "packageSha256": "a04156dcac4e41ee3201dffb498bbb6fae6841c808f3b72941daf51a3f61d6da",
+  "uiPreset": "sugar-ribbon"
+}

@@ -1,5 +1,108 @@
 # 实施状态
 
+## 2026-12-07 开始界面套用 5 套内置 Galgame UI 设计预设、三语发布仓 README 与热更新线上 5 作（待人工验收）
+
+审阅分支 `review/community-acg-showcase`（接续 `94daad2`、`167d520`）。**人工验收状态：待验收**（`GalHub-Community` `main` 按作者 2026-12-07 显式指令以快照方式同步）。
+
+- **三语发布仓 README 与宣传图集更新**（`README.md`、`README.zh-CN.md`、`README.ja.md`、`README.en.md`、`docs/social/media/`）：首页 `README.md` 改为**英文默认**，新增 `README.zh-CN.md`（简体中文）与 `README.ja.md`（日本語），`README.en.md` 保留跳转指引；新增 21 张渐进式 JPEG（总计 `2.47 MB`，零外链 CDN，含 5 作斜切主视觉横幅与 3 张无语言文字冲突的视频播放封面卡），全部 154 条相对链接与 63 处图片引用校验 `0` 断链、`0` 密钥/外链命中。
+  - **同步注意**：`Agentic-galgame-maker` 仓的 `.github/workflows/sync-consumer.yml` 会在推送 `integration/community-desktop-main-20261202` 时以该分支快照更新 `GalHub-Community/main`；后续如需从主仓自动同步，请先将本批次改动并入该集成分支以免被旧快照覆盖。
+
+- **根因**：此前 `configureGameUI` 仅传入了 `designPresetId` 与 `title` 元信息，未调用 `makeGalgameUIDesignPreset()` / `makeGalgameUIDialogueStyle()` 生成 `screens.title.elements`（`design-title` 与 6 个菜单按钮）及 `screens.ingame.elements`，导致离线 HTML 退回无样式居中文字与默认底部 `开始游戏` 按钮。
+- **播放器与样式补齐**（`web/published-game.mjs`、`web/ui.css`、`web/ui-components.css`）：
+  - 当内置预设 11 按钮 HUD 替代默认底栏（`controls.hidden`）且作品为多语种时，`#lang-toggle` 自动转为浮动芯片 `.gal-lang-floating` 贴齐对白框右上沿（与左侧 `.dialogue-nameplate` 同基线对齐），并同步本地化标题 6 按钮、`design-title` 与预设 HUD 11 按钮文案（`zh`/`ja`/`en`）。
+  - 补充 `[data-ui-element="design-subtitle"]` 排版、左栏标题定向轻遮罩与 `@container(max-width:600px)` 移动端顶置标题/副标题 + 底部 3×2 预设按钮坞适配。
+- **按封面构图与色温为 5 部示范作匹配 5 套不同内置预设**（均通过 `.galgame` 无损往返重建，`auditGalgameUIDesign` **5/5 通过、0 问题**，全部沿用原永久 `/play/<id>` 链接热更新至 Cloud Run 线上 8 作目录）：
+  1. 《魔药店打烊后：请负责喝下这瓶真话水》（`1c1abcf41b0683a34776d04e24ad6d60` / rev 2 `908d94ecc01c48900963cf000b7b76b0`，`10.37 MB`）：**`velvet-gilt` 丝绒鎏金**（左栏 `x: 3.8%` 避让莉莉丝与芙蕾雅面部）。
+  2. 《打烊后九分钟》（`e9410b9977a290c74c386beb35217c93` / rev 5 `d778b99b1e2ae0b3db91dc83dd711c61`，`2.71 MB`）：**`soft-romance` 暮色蔷薇**（茶玫花瓣柔圆角，左栏避让白霜）。
+  3. 《绯色禁令：23:59》（`d27907f05c985dfd8c7d5fb297cc434a` / rev 5 `1e2ba7740f441b89536db7bc7ed68727`，`2.21 MB`）：**`ink-noir` 纸墨叙事**（松烟乌木 `0px` 古籍双线，左栏同时避让红酒杯、金怀表与陆沉舟）。
+  4. 《霓虹夜班：心动营业中》（`40d7cd3153a1bbf7691f0b609c0be718` / rev 5 `61e1706f1f6db673b2ff04d61578f78a`，`2.75 MB`）：**`sugar-ribbon` 奶霜丝带·亮调**（草莓奶霜糖霜胶囊，左栏避让星野蜜）。
+  5. 《星轨防线：零点誓约》（`d41070e397b3b695c3f40c517373fc58` / rev 5 `55c242a96ba35ece061d2fc7553b7818`，`2.51 MB`）：**`graphite-slate` 石墨中立**（深空暗钢 + 冰蓝 `#68c8ff` 左侧 3px 刻度条，左栏避让绯夜与日出亮斑）。
+- **验证**：Headless Chromium 1255 实拍全部 5 作 `1280×720` 桌面、`820×720` 分屏与 `390×844` 竖屏标题页（归档于 `outputs/releases/community-preview-beta5/screenshots_titles/`）及游戏内浮动 `#lang-toggle` 切换（5/5 `fbHidden=true`、`btns=6`、说话人及 HUD 日语联动通过、`potion-after-hours` 中日独立音轨 `73a08a36d33c` / `916e60cd00ea` 完整内嵌）；`npm run check` 通过、`npm test` **556/556 通过**（`14.98s`）。
+
+## 2026-12-07 原生中日双语双配、线上 Cloud Run 广场更新、《魔药店打烊后》从零实录与 v3 宣传片（待人工验收）
+
+审阅分支 `review/community-acg-showcase`（接续同日提交 `00d7b59`，基于 `release/community-preview-1` `0553be8`）。**人工验收状态：待验收**（遵循 2026-11-27 暂缓合并策略，保留 `main`、`release/community-preview-1` 与 `outputs/releases/community-preview-beta4` 原样以便对照）。
+
+- **原生多语言文本与中日双配音轨实时切换**（`server/engine.mjs`、`server/project-package.mjs`、`server/assets.mjs`、`server/export.mjs`、`web/game-ui-actions.mjs`、`web/published-game.mjs`、`web/ui-components.css`、`test/multilingual-voice.test.mjs`）：
+  - `attachDialogueVoice` 支持 `options.language` / `options.primary`，写入 `voice.variants[lang]` 并向后兼容旧字段；`validateDialogueDraft` 新增可选 `speakerVariants`、`locationVariants`、`titleVariants`、`endingVariants`、`choiceVariants`；`filterRemovedAssets`、`project-package.mjs`、`assets.mjs` 与 `export.mjs` 全链路保留并压缩多语配音（`.galgame` 打包往返与单文件 `.html` MP3 压缩均已由 `test/multilingual-voice.test.mjs` 验证）。
+  - 独立离线播放器自动检测多语种并挂载右下角 `#lang-toggle` 与 `.gal-lang-popover`（单语作品自动隐藏），支持 **中字中配 / 中字日配 / 日字日配** 一键预设及字幕/声优音轨独立混搭（同步入驻 `设置 → 阅读 / 声音`），实时切换对白、说话人、标题、地点、结局、选项与底栏控制文案并即时重播对应 `voice.variants[voiceLang]`。
+- **线上 Cloud Run 作品广场部署与内容刷新**（`cloud/gcp/catalog.mjs`、`web/community.mjs`；GCP `cliff-api-514602` / `us-central1`）：
+  - `cloud/gcp/catalog.mjs` 将单作者配额改为仅计活跃作品（排除 `withdrawn`），上限由 `8` 调至 `12`（全站 `64` 不变）；`web/community.mjs` 增加 `'zh/ja': '中 / 日双语'` 映射。
+  - 通过受控 Cloud Build 服务账号 `galhub-pilot-build@cliff-api-514602.iam.gserviceaccount.com` 构建（Build ID `5b8bd86f-0798-4d07-8103-911e92d678ee`，镜像摘要 `us-central1-docker.pkg.dev/cliff-api-514602/galhub-pilot/community@sha256:5301360681a6c79b3460cb59d5362a096f7b3c695412128780bd45137ef66bbf`），修订 **`galhub-catalog-00013-hdk`** 承接 **100%** 线上流量（`/community` 深/浅双主题与 `/studio` HTTP 200 均已核验）。
+  - **下架 3 部早期测试作**：`潮汐信箱`（`c97e0a8b30860aa64f3b206aa47a4f34` / `4d5d12f8500988f94535bac3db75a243`）、`雾港最后一束灯`（`8dbe006ac8aab07322b64bcb6afca540` / `e2c5f197ae3320e4b1c4e7dd67095a7f`）、`雨停前的失物招领`（`1c42aa5ff9c2af813b2169633e090a29` / `d222db09e465669d7fbb1d020a65e98d`）。
+  - **保留 3 部既有高完成度作品 + 新上架 5 部中日双配示范作（线上共 8 部，8/8 封面接口 HTTP 200 有效 JPEG，桌面与 `390px` 移动端 `overflowX: false`）**：
+    1. [魔药店打烊后：请负责喝下这瓶真话水](https://galhub-player-601687902275.us-central1.run.app/play/1c1abcf41b0683a34776d04e24ad6d60)（`1c1abcf41b0683a34776d04e24ad6d60` / `0dd6a3822b164ad676841ed16094e355`，`zh/ja`，HTML `10.36 MB` / `.galgame` `30.69 MB`，9 中 + 9 日双配）
+    2. [星轨防线：零点誓约](https://galhub-player-601687902275.us-central1.run.app/play/d41070e397b3b695c3f40c517373fc58)（`d41070e397b3b695c3f40c517373fc58` / `ac6fcc931f210f05cfb98dc47adbc91b`，`zh/ja`，HTML `2.50 MB` / `.galgame` `1.86 MB`，4 中 + 4 日双配）
+    3. [霓虹夜班：心动营业中](https://galhub-player-601687902275.us-central1.run.app/play/40d7cd3153a1bbf7691f0b609c0be718)（`40d7cd3153a1bbf7691f0b609c0be718` / `1bc80e2d519bbcc0f089d3753977a8df`，`zh/ja`，HTML `2.74 MB` / `.galgame` `1.98 MB`，4 中 + 4 日双配）
+    4. [绯色禁令：23:59](https://galhub-player-601687902275.us-central1.run.app/play/d27907f05c985dfd8c7d5fb297cc434a)（`d27907f05c985dfd8c7d5fb297cc434a` / `a3fc4a96b478dd78cced7afaacc0dcd0`，`zh/ja`，HTML `2.20 MB` / `.galgame` `1.57 MB`，3 中 + 3 日双配）
+    5. [打烊后九分钟](https://galhub-player-601687902275.us-central1.run.app/play/e9410b9977a290c74c386beb35217c93)（`e9410b9977a290c74c386beb35217c93` / `25d68f7250dd180333757122b5240613`，`zh/ja`，HTML `2.70 MB` / `.galgame` `1.90 MB`，4 中 + 4 日双配）
+    6. [回车之前的心跳草稿](https://galhub-player-601687902275.us-central1.run.app/play/24679d372810c91fe8da450cb07b79c7)（保留，`zh-CN`，`29.14 MB`，96 句日语配音，保留非官方/非商业同人署名）
+    7. [壶中问道](https://galhub-player-601687902275.us-central1.run.app/play/1a2d76b81103f6d0a67843763d612b04)（保留，`zh-CN`，`21.74 MB`）
+    8. [今晚不用看时间](https://galhub-player-601687902275.us-central1.run.app/play/b500e91139619ce0341e80d0f8041cb0)（保留，`zh-CN`，`23.75 MB`）
+- **全新沉浸模式全流程实录示范作《魔药店打烊后：请负责喝下这瓶真话水》**（隔离工程 `c2ea769e-43d3-47f8-9f2a-b977e2e4cddc`，导出至 `examples/acg-showcase/potion-after-hours/`）：
+  - 仿《精灵幻想》工作流，在隔离 C 端 Studio 中**零预设角色**启动，接入 `pi / google-vertex/gemini-3.8-flash` 与本机 `ComfyUI 0.47.0`（`RTX 4070 Ti 12GB` / `12,878,086,144 B`）：实跑 **23/23** 项画面/配音/音效任务全部就绪（含原创质检重绘 100% 原创祖母绿炼金师芙蕾雅与 2D 绘本风魔药店背景、自动 `RMBG-2.0` 透明抠图、`Qwen-2.1` 像素锁定双人脸红差分、`/meta` 原生 RGBA「魔药浸湿」完整透明全身差分、历史回放双世界线分叉、2 张多图参考 16:9 双女主结局 CG、9 句 `Irodori-TTS-v4.1-Anime` 日语配音 + 9 句 `BreezeTTS2` 中文配音与 4 条 `Stable Audio 3` 音效）。
+  - **诚实记录与未静默替换边界**：因本机未安装默认 `builtin-minimax-music3` 权重（缺少 `minimax_music3_text_encoder_pruned_bf16.safetensors`），实录期间 4 次默认配乐任务如实报 `HTTP 400 failed` 并显示于底栏，未静默替换演示音频；终版封装时显式导入原创 `YuE2` 纯器乐 BGM，校验 4 条显式 `storyLinks`（零死路），`.galgame` 预检 `0` 警告，导出实玩 `0` 控制台错误。
+  - **实录中即时发现并修复的 2 项真实 C 端缺陷**：
+    1. `web/published-game.mjs`：点击 `#lang-popover` / `.gp-style-popover` 内部按钮触发 `render()` → `replaceChildren()` 使 `e.target` 脱离 DOM，导致冒泡到 `<main>` 时 `closest()` 失效并误推进对白；已补充 `stopPropagation()` 并热更新 4 部线上旧示范作至 rev 4，Chromium 实测 4/4 通过（`voiceSwitched=true textSwitched=true spkSwitched=true`）。
+    2. `web/immersive.css`：`body.immersive-mode #choices` 原 `inset: 22% 12% auto` 横穿双女主眼部；已调整为 `inset: auto 12% 33%; max-height: 36%` 并经实录截图复核完全避让面部。
+  - **待后续跟踪的轻微观察**：切换到 0 镜头空工程进入沉浸模式时，在首幕落盘前的 `"世界正在回应..."` 遮罩下会短暂保留上一工程的 SVG `#bg`（不影响生成与落盘，记录备查）。
+- **v3 零抖动宣传片与独立全流程实录纪录片**（`docs/social/` 与 `outputs/releases/community-preview-beta5/`，全部 `< 48 MB`，PyTorch CUDA `float32` 双三次亚像素缩放，`H.264 High@L4.1 yuv420p TV BT.709 30fps` + `AAC 160k 48kHz 立体声`，内含无旁白遮挡的 `Irodori-TTS` 日语声优实机音轨对比、《魔药店打烊后》实录、`《回车之前的心跳草稿》`长程标杆片段与真实线上 8 作广场录屏）：
+  - 竖屏宣传片 `GalHub-ACG-Promo-Vertical.mp4`（`1080×1920`，`119.27s`，`23.85 MB`，`-14.2 LUFS`，True Peak `-2.0 dBFS`，SHA-256 `6236868bcdbfb50948bd36983b92ea713e784f541ca29205659a936936745451`）及 `.zh-CN.srt`（已复核修复第 11 镜移动端标题文字重叠）。
+  - 横屏完整演示 `GalHub-ACG-Showcase-Landscape.mp4`（`1920×1080`，`238.95s`，`39.69 MB`，`-14.0 LUFS`，True Peak `-1.5 dBFS`，SHA-256 `067b6f65b0ed83ded4a18e3e0d9204eb19938de4f74145e2a366d14801305dcf`）及 `.zh-CN.srt`。
+  - 独立全流程纪录片 `GalHub-Potion-Immersive-MakingOf.mp4`（`1920×1080`，`131.31s`，`23.15 MB`，`-13.6 LUFS`，True Peak `-1.1 dBFS`，SHA-256 `5de4ff62cd22e9450c82babed1340dd377f0f6161fe5d05fce4e6adbde586f2f`）及 `.zh-CN.srt`。
+- **v3 自动化验证与归档**：
+  - `npm run check` 离线契约通过；`npm test`（含新增 `test/multilingual-voice.test.mjs` 2 项，带本机 Python 3 + FFmpeg）**556/556 通过**（0 失败、0 跳过，`25.52s`）；11 个改动代码文件静态扫描零外链 CDN、零密钥模式。
+  - 线上广场初次未滚动检查中第 7/8 张卡片因 `loading="lazy"` 未加载，经逐一请求确认 **8/8** 封面均返回 `HTTP 200` 有效 JPEG（`150.0–303.1 KB`）。
+  - 归档 `outputs/releases/community-preview-beta5/` 已刷新 `verification.json`、`video-manifest.json`、`audits/{live_cloud_audit,potion_production_log}.json`、24 张 v3 实录截图、3 张 `4×4` 故事板与 `SHA256SUMS.txt`（99 文件）；本机端口 `4310` 经核验仍为 `QQ`（PID `11468`）未做中断。
+
+## 2026-12-07 轻玩法插件 Galgame 美学改版、实时风格自定义与 v2 零抖动宣传片（`00d7b59`，已由上节 v3 刷新）
+
+审阅分支 `review/community-acg-showcase`（接续同日提交 `ca14550`，基于 `release/community-preview-1` `0553be8`）。**人工验收状态：待验收**（遵循 2026-11-27 暂缓合并策略，保留 `main`、`release/community-preview-1` 与 `outputs/releases/community-preview-beta4` 原样以便对照）。
+
+- **轻玩法插件成熟 Galgame 面板改版与用户自定义风格系统**（`web/ui-config.mjs`、`server/game-ui.mjs`、`web/ui-components.css`、`web/game-ui-actions.mjs`、`web/published-game.mjs`、`web/ui-editor.mjs`、`web/gameplay-editor.mjs` 及四款 `v1.1.0` 插件 `resources/plugins/{signal-calibration,investigation-puzzle,light-slg,turn-holdout}/player.mjs`；`versions/1.0.0/player.mjs` 完整保留兼容）：
+  - 移除硬编码深青色 SaaS 卡片并改用成对 WCAG AA 语义变量（`--gp-*`）；新增 `auto` + **8 套亮暗皮肤预设**（5 套暗调：`velvet-gilt` 丝绒鎏金、`noir-dossier` 绯夜档案、`astral-tactical` 星轨战术、`glass-mist` 雾感琉璃、`uncanny-abyss` 诡秘深渊；3 套高明度亮调：`sugar-ribbon` 奶霜丝带、`soda-pop` 汽水波普、`ivory-editorial` 象牙手账）、**4 种避让布局**（`center` / `left` / `right` / `compact`，默认 `top: 7.5%; max-height: 55cqh` 不遮挡立绘与对白框）与 **6 种边框雕饰**（`auto` / `minimal` / `hairline` / `double-frame` / `corner-gems` / `pop-offset`），并支持不透明度（`0.65–1`）、圆角（`0–28`）、磨砂模糊（`0–24`）与自定义强调色。
+  - **四款 `v1.1.0` 面板重绘**（`initial`/`restore`/`act` 玩法逻辑不变）：`signal-calibration` 分段共振槽与 `+N` 徽章、`investigation-puzzle` 双栏书房平面图与圆形猩红蜡封热点 pin、`light-slg` 轮次圆点与资源进度卡、`turn-holdout` 双阵营血条 / `◆◆` AP 菱形点 / 快捷技能按钮（与无障碍 `<select>` 同步）。
+  - **作者与玩家双向自定义**：工作台 `界面 → 玩法面板风格（轻玩法插件）` 支持撤销/重做持久化，`#module-trial` 试玩栏支持实时换肤；导出后的离线 `.html` 玩家可在「`设置 → 显示`」或面板右上角「`✦ 风格`」浮层实时切换皮肤、位置、雕饰与透明度（本地持久化，不丢失当前玩法进度）。
+- **四套示范作品同步重建**（`examples/acg-showcase/`，立绘统一置于 `position: 'right'`、插件面板 `layout: 'left'` 零遮挡）：
+  - 《打烊后九分钟》（`nine-minutes`，`velvet-gilt` 丝绒鎏金）：HTML 1.90 MB / `.galgame` 1.37 MB。
+  - 《绯色禁令：23:59》（`crimson-protocol`，`noir-dossier` 绯夜档案）：HTML 1.67 MB / `.galgame` 1.21 MB。
+  - 《霓虹夜班：心动营业中》（`neon-shift`，`sugar-ribbon` 奶霜丝带·亮调）：HTML 1.87 MB / `.galgame` 1.39 MB。
+  - 《星轨防线：零点誓约》（`starrail-holdout`，`astral-tactical` 星轨战术）：HTML 1.78 MB / `.galgame` 1.42 MB。
+- **v2 零抖动双版本开源宣传片**（`docs/social/` 与 `outputs/releases/community-preview-beta5/`，H.264 High `yuv420p` BT.709 `30fps` + AAC 48kHz 立体声）：
+  - 以 PyTorch CUDA 浮点亚像素双三次重采样（`torch.nn.functional.grid_sample(..., mode='bicubic', align_corners=False)`）替换 FFmpeg `zoompan` 整数像素裁剪，彻底消除缩放阶梯抖动。`cv2.phaseCorrelate` 90 帧二阶加速度实测：`v_01_shira` `jerk_rms` 由 `1.8158 px`（74 处 `>0.35 px` 跳变）降至 **`0.0196 px`**（0 处，**92.6×**）；`l_01_shira` 由 `1.1542 px`（60 处）降至 **`0.0101 px`**（0 处，**114.3×**）；`l_02_lucien` 由 `1.7976 px`（86 处）降至 **`0.0116 px`**（0 处，**155.0×**）。
+  - 扩充 6 条克隆 `BreezeTTS2` 旁白与实录画面，重点呈现：**第三方内容生成 API 自由接入**（按角色路由，密钥仅存服务端）、**本地 RTX 4070 Ti 12GB 显存稳跑实测**（离线导出 1.67–1.90 MB 免显卡畅玩）、**轻量 AVG 快速导出 ⇄ 长程精品打磨双轨**、**剧情与世界线 4 线 8 节点可视化交互**（点击节点实时同步右侧舞台监视器）及**四款插件 Galgame 面板与 `✦ 风格` 实时换肤**。
+  - 竖屏短片 `GalHub-ACG-Promo-Vertical.mp4`（`1080×1920`，90.64s，23.15 MB，`-14.1 LUFS`，True Peak `-1.8 dBFS`，SHA-256 `d943643641e12d75d5d0e6311dcd01a9660e40441f3f059e6ff8fa2618924147`）及 `.zh-CN.srt`。
+  - 横屏完整演示 `GalHub-ACG-Showcase-Landscape.mp4`（`1920×1080`，165.04s，34.35 MB，`-14.0 LUFS`，True Peak `-1.8 dBFS`，SHA-256 `39d4deb7cc55fd6704ed031e7775751849241ecb587cc6d9710989a879c17d65`）及 `.zh-CN.srt`。
+- **v2 自动化与实机验收**：
+  - Headless Chromium 1255 跨暗/亮背景最坏对比度审计（`plugin_contrast_audit.json`，4 套示范作 + 全 8 套皮肤共 12 组）：**70/70 项全部通过**（`5.42:1`–`17.4:1`，含 `opacity: 1` 禁用按钮）、控制台错误 `0`、对白框重叠 `0`、卡片裁切 `false`。
+  - 源码全量测试（含新增 `test/gameplay-ui-style.test.mjs` 3 项，带本机 Python 3 + FFmpeg）：`npm test` **554/554 通过**（0 失败、0 跳过，13.92s），`npm run check` 离线契约通过；15 个改动文件静态扫描零外链 URL、零密钥模式。
+  - 归档 `outputs/releases/community-preview-beta5/` 已刷新 `verification.json`、`plugin_contrast_audit.json`、`jitter_benchmark.json`、16 张截图/故事板与 `SHA256SUMS.txt`（64 文件）；本机端口 `4310` 经核验仍为 `QQ`（PID `11468`）未做中断。
+
+## 2026-12-07 二次元作品广场改版、四套一致性示范作品与开源宣传片（初版 `ca14550`，已由上节 v2 刷新）
+
+审阅分支 `review/community-acg-showcase`（基于 `release/community-preview-1` `0553be8`）。**人工验收状态：待验收**（遵循 2026-11-27 暂缓合并策略，保留 `release/community-preview-1` 与 `outputs/releases/community-preview-beta4` 原样以便对照）。
+
+- **社区作品广场前端改版**（`web/community.html`、`web/community.css`、`web/community.mjs`、`cloud/gcp/catalog.mjs`）：改用「暗夜剧场」默认深色主题（`#090b12` 底 + `#c91f4f` 绯红主 CTA + `#8cd8ff` 冰蓝标签）与「晴昼画册」浅色主题（`#f3f5fa`）一键切换；新增 Hero 缩略图坞（支持悬停/聚焦/降动效暂停自动轮播）、分类实时计数、可选 `tags`（最多 6 条、每条 ≤24 字，向后兼容无标签目录）及 `390px` 移动端单行顶栏与无封面投稿水印防遮挡。严格沿用既有 DOM 契约与零外链 CSP。
+- **四套原创二次元示范作品**（`examples/acg-showcase/`，全员 PG-13 合规，弃用 SDXL `chenkinnoob-0.42`，参照主分支《精灵幻想》管线以 3 张 Nano Banana 锚点 + 本地 `Krea 2 Turbo` 锚点/背景 + `Qwen-Image 2.1 Turbo` 像素锁定表情差分与多图参考 16:9 CG + `RMBG-2.0` 透明抠图 + `BreezeTTS2` 音色设计/克隆中文配音 + `YuE2` 原创配乐生成；WebP/MP3 平衡压缩）：
+  - 《打烊后九分钟》（`nine-minutes`，Galgame / 姐系反差，`signal-calibration@1.1.0`）：HTML 1.87 MB / `.galgame` 1.37 MB。
+  - 《绯色禁令：23:59》（`crimson-protocol`，乙女向 / 书房搜证，`investigation-puzzle@1.1.0`）：HTML 1.64 MB / `.galgame` 1.21 MB。
+  - 《霓虹夜班：心动营业中》（`neon-shift`，叙事 RPG / 甜酷夜班，`light-slg@1.1.0`）：HTML 1.84 MB / `.galgame` 1.39 MB。
+  - 《星轨防线：零点誓约》（`starrail-holdout`，互动影游 / 轨道守点，`turn-holdout@1.1.0`）：HTML 1.75 MB / `.galgame` 1.42 MB。
+  - `scripts/community-practice.mjs` 同步预置以上 4 作与既有《雾频来信》（共 5 部），`scripts/build-release.mjs` 已补充复制 `examples/acg-showcase`。
+- **双版本开源宣传视频**（`docs/social/` 与本机 `outputs/releases/community-preview-beta5/`，H.264 High@L4.1 `yuv420p` BT.709 30fps + AAC 48kHz 立体声，实测 `-13.9 LUFS`）：
+  - 竖屏短片 `GalHub-ACG-Promo-Vertical.mp4`（`1080×1920`，74.11s，21.77 MB，True Peak `-1.8 dBFS`，SHA-256 `740d647d327e6bd8b7b4b5f922fce45c7403a860270688f1b24d1f550a966dfd`）及 `.zh-CN.srt`。
+  - 横屏完整演示 `GalHub-ACG-Showcase-Landscape.mp4`（`1920×1080`，115.60s，30.91 MB，True Peak `-2.0 dBFS`，SHA-256 `6d85def5f4da3a544a8e6abca391c9b36122cd1fc9e457a4ff1899692cee6327`）及 `.zh-CN.srt`。
+- **实机验证与已知边界**：
+  - Headless Chromium 1255 实测社区广场深色桌面、浅色桌面与 `390×844` 移动端：控制台错误 `0`、破图 `0`、横向溢出 `false`，15 项选择器 WCAG 对比度全部 ≥ 4.5:1（5.54:1–18.05:1）；完成本机练习场注册、邮箱验证码激活、独立 HTML 投稿、送审与 `approve` 上架。
+  - 4 套离线 HTML 均在真实 Chromium 中走通对应 `v1.1.0` 轻玩法插件并抵达结局 CG。
+  - 隔离工作台（零私有凭据复制）导入 `nine-minutes.galgame` 并接入本机 `pi`：初次使用 `google-vertex/gemini-3.5-flash` 时 `/meta` 成功但自由 Roleplay 返回一次 `状态变更必须是对象` 校验失败；切换 `google-vertex/gemini-3.8-flash` 后 `/meta`（实时将第 2 镜白霜眼镜立绘替换为微醺摘镜脸红差分）与自由 Roleplay（实时生成第 4 镜《微光下的指尖交错》）均实机提交成功（隔离录制未绑定自动配音/音效工作流，故状态栏如实显示 `配音 0/2 · 音效 失败 1`；剪辑时裁去模型等待静默帧）。
+  - 源码全量测试（带本机 Python 3 + FFmpeg）：`npm test` **551/551 通过**（0 失败、0 跳过，13.05s），`npm run check` 离线契约通过；已扫描改版前端文件，零外链 CDN 与零密钥泄漏。
+  - 外部模型生成质量、内容调性与最终上线发布仍待作者人工验收；Windows x64 完整安装包未在本批重新打包，线上 Cloud Run 目录服务未变更；本机端口 `4310` 经核验为 `QQ`（PID `11468`）未做中断。
+
+## 2026-12-07 C 端社区首版候选包
+
+增加本机发布练习场、作者撤回指定版本、保留作品链接的新版投稿、《雾频来信》双结局示例和本机 ComfyUI 工作流。日出 CG 已在 RTX 4070 Ti 实际生成，种子 7640501，PNG SHA-256 为 `08c1d5de8efbef3689cad88bfe1ebaba4a99fe8a07bc6d2afd71f6ba0c6b052e`。完整工程包已预检并重新导入，含 3 份图片。实录覆盖两条结局、工程导入、真实绘图、下载原件哈希比对、送审及撤回。使用包内 Python 和 FFmpeg 在 Windows 上运行源码全量测试，551 项全部通过。离线契约检查通过。安装包附 13 张截图、分功能视频、中文旁白和字幕。正式目录的升级需独立部署。操作见 [社区教程](COMMUNITY-PREVIEW.md)。
+
 ## 2026-12-04 C 端工作台内的作品社区
 
 用户已在本机手动验收侧栏「社区」和 HTML 导出后的「上传到作品社区」，并确认推送。此后向原仓库的 `integration/community-desktop-main-20261202` 分支推送时，GitHub Actions 将当前源码树同步至 [GalHub-Community](https://github.com/222222222l/GalHub-Community) 的 `main`。目标仓库从本次验收快照独立记录历史，每次同步提交的 `Source-Commit` 指向原提交。

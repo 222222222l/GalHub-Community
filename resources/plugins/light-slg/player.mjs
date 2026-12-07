@@ -114,47 +114,112 @@ export default function createLightSlg(params) {
     };
     const panel = el('section');
     panel.dataset.lightSlg = '';
+    panel.dataset.gpCard = '';
     panel.setAttribute('aria-label',title);
     const style = el('style');
     style.textContent = `
-      #published-choices:has(> [data-light-slg]){top:8%;left:5%;right:5%;max-width:680px;margin:auto;max-height:60%}
-      [data-light-slg]{color-scheme:dark;display:grid;gap:10px;min-width:0;padding:clamp(12px,2vw,20px);
-        border:1px solid #678e95;border-radius:10px;background:#14272e;color:#eef6f5;font:14px/1.45 system-ui;text-align:left}
+      #published-choices:not(.has-gp-module):has(> [data-light-slg]){top:8%;left:5%;right:5%;max-width:650px;margin:auto;max-height:57%}
+      [data-light-slg]{color-scheme:var(--gp-scheme,dark);display:grid;gap:10px;min-width:0;
+        padding:clamp(13px,1.9vw,19px) clamp(15px,2.2vw,21px);
+        border:1.5px solid var(--gp-border,rgba(216,182,123,.56));border-radius:var(--gp-custom-radius,var(--gp-radius,10px));
+        background:rgba(var(--gp-bg-rgb,18,14,23),var(--gp-opacity,.94));color:var(--gp-ink,#f7f0e4);
+        font:13.5px/1.42 var(--gp-font-body,system-ui,sans-serif);text-align:left}
       [data-light-slg] h2,[data-light-slg] p,[data-light-slg] dl,[data-light-slg] dd{margin:0}
-      [data-light-slg] h2{font-size:clamp(17px,3vw,23px);font-weight:700}
-      [data-light-slg] dl,[data-light-slg] .slg-orders{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}
-      [data-light-slg] dl>div{padding:6px 10px;border-radius:6px;background:#223b43}
-      [data-light-slg] dt,[data-light-slg] .slg-hint{color:#c4dbdc}
-      [data-light-slg] dd{font-size:18px;font-weight:700;line-height:1.25}
-      :is(#published-choices,#module-trial) [data-light-slg] button{min-height:44px;display:grid;align-content:center;gap:2px;padding:6px 9px;
-        border:1px solid #7da1a6;border-radius:6px;background:#29434a;color:#eef6f5;text-align:left;white-space:normal;
-        font:inherit;letter-spacing:normal;filter:none;box-shadow:none;transition:none}
-      :is(#published-choices,#module-trial) [data-light-slg] button:not(:disabled):hover{background:#34545c}
-      :is(#published-choices,#module-trial) [data-light-slg] :is(button[aria-pressed="true"],.slg-settle:not(:disabled)){
-        background:#b5e6db;color:#12312d;border-color:#b5e6db}
+      [data-light-slg] .slg-head{display:grid;gap:4px;padding-right:76px;border-bottom:1px solid var(--gp-border-soft,rgba(216,182,123,.24));padding-bottom:8px}
+      [data-light-slg] .slg-top-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      [data-light-slg] .slg-kicker{font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--gp-custom-accent,var(--gp-accent,#d8b67b))}
+      [data-light-slg] .slg-round{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--gp-muted,#d2c5b2)}
+      [data-light-slg] .slg-pips{display:inline-flex;gap:3px}
+      [data-light-slg] .slg-pips i{width:7px;height:7px;border-radius:50%;background:var(--gp-track,#120d18);border:1px solid var(--gp-border,rgba(216,182,123,.5))}
+      [data-light-slg] .slg-pips i.done{background:var(--gp-custom-accent,var(--gp-accent,#d8b67b));border-color:var(--gp-custom-accent,var(--gp-accent,#d8b67b))}
+      [data-light-slg] .slg-pips i.now{background:var(--gp-active-bg,#d8b67b);transform:scale(1.2)}
+      [data-light-slg] h2{font-family:var(--gp-font-display,Georgia,serif);font-size:clamp(17px,2.2vw,21px);font-weight:800;letter-spacing:.03em}
+      [data-light-slg] dl{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr))}
+      [data-light-slg] dl>div{display:grid;gap:4px;padding:7px 10px;border-radius:var(--gp-btn-radius,6px);
+        background:var(--gp-surface,rgba(31,24,41,.92));border:1px solid var(--gp-border-soft,rgba(216,182,123,.24))}
+      [data-light-slg] .slg-stat-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+      [data-light-slg] dt{font-size:12px;font-weight:600;color:var(--gp-muted,#d2c5b2)}
+      [data-light-slg] dd{font-size:15.5px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2;color:var(--gp-ink,#f7f0e4)}
+      [data-light-slg] .slg-bar{height:5px;border-radius:999px;background:var(--gp-track,#120d18);overflow:hidden}
+      [data-light-slg] .slg-bar i{display:block;height:100%;border-radius:999px;background:var(--gp-custom-accent,var(--gp-accent,#d8b67b));transition:width .25s ease}
+      [data-light-slg] .slg-hint{font-size:12.5px;color:var(--gp-muted,#d2c5b2);padding-left:8px;border-left:2.5px solid var(--gp-custom-accent,var(--gp-accent,#d8b67b))}
+      [data-light-slg] .slg-orders{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr))}
+      :is(#published-choices,#module-trial) [data-light-slg] button,[data-light-slg] button{
+        min-height:54px;display:grid;align-content:start;gap:5px;padding:9px 11px;
+        border:1.5px solid var(--gp-btn-border,rgba(216,182,123,.4));border-radius:var(--gp-btn-radius,6px);
+        background:var(--gp-btn-bg,#251d30);color:var(--gp-btn-ink,#f7f0e4);text-align:left;white-space:normal;
+        font:inherit;letter-spacing:normal;filter:none;box-shadow:none;cursor:pointer;
+        transition:background .15s,border-color .15s,transform .12s}
+      :is(#published-choices,#module-trial) [data-light-slg] button:not(:disabled):hover,[data-light-slg] button:not(:disabled):hover{
+        background:var(--gp-btn-hover-bg,#342944);color:var(--gp-btn-hover-ink,#fff);
+        border-color:var(--gp-custom-accent,var(--gp-accent,#d8b67b));transform:translateY(-1px)}
+      :is(#published-choices,#module-trial) [data-light-slg] :is(button[aria-pressed="true"],.slg-settle:not(:disabled)),
+      [data-light-slg] :is(button[aria-pressed="true"],.slg-settle:not(:disabled)){
+        background:var(--gp-active-bg,#d8b67b);color:var(--gp-active-ink,#1c140a);border-color:var(--gp-active-bg,#d8b67b)}
       :is(#published-choices,#module-trial) [data-light-slg] :is(button[aria-pressed="true"],.slg-settle:not(:disabled)):hover{
-        background:#d0f1e9;color:#12312d}
-      :is(#published-choices,#module-trial) [data-light-slg] button:disabled{opacity:1;background:#25343a;color:#c2cdd0;border-color:#65767a;cursor:not-allowed}
-      :is(#published-choices,#module-trial) [data-light-slg] button:focus-visible{outline:3px solid #ffda81;outline-offset:2px}
-      :is(#published-choices,#module-trial) [data-light-slg] .slg-settle{justify-self:end;text-align:center;font-weight:700}
-      [data-light-slg] button span{font-size:12px}
-      [data-light-slg] .slg-results ul{padding-left:1.5em;margin:6px 0 0}
+        background:var(--gp-active-hover-bg,#e8cc98);color:var(--gp-active-ink,#1c140a)}
+      :is(#published-choices,#module-trial) [data-light-slg] button:disabled,[data-light-slg] button:disabled{
+        opacity:1;background:var(--gp-disabled-bg,#1b1523);color:var(--gp-disabled-ink,#b0a392);
+        border-color:var(--gp-disabled-border,rgba(216,182,123,.2));cursor:not-allowed}
+      :is(#published-choices,#module-trial) [data-light-slg] button:focus-visible{outline:3px solid var(--gp-ring,#ffe49e);outline-offset:2px}
+      [data-light-slg] button strong{font-size:13.5px;line-height:1.3}
+      [data-light-slg] .slg-chips{display:flex;flex-wrap:wrap;gap:4px}
+      [data-light-slg] .slg-chips span{font-size:11px;font-weight:700;padding:1.5px 6px;border-radius:999px;
+        border:1px solid currentColor;opacity:.9;font-variant-numeric:tabular-nums}
+      [data-light-slg] .slg-cond{font-size:11px;opacity:.85}
+      [data-light-slg] .slg-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+        border-top:1px solid var(--gp-border-soft,rgba(216,182,123,.2));padding-top:8px}
+      :is(#published-choices,#module-trial) [data-light-slg] .slg-settle{
+        min-height:38px;padding:7px 18px;align-content:center;text-align:center;font-weight:800;letter-spacing:.04em}
+      [data-light-slg] .slg-results{font-size:12px;color:var(--gp-muted,#d2c5b2)}
+      [data-light-slg] .slg-results summary{cursor:pointer;font-weight:600;user-select:none}
+      [data-light-slg] .slg-results ul{padding-left:1.3em;margin:5px 0 0;display:grid;gap:2px}
       @media(max-width:550px){[data-light-slg] .slg-orders{grid-template-columns:1fr}}
     `;
-    const heading = el('h2',title);
-    const progress = el('p','第 '+(state.settled+1)+' / '+rounds+' 回合');
+    const head = el('div');
+    head.className = 'slg-head';
+    const meta = el('div');
+    meta.className = 'slg-top-meta';
+    const kicker = el('span', '✦ SCHEDULE · 排班调度');
+    kicker.className = 'slg-kicker';
+    const progress = el('p');
+    progress.className = 'slg-round';
+    if (rounds <= 10) {
+      const pips = el('span');
+      pips.className = 'slg-pips';
+      pips.setAttribute('aria-hidden', 'true');
+      for (let r = 0; r < rounds; r++) {
+        const dot = el('i');
+        if (r < state.settled) dot.className = 'done';
+        else if (r === state.settled) dot.className = 'now';
+        pips.append(dot);
+      }
+      progress.append(pips);
+    }
+    progress.append(document.createTextNode('第 ' + (state.settled + 1) + ' / ' + rounds + ' 回合'));
+    meta.append(kicker, progress);
+    head.append(meta, el('h2', title));
+
     const totals = el('dl');
     for (const {id,name,limit} of resources.values()) {
       const cell = el('div');
-      const value = el('dd',state.values[id]+' / '+limit);
+      const top = el('div');
+      top.className = 'slg-stat-top';
+      const value = el('dd', state.values[id] + ' / ' + limit);
       value.dataset.resource = id;
-      cell.append(el('dt',name),value);
+      top.append(el('dt', name), value);
+      const bar = el('div'), fill = el('i');
+      bar.className = 'slg-bar';
+      bar.setAttribute('aria-hidden', 'true');
+      fill.style.width = Math.min(100, Math.round(state.values[id] * 100 / Math.max(1, limit))) + '%';
+      bar.append(fill);
+      cell.append(top, bar);
       totals.append(cell);
     }
     const planned = moveById.get(state.planned), last = moveById.get(state.last);
     const hasAvailable = moves.some(move => available(state.values,move));
-    const instructions = planned ? '已选择「'+planned.name+'」。' :
-      hasAvailable ? '选择一项行动，再结算本轮。' : '本轮没有可用行动，可以跳过。';
+    const instructions = planned ? '已安排「'+planned.name+'」，点击右侧结算本轮。' :
+      hasAvailable ? '选择一项行动卡，再结算本轮。' : '本轮没有可用行动，可以跳过。';
     const feedback = el('p',(last?'上一轮执行了「'+last.name+'」。':state.settled?'上一轮已跳过。':'')+instructions);
     feedback.setAttribute('role','status');
     feedback.className = 'slg-hint';
@@ -174,16 +239,26 @@ export default function createLightSlg(params) {
       button.dataset.slgAction = move.id;
       button.setAttribute('aria-pressed', String(planned === move));
       button.disabled = !available(state.values,move);
-      button.append(el('strong',move.name));
-      const effects = describe(move);
-      if (effects) button.append(el('span',effects));
-      if (move.conditions.length) button.append(el('span','条件 '+describeConditions(move.conditions)));
+      button.append(el('strong', (planned === move ? '✦ ' : '') + move.name));
+      if (move.changes.size) {
+        const chips = el('div');
+        chips.className = 'slg-chips';
+        for (const [id, delta] of move.changes) {
+          chips.append(el('span', resources.get(id).name + ' ' + change(delta)));
+        }
+        button.append(chips);
+      }
+      if (move.conditions.length) {
+        const cond = el('span', '条件：' + describeConditions(move.conditions));
+        cond.className = 'slg-cond';
+        button.append(cond);
+      }
       button.addEventListener('click',() => {
         if (planned !== move) send(move.id,move.id);
       });
       orders.append(button);
     }
-    const settle = el('button',hasAvailable?'结算本轮':'跳过本轮');
+    const settle = el('button',hasAvailable?'结算本轮 ▸':'跳过本轮 ▸');
     settle.type = 'button';
     settle.className = 'slg-settle';
     settle.dataset.slgAction = 'settle';
@@ -196,8 +271,11 @@ export default function createLightSlg(params) {
       const condition = describeConditions(route.conditions);
       list.append(el('li',route.name+' · '+(condition || '其他条件均未满足')));
     }
-    outcomeList.append(el('summary','查看结果条件'),list);
-    panel.append(style,heading,progress,totals,feedback,orders,settle,outcomeList);
+    outcomeList.append(el('summary','查看结局条件'),list);
+    const foot = el('div');
+    foot.className = 'slg-foot';
+    foot.append(outcomeList, settle);
+    panel.append(style, head, totals, feedback, orders, foot);
     root.append(panel);
   }
 

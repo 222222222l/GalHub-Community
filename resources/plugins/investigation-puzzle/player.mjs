@@ -92,45 +92,85 @@ export default function createInvestigationPuzzle(params) {
     };
     const panel = element('section');
     panel.dataset.investigation = '';
+    panel.dataset.gpCard = '';
     panel.setAttribute('aria-label', params.title);
     const css = element('style');
     css.textContent = `
-      #published-choices:has([data-investigation]){top:7%;left:5%;right:5%;max-width:710px;max-height:60%;margin:auto;overscroll-behavior:contain}
-      [data-investigation]{--puzzle-panel:#1a242e;--puzzle-map:#223648;--puzzle-ink:#fff9e9;--puzzle-muted:#d4dce1;--puzzle-ring:#ffe082;
-        box-sizing:border-box;background:var(--puzzle-panel);color:var(--puzzle-ink);border:1px solid #8ca6bb;border-radius:12px;
-        padding:clamp(10px,2vw,18px);display:grid;gap:10px;font:14px/1.4 system-ui,sans-serif;text-align:left;overflow-wrap:anywhere;color-scheme:dark}
+      #published-choices:not(.has-gp-module):has([data-investigation]){top:7%;left:4%;right:4%;max-width:680px;max-height:57%;margin:auto;overscroll-behavior:contain}
+      [data-investigation]{box-sizing:border-box;
+        background:rgba(var(--gp-bg-rgb,17,11,18),var(--gp-opacity,.94));color:var(--gp-ink,#faf0f3);
+        border:1.5px solid var(--gp-border,rgba(224,96,130,.52));border-radius:var(--gp-custom-radius,var(--gp-radius,4px));
+        padding:clamp(9px,1.2vw,13px) clamp(12px,1.6vw,16px);display:grid;gap:6px;
+        font:12.5px/1.36 var(--gp-font-body,system-ui,sans-serif);text-align:left;overflow-wrap:anywhere;color-scheme:var(--gp-scheme,dark)}
       [data-investigation] h2,[data-investigation] h3,[data-investigation] p,[data-investigation] ol{margin:0;color:inherit}
-      [data-investigation] h2{font-size:19px}
-      [data-investigation] h3{font-size:14px}
-      [data-investigation] p{font:inherit}
-      [data-investigation] button{min-height:32px;padding:5px 10px;border:1px solid #8ca6bb;border-radius:6px;
-        background:#344a5d;color:var(--puzzle-ink);font:inherit;text-align:left;cursor:pointer;white-space:normal}
-      [data-investigation] button[aria-pressed="true"],[data-investigation] [data-puzzle-exit]:enabled{background:#ffe6ae;color:#28200f;border-color:#ffe6ae}
-      [data-investigation] button:hover:enabled,[data-investigation] button:focus-visible:enabled{background:#55718a;color:#fff}
-      [data-investigation] button[aria-pressed="true"]:is(:hover,:focus-visible),[data-investigation] [data-puzzle-exit]:enabled:is(:hover,:focus-visible){background:#fff4d8;color:#28200f}
-      #published-choices [data-investigation] button:disabled,[data-investigation] button:disabled{opacity:1;background:#333d49;color:var(--puzzle-muted);border-color:#8ca6bb;cursor:default}
-      [data-investigation] button:focus-visible{outline:3px solid var(--puzzle-ring);outline-offset:2px}
-      [data-investigation] [data-puzzle-map]{position:relative;min-height:110px;border:1px solid #8ca6bb;border-radius:8px;
-        background:repeating-linear-gradient(0deg,transparent 0 19px,#3b5062 19px 20px),
-          repeating-linear-gradient(90deg,transparent 0 19px,#3b5062 19px 20px),var(--puzzle-map)}
-      [data-investigation] .puzzle-coordinates{position:absolute;inset:25px}
-      [data-investigation] button[data-hotspot]{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;
-        padding:0;border-radius:50%;text-align:center;font-weight:700}
-      [data-investigation] button[data-hotspot][data-visited="true"]{border-style:dashed;border-width:2px}
-      [data-investigation] button[data-hotspot]:is(:hover,:focus-visible){z-index:1}
-      [data-investigation] .puzzle-clues{padding:0;list-style:none;display:grid;gap:5px}
-      [data-investigation] .puzzle-clues li{display:flex;align-items:center;gap:8px;min-width:0}
-      [data-investigation] .puzzle-clues button{min-width:min(112px,40%);max-width:65%}
-      [data-investigation] .puzzle-clues p,[data-investigation] .puzzle-note{color:var(--puzzle-muted)}
-      [data-investigation] [data-inventory],[data-investigation] .puzzle-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      [data-investigation] .puzzle-head{display:grid;gap:1px;padding-right:76px;border-bottom:1px solid var(--gp-border-soft,rgba(224,152,172,.22));padding-bottom:5px}
+      [data-investigation] .puzzle-kicker{font-size:9.5px;font-weight:700;letter-spacing:.18em;color:var(--gp-custom-accent,var(--gp-accent,#e6557b))}
+      [data-investigation] h2{font-family:var(--gp-font-display,Georgia,serif);font-size:clamp(15px,1.8vw,17.5px);font-weight:700;letter-spacing:.04em}
+      [data-investigation] .puzzle-sub{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--gp-muted,#d9c2ca)}
+      [data-investigation] .puzzle-sub span{font-variant-numeric:tabular-nums;color:var(--gp-custom-accent,var(--gp-accent,#e6557b))}
+      [data-investigation] .puzzle-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:8px;align-items:stretch}
+      [data-investigation] button,:is(#published-choices,#module-trial) [data-investigation] button{
+        min-height:31px;padding:5px 10px;border:1px solid var(--gp-btn-border,rgba(224,132,158,.4));
+        border-radius:var(--gp-btn-radius,4px);background:var(--gp-btn-bg,#291a2c);color:var(--gp-btn-ink,#faf0f3);
+        font:600 12.5px/1.3 var(--gp-font-body,system-ui,sans-serif);text-align:left;cursor:pointer;white-space:normal;
+        box-shadow:none;filter:none;transition:background .15s,border-color .15s,transform .12s}
+      :is(#published-choices,#module-trial) [data-investigation] button:hover:enabled,[data-investigation] button:hover:enabled{
+        background:var(--gp-btn-hover-bg,#3a243d);color:var(--gp-btn-hover-ink,#fff);border-color:var(--gp-custom-accent,var(--gp-accent,#e6557b))}
+      :is(#published-choices,#module-trial) [data-investigation] button[aria-pressed="true"],
+      :is(#published-choices,#module-trial) [data-investigation] [data-puzzle-exit]:enabled,
+      :is(#published-choices,#module-trial) [data-investigation] [data-puzzle-combine]:enabled,
+      [data-investigation] button[aria-pressed="true"],[data-investigation] [data-puzzle-exit]:enabled,[data-investigation] [data-puzzle-combine]:enabled{
+        background:var(--gp-active-bg,#c42450);color:var(--gp-active-ink,#fff);border-color:var(--gp-active-bg,#c42450)}
+      :is(#published-choices,#module-trial) [data-investigation] button[aria-pressed="true"]:hover,
+      :is(#published-choices,#module-trial) [data-investigation] [data-puzzle-exit]:enabled:hover,
+      :is(#published-choices,#module-trial) [data-investigation] [data-puzzle-combine]:enabled:hover{
+        background:var(--gp-active-hover-bg,#dc3060);color:var(--gp-active-ink,#fff)}
+      #published-choices [data-investigation] button:disabled,#module-trial [data-investigation] button:disabled,[data-investigation] button:disabled{
+        opacity:1;background:var(--gp-disabled-bg,#1f1421);color:var(--gp-disabled-ink,#b79fa8);
+        border-color:var(--gp-disabled-border,rgba(224,132,158,.22));cursor:default}
+      [data-investigation] button:focus-visible{outline:3px solid var(--gp-ring,#ffd1dc);outline-offset:2px}
+      [data-investigation] [data-puzzle-map]{position:relative;min-height:112px;border:1px solid var(--gp-border,rgba(224,96,130,.45));
+        border-radius:calc(var(--gp-btn-radius,4px) + 2px);overflow:hidden;
+        background:repeating-linear-gradient(0deg,transparent 0 21px,var(--gp-map-grid,rgba(230,118,148,.11)) 21px 22px),
+          repeating-linear-gradient(90deg,transparent 0 21px,var(--gp-map-grid,rgba(230,118,148,.11)) 21px 22px),
+          var(--gp-map-bg,radial-gradient(circle at 52% 40%,rgba(49,26,41,.94),rgba(17,10,18,.98)))}
+      [data-investigation] [data-puzzle-map]::after{content:"N ↑";position:absolute;right:8px;top:5px;font-size:10px;letter-spacing:.08em;color:var(--gp-muted,#d9c2ca);opacity:.72;pointer-events:none}
+      [data-investigation] .puzzle-coordinates{position:absolute;inset:20px}
+      :is(#published-choices,#module-trial) [data-investigation] button[data-hotspot],[data-investigation] button[data-hotspot]{
+        position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;min-height:30px;
+        padding:0;border-radius:50%;text-align:center;font-weight:800;font-size:12px;
+        background:var(--gp-active-bg,#c42450);color:var(--gp-active-ink,#fff);
+        border:2px solid var(--gp-ink,#faf0f3);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+      :is(#published-choices,#module-trial) [data-investigation] button[data-hotspot]:hover:enabled{
+        background:var(--gp-active-hover-bg,#dc3060);color:var(--gp-active-ink,#fff);transform:translate(-50%,-50%) scale(1.12)}
+      :is(#published-choices,#module-trial) [data-investigation] button[data-hotspot][data-visited="true"],[data-investigation] button[data-hotspot][data-visited="true"]{
+        background:var(--gp-btn-bg,#291a2c);color:var(--gp-btn-ink,#faf0f3);
+        border-style:dashed;border-color:var(--gp-custom-accent,var(--gp-accent,#e6557b))}
+      [data-investigation] button[data-hotspot]:is(:hover,:focus-visible){z-index:2}
+      [data-investigation] .puzzle-clues{padding:0;list-style:none;display:grid;gap:4px;align-content:start}
+      [data-investigation] .puzzle-clues li{display:grid;gap:1px;padding:3px 6px;background:var(--gp-surface,rgba(32,21,34,.9));
+        border:1px solid var(--gp-border-soft,rgba(224,152,172,.2));border-radius:var(--gp-btn-radius,4px);min-width:0}
+      [data-investigation] .puzzle-clues li[data-visited="true"]{border-left:2.5px solid var(--gp-custom-accent,var(--gp-accent,#e6557b))}
+      [data-investigation] .puzzle-clues button,:is(#published-choices,#module-trial) [data-investigation] .puzzle-clues button{padding:2px 7px;min-height:24px;font-size:11.5px;width:100%}
+      [data-investigation] .puzzle-clues p{font-size:10.5px;color:var(--gp-muted,#d9c2ca);line-height:1.28;padding:0 2px}
+      [data-investigation] .puzzle-tray{display:grid;gap:4px;padding:5px 8px;background:var(--gp-surface-alt,rgba(22,14,24,.94));
+        border:1px solid var(--gp-border-soft,rgba(224,152,172,.22));border-radius:var(--gp-btn-radius,4px)}
+      [data-investigation] [data-inventory],[data-investigation] .puzzle-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
       [data-investigation] [data-inventory]>*{max-width:100%;box-sizing:border-box}
-      [data-investigation] [data-item="combined"]{border:1px solid #ffe6ae;border-radius:6px;padding:5px 10px;color:#ffe6ae}
-      [data-investigation] [data-puzzle-feedback]{min-height:1.4em;color:var(--puzzle-ink)}
-      @container (max-width:640px){
-        #published-choices:has([data-investigation]){top:10%;max-height:47%}
-        [data-investigation]{gap:6px}
-        [data-investigation] h2{font-size:17px}
-        [data-investigation] [data-puzzle-map]{min-height:94px}
+      [data-investigation] [data-inventory] p{font-size:12px;color:var(--gp-muted,#d9c2ca)}
+      [data-investigation] [data-item="combined"]{border:1.5px solid var(--gp-custom-accent,var(--gp-accent,#e6557b));border-radius:var(--gp-btn-radius,4px);
+        padding:4px 10px;background:var(--gp-accent-soft,rgba(230,85,123,.18));color:var(--gp-ink,#faf0f3);font-weight:700;font-size:12.5px}
+      [data-investigation] .puzzle-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+        border-top:1px solid var(--gp-border-soft,rgba(224,152,172,.2));padding-top:7px}
+      [data-investigation] [data-puzzle-feedback]{flex:1 1 180px;font-size:12px;color:var(--gp-ink,#faf0f3);
+        padding-left:8px;border-left:2px solid var(--gp-custom-accent,var(--gp-accent,#e6557b))}
+      [data-investigation] .puzzle-note{font-size:11.5px;font-weight:600;color:var(--gp-muted,#d9c2ca)}
+      @container (max-width:560px){
+        [data-investigation] .puzzle-grid{grid-template-columns:1fr}
+        [data-investigation] [data-puzzle-map]{min-height:92px}
+      }
+      @media (max-width:640px){
+        [data-investigation] .puzzle-grid{grid-template-columns:1fr}
       }
     `;
 
@@ -141,7 +181,6 @@ export default function createInvestigationPuzzle(params) {
       node.onclick = () => {
         submit(command);
         if (node.isConnected) return;
-        // The published player replaces the panel on every accepted action.
         const next = root.querySelector('[data-puzzle-control="' + control + '"]:enabled') ||
           root.querySelector('[data-puzzle-exit]:enabled,[data-item]:enabled');
         if (next) {
@@ -151,6 +190,16 @@ export default function createInvestigationPuzzle(params) {
       };
       return node;
     }
+
+    const head = element('div');
+    head.className = 'puzzle-head';
+    const kicker = element('span', '✦ CASE FILE · 现场搜证');
+    kicker.className = 'puzzle-kicker';
+    head.append(kicker, element('h2', params.title));
+
+    const mapSub = element('div');
+    mapSub.className = 'puzzle-sub';
+    mapSub.append(element('h3', params.roomLabel), element('span', '已勘查 ' + state.investigated.length + ' / ' + hotspots.length));
 
     const map = element('div');
     map.dataset.puzzleMap = '';
@@ -165,7 +214,7 @@ export default function createInvestigationPuzzle(params) {
     for (const [index, hotspot] of hotspots.entries()) {
       const investigated = state.investigated.includes(hotspot.id);
       const command = {type: 'investigate', hotspot: hotspot.id};
-      const marker = button(String(index + 1), 'map-' + hotspot.id, command);
+      const marker = button(investigated ? '✓' : String(index + 1), 'map-' + hotspot.id, command);
       marker.dataset.hotspot = hotspot.id;
       marker.dataset.visited = String(investigated);
       marker.style.left = hotspot.x + '%';
@@ -174,12 +223,21 @@ export default function createInvestigationPuzzle(params) {
       marker.title = hotspot.name;
       coordinates.append(marker);
       const entry = element('li');
-      const label = button((index + 1) + ' · ' + hotspot.name, 'list-' + hotspot.id, command);
+      entry.dataset.visited = String(investigated);
+      const label = button((index + 1) + ' · ' + hotspot.name + (investigated ? ' ✓' : ''), 'list-' + hotspot.id, command);
       label.dataset.hotspotList = hotspot.id;
-      entry.append(label, element('p', investigated ? hotspot.clue : '未调查'));
+      entry.append(label, element('p', investigated ? hotspot.clue : '未调查 · 点击勘查'));
       clues.append(entry);
     }
+    const grid = element('div');
+    grid.className = 'puzzle-grid';
+    grid.append(map, clues);
 
+    const tray = element('div');
+    tray.className = 'puzzle-tray';
+    const invSub = element('div');
+    invSub.className = 'puzzle-sub';
+    invSub.append(element('h3', params.inventoryLabel), element('span', state.unlocked ? '已验证 ✓' : '需选 ' + recipe.length + ' 项组合'));
     const inventory = element('div');
     inventory.dataset.inventory = '';
     inventory.setAttribute('role', 'group');
@@ -187,21 +245,22 @@ export default function createInvestigationPuzzle(params) {
     for (const id of inventoryIds(state.investigated)) {
       if (state.unlocked && recipe.includes(id)) continue;
       const name = evidenceById.get(id).name;
-      const item = state.unlocked ? element('span', name) : button(name, 'item-' + id, {type: 'select', item: id});
+      const selected = !state.unlocked && state.selected.includes(id);
+      const item = state.unlocked ? element('span', name) : button((selected ? '✦ ' : '') + name, 'item-' + id, {type: 'select', item: id});
       item.dataset.item = id;
       if (!state.unlocked) {
-        const selected = state.selected.includes(id);
         item.setAttribute('aria-pressed', String(selected));
         item.disabled = !selected && state.selected.length === recipe.length;
       }
       inventory.append(item);
     }
     if (state.unlocked) {
-      const combined = element('span', params.combinedItem);
+      const combined = element('span', '✦ ' + params.combinedItem);
       combined.dataset.item = 'combined';
       inventory.append(combined);
     }
-    if (!inventory.childElementCount) inventory.append(element('p', '尚未取得证据。'));
+    if (!inventory.childElementCount) inventory.append(element('p', '尚未取得证据 · 先点击平面图热点搜集线索。'));
+    tray.append(invSub, inventory);
 
     const feedback = element('p', feedbackText(state));
     feedback.id = 'investigation-feedback';
@@ -215,11 +274,13 @@ export default function createInvestigationPuzzle(params) {
     const exit = button(params.exitLabel, 'exit', 'exit');
     exit.dataset.puzzleExit = '';
     exit.disabled = !state.unlocked;
-    const lock = element('span', state.unlocked ? '出口已解锁' : '出口已锁');
+    const lock = element('span', state.unlocked ? '已解锁' : '待验证');
     lock.className = 'puzzle-note';
     controls.append(combine, exit, lock);
-    panel.append(css, element('h2', params.title), element('h3', params.roomLabel), map, clues,
-      element('h3', params.inventoryLabel), inventory, feedback, controls);
+    const foot = element('div');
+    foot.className = 'puzzle-foot';
+    foot.append(feedback, controls);
+    panel.append(css, head, mapSub, grid, tray, foot);
     root.append(panel);
   }
 

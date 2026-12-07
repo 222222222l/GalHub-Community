@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>雾频来信 · GalHub</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101725;color:#fff;font:18px/1.65 "Microsoft YaHei",sans-serif}
+main{min-height:100vh;min-height:100svh;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,5vw,78px)}
+img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% center;z-index:-2}
+main:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0b1425eb,transparent 66%),linear-gradient(90deg,#10172785,transparent 70%)}
+header{display:flex;align-items:center;justify-content:space-between;font:600 13px/1.6 system-ui;letter-spacing:.13em;text-shadow:0 1px 6px #151e30}
+.signal{color:#ffe6a6}.panel{max-width:41em;padding-top:10vh}.label{color:#ffd79e;font-weight:bold;letter-spacing:.14em;font-size:.87em}h1{font:600 clamp(40px,6vw,88px)/1.15 Georgia,"SimSun",serif;letter-spacing:.06em;margin:.15em 0}p{white-space:pre-line;max-width:32em;text-shadow:0 2px 8px #000;margin:14px 0 22px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}button{cursor:pointer;color:#182438;background:#fff1d2;border:1px solid #e7d5b4;border-radius:4px;padding:11px 23px;font:600 16px/1.5 inherit;font-family:inherit;font-size:16px}button:hover,button:focus-visible{outline:3px solid #efa453;outline-offset:3px}button+button{background:#1b283e;color:#f9f1db}
+@media(max-width:600px){main{padding:20px}.panel{padding-top:40vh}p{font-size:16px}img{object-position:67% center}header{font-size:11px}}
+</style>
+<main><img id="backdrop" alt=""><header><span>雾港海岸电台</span><span class="signal">● 76.4 MHz</span></header><section class="panel" aria-live="polite"><span class="label" id="speaker"></span><h1 id="heading"></h1><p id="line"></p><div class="actions" id="actions"></div></section></main>
+<script>
+const station='station.jpg',rin='rin.jpg',dawn='dawn.png';
+const scenes={
+  start:[station,'值夜日志  /  04:56','雾频来信','你是第一次值夜的见习报务员。天亮之前，有个声音想听见你的回答。',[['戴上耳机','call']]],
+  call:[rin,'凛  /  你的值班搭档','','“你听到了吗？三短，一长。小时候，我跟姐姐约好，回港就这样敲门。”\n凛把话筒推给你。海雾里，那串响声又来了一次。',[['“我替你问问，是谁在敲门。”','answer'],['“凛，这一句，你来回。”','together']]],
+  answer:[station,'你  /  雾港电台','','“这里是雾港。有人在等你，报个名字吧。”\n电流声里传来笑：“问凛，她还欠我几颗橘子糖？”身边的人一下攥住了你的袖口。',[['把耳机分给凛','light']]],
+  together:[rin,'凛  /  雾港电台','','凛摇摇头，又抓住你的手。“那你陪着我。”\n你和她一起按下通话键。她没说呼号，只轻轻敲了四下。海面上，一盏船灯跟着亮了四次。',[['陪她等到天亮','dawn']]],
+  light:[rin,'结局  /  回声','欠你的橘子糖','“等她上岸，我要说是你猜出来的。”凛把最后一颗糖放在你手里。值班日志上，她第一次把你的名字写在了自己旁边。',[['换一句回答','call'],['从头值班','start']]],
+  dawn:[dawn,'结局  /  同频','一起看的日出','晨光把两副耳机的影子拉得很长。凛在交班簿里写：“今夜收讯良好。下次，也请安排我们一起。”',[['换一句回答','call'],['从头值班','start']]]
+};
+function show(id){
+  const [picture,who,title,line,choices]=scenes[id];
+  document.querySelector('#backdrop').src=picture;
+  document.querySelector('#speaker').textContent=who;
+  const heading=document.querySelector('#heading');heading.textContent=title;heading.hidden=!title;
+  document.querySelector('#line').textContent=line;
+  document.querySelector('#actions').replaceChildren(...choices.map(([label,next])=>{
+    const button=document.createElement('button');button.textContent=label;button.onclick=()=>show(next);return button;
+  }));
+}
+show('start');
+</script></html>
