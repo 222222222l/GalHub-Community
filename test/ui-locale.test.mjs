@@ -34,3 +34,11 @@ test('every optional language ships a complete offline Studio catalog under a re
     }
   }
 });
+
+test('split tags translate owned placeholders and labels while preserving input values',()=>{
+  const value='开始界面';setUiMessages({'搜索素材 / 角色':'Search assets or characters','开始界面':'Title screen','搜索':'Search'});
+  try{
+    const got=uiMarkup`<input aria-label="搜索" placeholder="搜索素材 / 角色" value="${value}" title="搜索" data-key="${value}">`;
+    assert.equal(got,'<input aria-label="Search" placeholder="Search assets or characters" value="开始界面" title="Search" data-key="开始界面">');
+  }finally{setUiMessages();}
+});

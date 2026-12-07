@@ -101,7 +101,7 @@ test('workshop serves image editing only when installed and protects editable no
   const restored=await restoreProject(portable,imported.project,{extras:imported.extras});
   assert.deepEqual(restored.assetEditNodes,stored.assetEditNodes);
   assert.deepEqual(await readFile(join(portable.root,'assets',result.asset.filename)),output);
-  assert.deepEqual(stored.projectEvents.at(-1).data.plugin,{id:'image-refinery',capabilityId:'asset.image-edit',version:'1.0.0'});
+  assert.deepEqual(stored.projectEvents.at(-1).data.plugin,{id:'image-refinery',capabilityId:'asset.image-edit',version:'1.0.1'});
   assert.equal((await request(plugin+'/enabled','PUT',{enabled:false})).status,200);
   assert.equal((await request(entry)).status,404);
   assert.equal((await request(project+'/image-edit','POST',{...input,revision:result.project.revision,nodeId:node.id})).status,409);
@@ -119,4 +119,35 @@ test('workshop serves image editing only when installed and protects editable no
   const playback=await globalThis.fetch(base+'/api/viewer/play/'+p.id,{headers:{Cookie}});
   assert.equal(playback.status,200);
   assert((await playback.text()).includes(output.toString('base64')));
+});
+
+test('saved material states branch immutably and remain outside the sidebar until published',async t=>{
+  const {changeAssetEditNode}=await import('../server/engine.mjs');
+  const dir=await mkdtemp(join(tmpdir(),'gal-states-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+  const store=new Store(dir);await store.init();store.plugins=await createPlugins(store);await store.plugins.change('image-refinery',true);
+  let project=await createProject(store,{title:'States',premise:'Graph',characters:[]});
+  const pid=project.id,source=png(image()),filename=hash(source)+'.png',key='portrait:'+filename;
+  await writeFile(join(dir,'assets',filename),source);
+  ({project}=await store.transaction(pid,project.revision,p=>registerLibraryAsset(p,'portrait',{filename,mime:'image/png',url:'/assets/'+filename,hash:hash(source),bytes:source.length},{name:'Original'})));
+  const change=async input=>project=await changeAssetEditNode(store,pid,{revision:project.revision,...input});
+  async function step(parent,w,h){
+    await change({action:'add',sourceAssetId:parent?.resultAssetId||key,parentNodeId:parent?.id,capabilityId:'asset.image-edit'});
+    const draft=project.assetEditNodes.at(-1);
+    const result=await saveEditedImage(store,pid,{revision:project.revision,sourceAssetId:draft.sourceAssetId,nodeId:draft.id,name:w+'x'+h,
+      editParameters:{width:w,height:h,operations:[{type:'crop',x:0,y:0,width:w,height:h}]},base64:png(cropImage(image(),{x:0,y:0,width:w,height:h})).toString('base64')});
+    project=result.project;return project.assetEditNodes.find(n=>n.id===result.stateId);
+  }
+  const a=await step(null,2,2),b=await step(a,2,1),c=await step(a,1,2);
+  assert.equal(b.parentNodeId,a.id);assert.equal(c.parentNodeId,a.id);
+  assert.deepEqual((await assetLibrary(store)).items.map(a=>a.id),[key]);
+  await change({action:'publish',nodeId:c.id});assert.deepEqual(new Set((await assetLibrary(store)).items.map(a=>a.id)),new Set([key,c.resultAssetId]));
+  const workflow={format:'galhub.asset-workflow/v1',selected:c.id,nodes:project.assetEditNodes};
+  const other=await createProject(store,{title:'Imported',premise:'Archive',characters:[]});
+  const imported=await changeAssetEditNode(store,other.id,{action:'import',revision:other.revision,workflow});
+  assert.equal(imported.assetEditNodes.length,3);
+  assert.equal(imported.assetEditNodes[2].parentNodeId,imported.assetEditNodes[0].id);
+  assert.equal(imported.assetEditNodes[1].parameters.operations[0].width,2);
+  assert.equal(imported.projectEvents.at(-1).data.nodeId,imported.assetEditNodes[2].id);
+  const round=await inspectProjectPackage(store,await exportProjectPackage(store,await store.get('projects',other.id)));
+  assert.equal(round.project.assetEditNodes.length,3);
 });

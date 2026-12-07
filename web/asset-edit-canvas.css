@@ -28,3 +28,18 @@ body.ui-editing main.asset-workbench-split:has(>#asset-refinery:not([data-has-as
 #candidate-adoption :is(button,select):focus-visible{outline:2px solid currentColor;outline-offset:2px}
 #candidate-adoption #candidate-apply:enabled{color:#112f30;background:#c0e8dc;border-color:#77b6a5}
 #candidate-adoption button:disabled{opacity:1;color:#dce7e8;background:#34444c;border:1px dashed #99afb2}
+
+.asset-node-world article[data-selected=true]{outline:3px solid #e4bc83}
+.asset-node-world .state-preview{display:block;width:100%;max-height:96px;object-fit:contain;background:#182029;margin:6px 0}
+.asset-node-world audio.state-preview{height:34px}
+.asset-node-nav{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;max-width:95%;background:#1d2a32}
+.asset-node-nav label{display:flex;align-items:center;color:#f4f3ef;padding:3px 5px}
+.asset-node-nav input[type=checkbox]{width:auto}
+
+#asset-dependencies{overflow-wrap:anywhere}
+#asset-dependencies select{display:block;max-width:100%;margin:.4em 0}
+#asset-dependencies details{margin:1em 0}
+#asset-dependencies summary{cursor:pointer}
+#asset-dependencies li{margin:.35em 0}
+
+.asset-export-dialog a{display:block;margin:1em 0;text-decoration:underline}

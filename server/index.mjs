@@ -34,6 +34,7 @@ import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {availableStudioTools,createStudioTools} from './studio-tools.mjs';
 import { randomBytes } from 'node:crypto';
 import { Store } from './store.mjs';
 import {connectionKey} from './util.mjs';
@@ -104,6 +105,12 @@ export async function createApp({ dataDir = process.env.GAL_STUDIO_DATA_DIR || j
   const imageModel=await createImageModelManager(store,()=>settings);
   const modelAudit=await createSimpleModelAudit({store,imageModel,getSettings:()=>settings});
   const immersive=await createImmersive({store,queue,getSettings:()=>settings,generateFn:immersiveGenerator,warmModels:modelAudit.warm});
+  function projectMcp(){
+    const api=plugins.implementation('project-mcp');
+    assert(api?.createProjectMcp,'请在工坊安装并启用「项目 MCP 接入」插件',409);
+    return api.createProjectMcp({store,authDir,auth,plugins,assert,tools:()=>availableStudioTools(queue),
+      executor:context=>createStudioTools({store,queue,builds,gameExports,immersive,getSettings:()=>settings,...context})});
+  }
   let assistant;
   function getAssistant() {
     const plugin=plugins.implementation('studio-assistant');
@@ -200,6 +207,14 @@ export async function createApp({ dataDir = process.env.GAL_STUDIO_DATA_DIR || j
       }
       if (typeof GALHUB_PERSONAL !== 'undefined' && /^\/(?:access(?:\.html|\.mjs)?|viewer(?:\.html|\.mjs)?|api\/(?:auth\/(?:tokens|admin)|viewer)(?:\/.*)?)$/.test(path))
         return send(res,{error:'资源不存在'},404);
+      if(path==='/api/project-mcp/rpc'&&method==='POST'){
+        assert(['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress),'仅允许本机 MCP 客户端',403);
+        assert(!req.headers.origin,'MCP 桥接接口仅供本机程序使用',403);
+        const controller=new AbortController();
+        res.once('close',()=>controller.abort());
+        const body=await jsonBody(req,256*1024);
+        return send(res,await projectMcp().request(req.headers.authorization,body,controller.signal));
+      }
       const user=auth.current(req);
       if(!user&&method==='GET'&&['/','/viewer','/access'].includes(path)){res.writeHead(303,{Location:'/login'});return res.end();}
       assert(user,'请先使用访问 Token 登录',401);
@@ -207,6 +222,25 @@ export async function createApp({ dataDir = process.env.GAL_STUDIO_DATA_DIR || j
       assert(permitted(user.role,path,method),'当前身份无权执行此操作',403);
       if(user.role==='viewer'&&path==='/'){res.writeHead(303,{Location:'/viewer'});return res.end();}
       if (path.startsWith('/api/') && !['GET', 'HEAD'].includes(method)) assert(req.headers['x-studio-token'] === token, '会话令牌无效，请刷新页面', 403);
+      const mcpSettings=/^\/api\/projects\/([a-zA-Z0-9_-]+)\/mcp-grants(?:\/(config|[a-f0-9-]+))?$/.exec(path);
+      if(mcpSettings){
+        assert(user.role==='admin','需要管理员管理外部 Agent 连接',403);
+        const service=projectMcp(), [,projectId,grantId]=mcpSettings;
+        if(grantId==='config'){
+          const local=['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)&&
+            /^(?:127\.0\.0\.1|\[::1\]|(?:[a-z0-9-]+\.)*localhost)(?::\d+)?$/i.test(req.headers.host||'');
+          if(!local&&method==='GET')return send(res,{clients:{}});
+          assert(local,'请在工作台主机本地打开设置以自动配置客户端',403);
+          assert(service.configure,'请更新项目 MCP 插件',409);
+          if(method==='GET')return send(res,await service.configure(projectId,user));
+          if(method==='POST')return send(res,await service.configure(projectId,user,await jsonBody(req,2048)));
+          assert(false,'不支持的配置操作',405);
+        }
+        if(method==='GET'&&!grantId)return send(res,{grants:await service.list(projectId,user)});
+        if(method==='POST'&&!grantId)return send(res,await service.issue(projectId,user,await jsonBody(req,2048),req.socket.localPort),201);
+        if(method==='DELETE'&&grantId)return send(res,await service.revoke(projectId,user,grantId));
+        assert(false,'不支持的连接管理操作',405);
+      }
       if(path==='/api/community/studio'&&method==='GET')return send(res,{url:studioCommunityUrl?.href||null});
       if(await webgalApi.handle({path,method,url,req,res,user,body:jsonBody,send}))return;
       if(path==='/api/models/simple-immersive'&&method==='GET')
@@ -721,6 +755,7 @@ export async function createApp({ dataDir = process.env.GAL_STUDIO_DATA_DIR || j
       staticFiles['/image-crop.mjs'] = ['image-crop.mjs', 'text/javascript'];
       for(const name of ['asset-refinery.mjs','workbench-catalog.mjs','asset-workbench.css'])staticFiles['/'+name]=[name,name.endsWith('.css')?'text/css':'text/javascript'];
       staticFiles['/studio.css'] = ['studio.css', 'text/css'];
+      for(const name of ['asset-dependency-panel.mjs','asset-dependencies.mjs'])staticFiles['/'+name]=[name,'text/javascript'];
       staticFiles['/asset-edit-canvas.mjs']=['asset-edit-canvas.mjs','text/javascript'];
       staticFiles['/candidate-adoption.mjs']=['candidate-adoption.mjs','text/javascript'];
       staticFiles['/asset-edit-canvas.css']=['asset-edit-canvas.css','text/css'];

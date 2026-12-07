@@ -5,7 +5,7 @@ import {gameUIAssets,gameUIAssetKind} from '../web/ui-config.mjs';
 import {episodeAssets} from './episodes.mjs';
 
 // Physical files are deduplicated; provenance and every usage remain visible.
-export async function assetLibrary(store) {
+export async function assetLibrary(store,{includeIntermediate=false}={}) {
   const [projects, jobs] = await Promise.all([store.list('projects'), store.list('jobs')]);
   const catalog = new Map();
   const add = (asset, kind, ref, title, extra = {}) => {
@@ -31,7 +31,7 @@ export async function assetLibrary(store) {
       for(const a of episodeAssets(v.snapshot).values())if(!seen.has(a.filename)&&a.mime!=='image/vnd.adobe.photoshop')use(a,a.mime.startsWith('audio/')?'bgm':'portrait');
     }
     for(const r of p.webgal?.resources||[])if(r.asset){const kind=r.asset.mime.startsWith('video/')?'video':r.asset.mime.startsWith('audio/')?(r.path.startsWith('game/bgm/')?'bgm':'voice'):r.path.startsWith('game/figure/')?'portrait':'background';add(r.asset,kind,{...origin,type:'webgal',path:r.path},r.path);}
-    for(const item of p.libraryAssets||[])add(item.asset,item.kind,{...origin,type:'library',libraryId:item.id},item.name,{createdAt:item.createdAt});
+    for(const item of p.libraryAssets||[])if(!item.nodeOnly||includeIntermediate)add(item.asset,item.kind,{...origin,type:'library',libraryId:item.id},item.name,{createdAt:item.createdAt});
     for(const s of p.sessions)for(const e of s.events||[])if(e.type==='asset.attached')add(e.data.asset,e.data.kind,{...origin,type:'history',sessionId:s.id,turnId:e.data.turnId},assetKindNames[e.data.kind]+' · '+e.data.asset.filename.slice(0,8));
     for(const s of p.sessions)for(const e of s.events||[])if(e.type==='voice.attached'&&e.data.voice)add(e.data.voice.asset,'voice',{...origin,type:'history',sessionId:s.id,turnId:e.data.turnId,lineIndex:e.data.lineIndex},e.data.voice.text);
     for(const s of p.sessions)for(const e of s.events||[])if(e.type==='audio.region.saved')add(e.data.region.asset,e.data.region.kind,{...origin,type:'history',sessionId:s.id,turnId:e.data.turnId,regionId:e.data.region.id},e.data.region.name);

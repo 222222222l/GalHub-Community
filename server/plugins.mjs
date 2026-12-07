@@ -169,7 +169,7 @@ export async function createPlugins(store, {legacySettings, directory = bundledD
     for (const id of catalog.keys()) if (!problems.has(id)) problems.set(id, '插件安装记录损坏，请重新安装');
   }
   function check(manifest, thirdParty = false, verifiedPackage = false) {
-    const reserved={'live2d.author':'live2d-studio','studio.assistant':'studio-assistant','prompt.enhance':'prompt-enhancer'};
+    const reserved={'project.mcp':'project-mcp','live2d.author':'live2d-studio','studio.assistant':'studio-assistant','prompt.enhance':'prompt-enhancer'};
     assert(manifest.capabilities.every(c=>!Object.hasOwn(reserved,c?.id) || reserved[c.id]===manifest.id),'插件不能替换内建制作入口',409);
     assert(manifest.engineApiVersion === engineApiVersion, '插件与当前引擎接口版本不兼容', 409);
     const platforms = manifest.platforms ?? (thirdParty ? ['*'] : []);
@@ -228,6 +228,7 @@ export async function createPlugins(store, {legacySettings, directory = bundledD
       const module = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
       assert(typeof module.activate === 'function','插件缺少 activate 入口');
       const api = await module.activate({...mediaHost,promptServices:()=>import('./prompt-services.mjs')});
+      if (id==='project-mcp') assert(typeof api?.createProjectMcp==='function','项目 MCP 接入入口缺失',409);
       if (id==='studio-assistant') assert(typeof api?.createStudioAgent==='function','制作助手入口缺失',409);
       if (id==='prompt-enhancer') assert(typeof api?.enhanceMediaPrompt==='function','提示词润色入口缺失',409);
       const media = api?.media || {};
@@ -316,6 +317,13 @@ export async function createPlugins(store, {legacySettings, directory = bundledD
     // Older desktop builds kept only a digest for a bundled installation.
     // Recover its original bytes before activating or archiving any other edition.
     const bundled = shipped.get(id);
+    if(id==='image-refinery' && record?.manifest?.version==='1.0.0' && bundled?.manifest.version==='1.0.1'){
+      const {enabled,...previous}=record;
+      if(hash(previous)==='02c1a11b7a35dc4c3042ae96ef3c8d2ae0ccac5492632131c3988f5936b03d4a'){
+        installed[id]=enabled===false?{...bundled,enabled:false}:bundled;
+        await store.atomic(path,installed);
+      }
+    }
     if (record?.digest && !record.market && !record.thirdParty && bundled &&
         record.version !== bundled.manifest.version && packageId.test(id) && semver.test(record.version)) {
       try {

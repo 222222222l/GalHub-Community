@@ -1,12 +1,12 @@
 export function clampAgentPosition(x,y,width,height,viewportWidth,viewportHeight){return {x:Math.max(8,Math.min(Number.isFinite(x)?x:viewportWidth-width-20,Math.max(8,viewportWidth-width-8))),y:Math.max(8,Math.min(Number.isFinite(y)?y:80,Math.max(8,viewportHeight-height-8)))};}
 
-export function createStudioAgentPanel({api,context,beforeSend,onChange,toast}){
+export function createStudioAgentPanel({api,context,beforeSend,onChange,toast,uiText=s=>s,uiMarkup=(s,...v)=>typeof s==='string'?s:s.reduce((a,b,i)=>a+v[i-1]+b)}){
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
   const panel=el('section','studio-agent-panel');panel.id='studio-agent-panel';panel.setAttribute('aria-label','游戏制作助手');
-  panel.innerHTML='<header class="agent-drag" tabindex="0" aria-label="拖动助手窗口，方向键移动"><span class="agent-avatar">✦</span><div><strong>制作助手</strong><small>当前模型 · 把想法变成游戏</small></div><button type="button" class="agent-minimize" aria-label="最小化为悬浮球" title="最小化">−</button></header><div class="agent-context"></div><div class="agent-options"><label>可用工程<select class="agent-scope"><option value="project">当前项目沙箱</option><option value="all">所有游戏项目</option></select></label><label>助手模型（仅影响助手）<select class="agent-model"></select><button type="button" class="agent-refresh-models" title="重新读取本机 pi 可用供应商与模型">刷新模型</button></label></div><div class="agent-history-row"><select class="agent-history" aria-label="制作对话历史"></select><button type="button" class="agent-new">新对话</button></div><div class="agent-messages" role="log" aria-label="制作对话" aria-live="polite"></div><p class="agent-status" role="status"></p><button type="button" class="agent-refresh" hidden>同步工程到编辑器</button><form class="agent-compose"><textarea rows="3" maxlength="12000" aria-label="游戏制作指令" placeholder="例如：添加一位沉默寡言的灯塔守望者，为他写一段初次见面的对白……"></textarea><div><small>Enter 发送 · Shift+Enter 换行</small><button type="button" class="agent-stop" hidden>停止</button><button type="submit" class="primary agent-send">发送 ↗</button></div></form>';
+  panel.innerHTML=uiMarkup('<header class="agent-drag" tabindex="0" aria-label="拖动助手窗口，方向键移动"><span class="agent-avatar">✦</span><div><strong>制作助手</strong><small>当前模型 · 把想法变成游戏</small></div><button type="button" class="agent-minimize" aria-label="最小化为悬浮球" title="最小化">−</button></header><div class="agent-context"></div><div class="agent-options"><label>可用工程<select class="agent-scope"><option value="project">当前项目沙箱</option><option value="all">所有游戏项目</option></select></label><label>助手模型（仅影响助手）<select class="agent-model"></select><button type="button" class="agent-refresh-models" title="重新读取本机 pi 可用供应商与模型">刷新模型</button></label></div><div class="agent-history-row"><select class="agent-history" aria-label="制作对话历史"></select><button type="button" class="agent-new">新对话</button></div><div class="agent-messages" role="log" aria-label="制作对话" aria-live="polite"></div><p class="agent-status" role="status"></p><button type="button" class="agent-refresh" hidden>同步工程到编辑器</button><form class="agent-compose"><textarea rows="3" maxlength="12000" aria-label="游戏制作指令" placeholder="例如：添加一位沉默寡言的灯塔守望者，为他写一段初次见面的对白……"></textarea><div><small>Enter 发送 · Shift+Enter 换行</small><button type="button" class="agent-stop" hidden>停止</button><button type="submit" class="primary agent-send">发送 ↗</button></div></form>');
   const q=s=>panel.querySelector(s),header=q('.agent-drag'),messages=q('.agent-messages'),input=q('textarea'),status=q('.agent-status'),scope=q('.agent-scope'),model=q('.agent-model'),history=q('.agent-history');
-  const ball=el('button','studio-agent-ball','✦');ball.id='studio-agent-ball';ball.type='button';ball.title='打开游戏制作助手';ball.setAttribute('aria-label','打开游戏制作助手，可拖动');
-  const top=el('button','icon-only','✦');top.id='studio-agent-button';top.title='游戏制作助手';top.setAttribute('aria-label','打开游戏制作助手');document.getElementById('command-button')?.before(top);
+  const ball=el('button','studio-agent-ball','✦');ball.id='studio-agent-ball';ball.type='button';ball.title=uiText('打开游戏制作助手');ball.setAttribute('aria-label','打开游戏制作助手，可拖动');
+  const top=el('button','icon-only','✦');top.id='studio-agent-button';top.title=uiText('游戏制作助手');top.setAttribute('aria-label','打开游戏制作助手');document.getElementById('command-button')?.before(top);
   document.body.append(panel,ball);
   let pref={minimized:true},chat=null,info=null,projectId='',busy=false,polling=false,renderKey='',lastDone='',pending=null,changed=[],disposed=false,dragging=false,suppressClick=false;
   try{pref={...pref,...JSON.parse(localStorage.getItem('gal-studio-agent-layout')||'{}')};}catch{}
@@ -24,9 +24,9 @@ export function createStudioAgentPanel({api,context,beforeSend,onChange,toast}){
   q('.agent-refresh-models').onclick=async()=>{info=null;try{await sync();}catch(error){showError(error);}};
   q('.agent-minimize').onclick=()=>minimize(true);top.onclick=()=>minimize(false);ball.onclick=()=>{if(suppressClick){suppressClick=false;return;}minimize(false);};header.ondblclick=e=>{if(!e.target.closest('button'))minimize(true);};
   function showError(error){status.textContent=error.message||String(error);status.classList.add('is-error');}
-  function controls(){const active=running();q('.agent-send').disabled=active||!context().projectId;q('.agent-stop').hidden=!active;q('.agent-stop').disabled=busy;scope.disabled=active||!!chat;model.disabled=active;history.disabled=active;q('.agent-new').disabled=active;ball.classList.toggle('is-running',active);ball.title=active?'助手正在制作 · 点击查看':'打开游戏制作助手';}
+  function controls(){const active=running();q('.agent-send').disabled=active||!context().projectId;q('.agent-stop').hidden=!active;q('.agent-stop').disabled=busy;scope.disabled=active||!!chat;model.disabled=active;history.disabled=active;q('.agent-new').disabled=active;ball.classList.toggle('is-running',active);ball.title=active?uiText('助手正在制作 · 点击查看'):uiText('打开游戏制作助手');}
   function bubble(role,text){const row=el('div','agent-bubble '+role);row.append(el('small','',role==='user'?'你':'制作助手'),el('div','agent-bubble-text',text));messages.append(row);}
-  function render(){controls();const c=context();q('.agent-context').textContent=((!chat||chat.projectId===c.projectId?c.title:chat.projectTitle)||'请先选择作品')+' · '+((chat?.scope||scope.value)==='all'?'可访问所有项目':'仅当前项目')+(chat&&chat.projectId!==c.projectId?' · 正在处理先前作品':'');
+  function render(){controls();const c=context();q('.agent-context').textContent=((!chat||chat.projectId===c.projectId?c.title:chat.projectTitle)||uiText('请先选择作品'))+' · '+((chat?.scope||scope.value)==='all'?uiText('可访问所有项目'):uiText('仅当前项目'))+(chat&&chat.projectId!==c.projectId?uiText(' · 正在处理先前作品'):'');
     const key=JSON.stringify(chat?.turns||[]);if(key===renderKey)return;renderKey=key;const bottom=messages.scrollHeight-messages.scrollTop-messages.clientHeight<90;const opened=new Map([...messages.querySelectorAll('details[data-tool-id]')].map(d=>[d.dataset.toolId,d.open]));messages.replaceChildren();
     if(!chat?.turns.length){bubble('assistant','告诉我想做什么：写剧情、设定角色、调整画面、生成素材，或者检查当前作品。\n默认只访问当前项目；每一步操作都会显示在这里。');return;}
     for(const turn of chat.turns){
@@ -60,7 +60,7 @@ export function createStudioAgentPanel({api,context,beforeSend,onChange,toast}){
   async function sync(){
     if(disposed||polling||dragging)return;const c=context();if(!c.projectId)return;polling=true;
     try{
-      if(!info&&!pref.minimized){const selected=model.value;info=await api('/studio-agent/info');model.replaceChildren();const follow=el('option','','使用工坊助手配置 · '+(info.model||'未配置'));follow.value='';model.append(follow);for(const m of info.models){const o=el('option','','pi · '+m.provider+' · '+(m.name||m.model));o.value=JSON.stringify({provider:m.provider,model:m.model});model.append(o);}model.value=[...model.options].some(o=>o.value===selected)?selected:'';if(!info.available)status.textContent='请在连接设置配置 OpenAI Chat 模型或本机 pi。';}
+      if(!info&&!pref.minimized){const selected=model.value;info=await api('/studio-agent/info');model.replaceChildren();const follow=el('option','','使用工坊助手配置 · '+(info.model||'未配置'));follow.value='';model.append(follow);for(const m of info.models){const o=el('option','','pi · '+m.provider+' · '+(m.name||m.model));o.value=JSON.stringify({provider:m.provider,model:m.model});model.append(o);}model.value=[...model.options].some(o=>o.value===selected)?selected:'';if(!info.available)status.textContent=uiText('请在连接设置配置 OpenAI Chat 模型或本机 pi。');}
       scope.querySelector('[value=all]').disabled=c.role!=='admin';
       if(projectId!==c.projectId&&!running()){projectId=c.projectId;chat=null;pending=null;const list=await reloadHistory();await attach(list?.[0]?.id||'');}
       if(chat?.id){const title=chat.projectTitle;chat=await api('/studio-agent/chats/'+chat.id);chat.projectTitle=title;
@@ -69,17 +69,17 @@ export function createStudioAgentPanel({api,context,beforeSend,onChange,toast}){
     }catch(error){showError(error);}finally{polling=false;}
   }
   q('form').onsubmit=async e=>{
-    e.preventDefault();const value=input.value.trim();if(!value||running())return;busy=true;controls();status.classList.remove('is-error');status.textContent='正在保存编辑器改动…';
+    e.preventDefault();const value=input.value.trim();if(!value||running())return;busy=true;controls();status.classList.remove('is-error');status.textContent=uiText('正在保存编辑器改动…');
     try{
       const c=await beforeSend();if(chat&&chat.projectId!==c.projectId)throw Error('作品已切换，请新建当前作品的对话');
       if(!chat){chat=await api('/studio-agent/chats',{projectId:c.projectId,scope:scope.value});chat.projectTitle=c.title;projectId=c.projectId;await reloadHistory();}
       if(!pending||pending.text!==value||pending.chatId!==chat.id)pending={requestId:crypto.randomUUID(),text:value,chatId:chat.id};
       const selected=model.value?JSON.parse(model.value):undefined;const result=await api('/studio-agent/chats/'+chat.id+'/messages',{requestId:pending.requestId,text:value,context:{sessionId:c.sessionId,turnId:c.turnId,lineIndex:c.lineIndex},...(selected?{model:selected}:{})});
-      chat={...result,projectTitle:c.title};input.value='';pending=null;status.textContent=(model.value?'pi':info?.transport==='openai-chat'?'当前连接模型':'pi')+' 正在制作，可随时停止';renderKey='';render();
+      chat={...result,projectTitle:c.title};input.value='';pending=null;status.textContent=(model.value?'pi':info?.transport==='openai-chat'?uiText('当前连接模型'):'pi')+uiText(' 正在制作，可随时停止');renderKey='';render();
     }catch(error){showError(error);}finally{busy=false;controls();}
   };
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();q('form').requestSubmit();}if(e.key==='Escape')minimize(true);});
-  q('.agent-stop').onclick=async()=>{if(!chat)return;try{await api('/studio-agent/chats/'+chat.id+'/cancel',{});status.textContent='正在停止，已提交内容保留';}catch(e){showError(e);}};
+  q('.agent-stop').onclick=async()=>{if(!chat)return;try{await api('/studio-agent/chats/'+chat.id+'/cancel',{});status.textContent=uiText('正在停止，已提交内容保留');}catch(e){showError(e);}};
   const timer=setInterval(()=>{if(!pref.minimized||running()||!projectId)void sync();},1000);
   const resize=()=>place();window.addEventListener('resize',resize);
   const settingsChanged=()=>{info=null;void sync();};window.addEventListener('studio-settings-changed',settingsChanged);

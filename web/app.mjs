@@ -130,8 +130,8 @@ const openImagePreparation=()=>openModelPreparation({api,openModal});
 const simpleModelAudit=createSimpleModelAudit({api,openModal,openImage:openImagePreparation,
   openText:()=>simpleConnectionModal()});
 $('modal').addEventListener('close',()=>{$('modal').querySelectorAll('audio').forEach(a=>a.pause());});
-function field(label, name, value = '', type = 'text', extra = '') { return '<label class="field">' + label + '<input id="' + name + '" type="' + type + '" value="' + esc(value) + '" ' + extra + '></label>'; }
-function area(label, name, value = '', extra = '') { return '<label class="field">' + label + '<textarea id="' + name + '" rows="4" ' + extra + '>' + esc(value) + '</textarea></label>'; }
+function field(label, name, value = '', type = 'text', extra = '') { return '<label class="field">' + esc(uiText(label)) + '<input id="' + name + '" type="' + type + '" value="' + esc(value) + '" ' + extra + '></label>'; }
+function area(label, name, value = '', extra = '') { return '<label class="field">' + esc(uiText(label)) + '<textarea id="' + name + '" rows="4" ' + extra + '>' + esc(value) + '</textarea></label>'; }
 function speakerName(id) { return id==='player' ? (S.project.sessions.find(s=>s.id===S.sessionId)?.immersive?.player?.name||'你') : S.project.characters.find(c => c.id === id)?.name || '旁白'; }
 function setProject(p) { S.project = p; if (!p.sessions.some(s => s.id === S.sessionId)) S.sessionId = p.sessions[0].id; S.index = Math.min(S.index, Math.max(0, frames().length - 1)); S.line = Math.min(S.line, (frame()?.scene.lines.length || 1) - 1); }
 function projectOptions() { $('project-select').innerHTML = S.boot.projects.filter(p=>!p.archivedAt||p.id===S.project?.id).map(p => '<option value="' + p.id + '">' + esc((p.pinned?'★ ':'')+p.title+(p.archivedAt?'（已归档）':'')) + '</option>').join(''); if(S.project)$('project-select').value=S.project.id; }
@@ -146,7 +146,7 @@ async function syncPluginPanels() {
     if(S.boot.capabilities.live2d) {
       if(!document.getElementById('live2d-studio')) {
         pluginStyle('live2d.css');
-        live2dStudio=createLive2DStudio({context:()=>S,api,onProject:setProject,toast,redraw:render});
+        live2dStudio=createLive2DStudio({context:()=>S,api,onProject:setProject,toast,redraw:render,uiText,uiMarkup});
       }
       if(!document.querySelector('.rail [data-pane="live2d"]')) {
         const anchor=$('rail-advanced-anchor');
@@ -266,7 +266,7 @@ function mediaSettings(protocol) {
   return openMediaSettings({api,boot:S.boot,openModal,esc,field,area,managePlugins,protocol,
     onSaved:async()=>{await refreshBoot();render();},toast});
 }
-function applyAccess(){void checkMarketUpdates();$('workspace-plugins').disabled=false;const admin=S.boot.access?.role==='admin';document.documentElement.dataset.role=S.boot.access?.role||'';$('settings-button').hidden=!admin;if($('access-button'))$('access-button').hidden=!admin;for(const b of document.querySelectorAll('[data-pane=workflows]'))b.hidden=!admin;if(!admin&&S.pane==='workflows')S.pane='story';$('access-identity').textContent=S.boot.capabilities.accessControl ? S.boot.access.name+' · '+(admin?uiText('管理员'):uiText('编辑者')) : uiText('个人工作区');}
+function applyAccess(){void checkMarketUpdates();$('workspace-plugins').disabled=false;const admin=S.boot.access?.role==='admin';document.documentElement.dataset.role=S.boot.access?.role||'';$('workspace-mcp').hidden=!admin;$('settings-button').hidden=!admin;if($('access-button'))$('access-button').hidden=!admin;for(const b of document.querySelectorAll('[data-pane=workflows]'))b.hidden=!admin;if(!admin&&S.pane==='workflows')S.pane='story';$('access-identity').textContent=S.boot.capabilities.accessControl ? S.boot.access.name+' · '+(admin?uiText('管理员'):uiText('编辑者')) : uiText('个人工作区');}
 async function loadProject(projectId) {
   if(savingAll&&projectId!==S.project?.id){projectOptions();toast(uiText('正在保存所有改动，请稍候再切换作品'));return;}
   if(S.busy)throw new Error(uiText('请等待当前剧情保存完成后再切换项目'));
@@ -290,7 +290,7 @@ async function loadProject(projectId) {
     render(); await Promise.all([loadJobs(),assetStudio.refresh()]);
   } catch (error) { if (sequence === loadSequence && S.project) $('project-select').value = S.project.id; throw error; }
 }
-function renderConnection() { const c = S.boot.settings; const model = c.provider === 'pi' ? (c.piMode==='inherit'?c.piLocalModel?.model||'本地 pi 默认模型':c.piModel||'pi 默认模型') : c.provider === 'demo' ? '离线规则演示' : c.model || '尚未配置模型'; $('connection-label').textContent = uiText('按功能分配模型');$('connection-label').title=uiText('常规：')+textModelLabel(c)+'\n沉浸：'+textModelLabel(c,'immersive')+'\n助手：'+textModelLabel(c,'assistant'); $('generation-mode').textContent = c.provider === 'demo' ? uiText('DEMO · 非真实 AI') : model; $('bottom-status').textContent = c.provider === 'demo' ? uiText('当前为明确标注的离线演示') : uiText('使用本地服务 · 密钥不进入回放'); }
+function renderConnection() { const c = S.boot.settings; const model = c.provider === 'pi' ? (c.piMode==='inherit'?c.piLocalModel?.model||'本地 pi 默认模型':c.piModel||'pi 默认模型') : c.provider === 'demo' ? '离线规则演示' : c.model || '尚未配置模型'; $('connection-label').textContent = uiText('按功能分配模型');$('connection-label').title=uiText('常规：')+textModelLabel(c)+uiText('\n沉浸：')+textModelLabel(c,'immersive')+uiText('\n助手：')+textModelLabel(c,'assistant'); $('generation-mode').textContent = c.provider === 'demo' ? uiText('DEMO · 非真实 AI') : model; $('bottom-status').textContent = c.provider === 'demo' ? uiText('当前为明确标注的离线演示') : uiText('使用本地服务 · 密钥不进入回放'); }
 function editingContent(){return textWorkspace?.webgal.content()||projectContent(S.project);}
 function render() {
   if(S.mode==='live')S.pane='story';
@@ -833,7 +833,7 @@ function openVisualShotModal(editIndex = null, focusLine = 0) {
       field('镜头标题', 'manual-title', isEdit ? targetFrame.scene.title : '第 ' + (frames().length + 1) + uiText(' 幕')) +
       field('所属章节（同章复用，建议每章少于10镜）','manual-chapter',isEdit?targetFrame.scene.chapter||'':frames().at(-1)?.scene.chapterEnd?'':frames().at(-1)?.scene.chapter||'') +
       '<label class="checkbox-label"><input id="manual-chapter-end" type="checkbox"'+(isEdit&&targetFrame.scene.chapterEnd?' checked':'')+uiMarkup('>本镜头完成本章叙事，下一镜开启新章</label>') +
-      uiMarkup('<label class="field">场景地点<input id="manual-location" list="shot-locations" value="') + esc(isEdit ? targetFrame.scene.location : (frame()?.scene.location || '未命名场景')) + '"></label>' +
+      uiMarkup('<label class="field">场景地点<input id="manual-location" list="shot-locations" value="') + esc(isEdit ? targetFrame.scene.location : (frame()?.scene.location || uiText('未命名场景'))) + '"></label>' +
     '</div>' +
     '<datalist id="shot-locations">' + locations.map(loc => '<option value="' + esc(loc) + '">').join('') + '</datalist>' +
     '<div class="shot-editor-head">' +
@@ -975,7 +975,7 @@ function systemPromptsModal(){openSystemPrompts({settings:S.boot.settings,api,op
 function simpleConnectionModal(afterSave){
   const c=S.boot.settings,route=simpleTextModel(c);
   const protocols={'openai-chat':'OpenAI 兼容 · Chat Completions','openai-responses':'OpenAI · Responses',anthropic:'Anthropic · Messages',gemini:'Google Gemini · generateContent'};
-  const options=Object.entries(protocols).map(([value,name])=>'<option value="'+value+'"'+(value===route.provider?' selected':'')+'>'+name+'</option>').join('');
+  const options=Object.entries(protocols).map(([value,name])=>'<option value="'+value+'"'+(value===route.provider?' selected':'')+'>'+esc(uiText(name))+'</option>').join('');
   openModal(uiText('简易沉浸 · 文字 API'),uiMarkup('<p class="form-note">连接文字模型即可开始。此处与工坊共用独立 API 连接。更换服务地址的来源时，请重新填写所需密钥与高级参数。</p><label class="field">API 协议<select id="simple-protocol">')+options+'</select></label>'+
     field('API 地址','simple-url',c.baseUrl)+field('模型 ID','simple-model',route.model)+
     field(c.hasApiKey?'API Key（留空沿用）':'API Key（本地服务可留空）','simple-key','','password')+
@@ -1068,6 +1068,17 @@ function openNativeGameExport(project,sessionId){
     return api('/projects/'+project.id);
   }});
 }
+on('workspace-mcp',async()=>{
+  $('top-menu').open=false;
+  const project=S.project;
+  if(!project)return toast(uiText('请先选择工程'),true);
+  const catalog=await api('/plugins');
+  if(!catalog.plugins.some(p=>p.id==='project-mcp'&&p.status==='ready')){
+    await managePlugins();return toast(uiText('请安装并启用「项目 MCP 接入」，然后重新打开外部 Agent 设置。'));
+  }
+  const {showMcpSettings}=await import('/plugin-assets/project-mcp/settings.mjs');
+  await showMcpSettings({api,project,openModal,uiText,uiMarkup});
+});
 on('export-original-button', () => { if(projectManager)return projectManager.openExport(); const a = document.createElement('a'); a.href = '/api' + route('export-original') + '?sessionId=' + S.sessionId; a.download = ''; a.click(); toast(uiText('正在导出原始工程目录结构 ZIP')); });
 on('workspace-plugins',()=>{ $('top-menu').open=false;return managePlugins(); });
 $('project-select').addEventListener('change', e => loadProject(e.target.value).catch(e => toast(e.message, true)));
@@ -1201,7 +1212,7 @@ async function saveEverything({throwOnError=false}={}){
 }
 
 function mountStudioAssistant(createStudioAgentPanel) {
-return createStudioAgentPanel({api,toast,
+return createStudioAgentPanel({api,toast,uiText,uiMarkup,
  context:()=>({projectId:S.project?.id,title:S.project?.title,sessionId:S.sessionId,turnId:frame()?.id,lineIndex:S.line,role:S.boot?.access?.role}),
  beforeSend:async()=>{
   if(!S.project||S.busy||savingAll)throw Error(uiText('请先等待当前编辑或保存操作完成'));

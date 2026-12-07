@@ -45,7 +45,7 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
 
   function reconcileSelection() {
     const selected = opening || selection;
-    if (!selected || isBusy() || selected.projectId !== context().project?.id) return;
+    if (!selected || selected.options.previewOnly || isBusy() || selected.projectId !== context().project?.id) return;
     if (entryKey(processorFor(selected.item, selected.options.pluginId)) !== selected.entry) {
       void safe(open)(selected.item, selected.options);
     }
@@ -72,7 +72,7 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
       root.innerHTML = uiMarkup('<header><h2 id="asset-processor-heading">素材预览</h2><span id="refinery-info" role="status"></span></header>')
         + uiMarkup('<nav id="refinery-drafts" aria-label="待保存的精修草稿" hidden></nav>')
         + '<p id="refinery-receipt" role="status" hidden></p>'
-        + '<div class="refinery-surface" id="refinery-preview"><p class="refinery-empty">' + idleHint + '</p></div>'
+        + '<div class="refinery-surface" id="refinery-preview"><p class="refinery-empty">' + uiText(idleHint) + '</p></div>'
         + '<div class="refinery-processor" hidden></div><div class="refinery-save" hidden>'
         + uiMarkup('<label id="refinery-name-field">素材名称<input id="refinery-name" maxlength="120" placeholder="精修素材名称"></label>')
         + uiMarkup('<label id="refinery-character-field">应用到角色（可选）<select id="refinery-character"></select></label>')
@@ -145,7 +145,13 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
     preview.hidden = !!draft;
     if (draft) {
       q('#refinery-name').value = draft.name;
-      editor = draft.processor.mount(host, draft, {api, onChange: update, isBusy});
+      editor = draft.processor.mount(host, draft, {api, onChange: update, isBusy, uiText});
+      // Built-in editor controls are constructed on mount. Their labels belong to
+      // the plugin; project names and editable values are rendered outside them.
+      for(const element of host.querySelectorAll('button,label,option,small,[aria-label],[title]')){
+        for(const node of element.childNodes)if(node.nodeType===3)node.textContent=uiText(node.textContent);
+        for(const attr of ['aria-label','title'])if(element.hasAttribute(attr))element.setAttribute(attr,uiText(element.getAttribute(attr)));
+      }
     } else {
       const item = selection?.item;
       const mime = item?.asset.mime || '';
@@ -213,7 +219,7 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
     }
     const status = q('#refinery-receipt'), parts = [];
     if (receipt?.projectId === projectId) {
-      if (receipt.names.length) parts.push('本次已另存 ' + receipt.names.length + ' 项：' + receipt.names.join('、'));
+      if (receipt.names.length) parts.push(uiText('本次已保存')+' '+receipt.names.length+' · '+receipt.names.join('、'));
       if (receipt.failed) parts.push('保存失败：' + receipt.failed);
     }
     const message = parts.join('。');
@@ -225,26 +231,27 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
     if (!root) return;
     root.toggleAttribute('data-has-asset', !!(opening || selection));
     const item = selection?.item, processor = draft?.processor;
-    q('#asset-processor-heading').textContent=draft?.capability?.name || uiText('素材预览');
+    q('#asset-processor-heading').textContent=uiText(draft?.capability?.name || '') || uiText('素材预览');
     const busy = isBusy();
     q('.refinery-save').hidden = !item;
     q('#refinery-name-field').hidden = !processor;
     const saveButton = q('#refinery-save');
     saveButton.hidden = !processor;
     saveButton.disabled = busy || !processor?.canSave(draft);
-    if (processor) saveButton.textContent = processor.saveLabel(item);
+    if (processor) saveButton.textContent = draft?.nodeId ? uiText('保存新状态') : uiText(processor.saveLabel(item));
     const place = q('#refinery-place');
     place.hidden = !useImage || !item?.asset.mime.startsWith('image/');
     place.disabled = busy || dirty(draft);
+    q('#refinery-copy').hidden=!!draft?.nodeId;
     q('#refinery-copy').disabled = busy;
     q('#refinery-name').disabled = q('#refinery-character').disabled = busy;
     const note = q('.refinery-note');
     note.hidden = !item || !processor?.note;
-    if (processor?.note) note.textContent = processor.note;
+    if (processor?.note) note.textContent = uiText(processor.note);
     const info = q('#refinery-info');
     const details = item && (processor
-      ? processor.status?.(draft) || workbenchKinds[item.kind] || item.kind
-      : (workbenchKinds[item.kind] || item.kind) + ' · 启用对应处理插件后可编辑');
+      ? (processor.status?.(draft)||'').split(' · ').map((part,i)=>i<2?uiText(part):part).join(' · ') || uiText(workbenchKinds[item.kind]||'') || item.kind
+      : uiText(workbenchKinds[item.kind] || item.kind) + ' · '+uiText('启用对应处理插件后可编辑'));
     const text = opening ? opening.item.title + ' · 正在载入处理器…' : item ? item.title + ' · ' + details : idleHint;
     if (info.textContent !== text) info.textContent = text;
     editor?.refresh?.();
@@ -353,7 +360,7 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
       const {result, notice} = await value.processor.saveDraft(value, {
         api, project: p, payload: {
           revision: p.revision, name: value.name, sourceAssetId: value.item.id, sourceProjectId,
-          ...(value.nodeId ? {nodeId: value.nodeId} : {})
+          ...(value.nodeId ? {nodeId: value.nodeId,editParameters:value.data.history?{width:value.data.history.value.width,height:value.data.history.value.height}:undefined} : {})
         }
       });
       const kind = result.kind || value.item.kind;
@@ -364,7 +371,7 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
         if (draft === value) selection.options = value.options;
       }
       batch.names.push(result.name);
-      toast(notice);
+      toast(value.nodeId?uiText('已生成素材状态'):uiText(notice));
       try {
         if (context().project?.id === p.id) onProject(result.project);
         await value.options.onSaved?.(value.savedItem, value.item);
@@ -407,7 +414,10 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
   }
 
   return {
-    mount, open, setCapabilities, processorFor, available: item => !!processorFor(item), save, saveAll,
+    mount, open, inspect(item){
+      if(isBusy())throw Error(uiText('请等待节点保存完成'));
+      mount();opening=null;showSelection({item,options:{previewOnly:true},projectId:context().project.id},null);
+    }, setCapabilities, processorFor, processorsFor:item=>capabilities.filter(c=>c.assetNode.inputs.includes(item?.kind)), available: item => !!processorFor(item), save, saveAll,
     pendingDrafts: () => draftSaves.pending().map(({key, label}) => ({key, label})),
     closeNode, hasNodeDraft: nodeId => !!nodeId && nodeDrafts(nodeId).some(dirty),
     hasPluginDraft: pluginId => [...documents.values()].some(value => value.capability.pluginId === pluginId && dirty(value)),
