@@ -1,3 +1,4 @@
+import {uiText} from '../web/ui-text.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
@@ -30,7 +31,7 @@ test('preview separator uses independent variables, constraints and saved prefer
  const dom=playerDOM(),workspace=dom.append(dom.document.body,'main','main'),first=dom.append(workspace,'section','preview'),second=dom.append(workspace,'section','tools'),vars={},writes=[];
  workspace.style.setProperty=(k,v)=>vars[k]=v;first.after=node=>workspace.append(node);first.getBoundingClientRect=()=>({height:400});second.getBoundingClientRect=()=>({height:300});
  dom.document.body.classList.add=name=>dom.document.body.classList.toggle(name,true);dom.document.body.classList.remove=name=>dom.document.body.classList.toggle(name,false);
- const create=runInNewContext('const splitRatio='+splitRatio.toString()+';('+createGraphSplitter.toString()+')',{...dom.globals,ResizeObserver:class{observe(){}disconnect(){}}});
+ const create=runInNewContext('const splitRatio='+splitRatio.toString()+';('+createGraphSplitter.toString()+')',{...dom.globals,uiText,ResizeObserver:class{observe(){}disconnect(){}}});
  const api=create({workspace,first,second,id:'preview-tools-divider',className:'preview-split-enabled',firstVar:'--preview-fr',secondVar:'--tools-fr',firstLabel:'游戏预览',secondLabel:'制作工具',defaultRatio:.55,minFirst:180,minSecond:120,read:()=>({ratio:.6}),write:v=>writes.push(v)});
  const d=dom.document.getElementById('preview-tools-divider');assert.equal(vars['--preview-fr'],'0.6fr');assert.equal(vars['--graph-fr'],undefined);assert.match(d.getAttribute('aria-label'),/游戏预览/);
  d.dispatch('keydown',{key:'ArrowUp',preventDefault(){},stopPropagation(){}});assert.ok(Math.abs(writes.at(-1).ratio-.58)<1e-8);
@@ -41,7 +42,7 @@ test('separator drag, cancel, keyboard and reset preserve independent horizontal
   const vars={},writes=[];let axis='horizontal';workspace.style.setProperty=(key,value)=>vars[key]=value;
   first.getBoundingClientRect=()=>({top:0,height:316});second.getBoundingClientRect=()=>({height:474});workspace.getBoundingClientRect=()=>({top:0,width:1066,height:800});rail.getBoundingClientRect=()=>({right:56,width:56});workspace.insertBefore=node=>workspace.append(node);
   dom.document.body.classList.add=name=>dom.document.body.classList.toggle(name,true);dom.document.body.classList.remove=name=>dom.document.body.classList.toggle(name,false);
-  const create=runInNewContext('const splitRatio='+splitRatio.toString()+';('+createWorkspaceSplitter.toString()+')',{...dom.globals,getComputedStyle:()=>({getPropertyValue:()=>axis}),ResizeObserver:class{observe(){}disconnect(){}}});
+  const create=runInNewContext('const splitRatio='+splitRatio.toString()+';('+createWorkspaceSplitter.toString()+')',{...dom.globals,uiText,getComputedStyle:()=>({getPropertyValue:()=>axis}),ResizeObserver:class{observe(){}disconnect(){}}});
   const api=create({workspace,first,second,read:()=>({horizontal:.6,vertical:.4}),write:value=>writes.push(value)}),divider=dom.document.getElementById('workspace-divider');
   let captured=false;divider.setPointerCapture=()=>captured=true;divider.hasPointerCapture=()=>captured;divider.releasePointerCapture=()=>captured=false;
   const fire=(type,extra={})=>divider.dispatch(type,{type,target:divider,button:0,pointerId:1,preventDefault(){},stopPropagation(){this.stopped=true;},...extra});
@@ -60,7 +61,7 @@ test('graph separator resizes script space, restores preference and rolls back c
   const vars={},writes=[];workspace.style.setProperty=(k,v)=>vars[k]=v;first.after=node=>workspace.append(node);
   first.getBoundingClientRect=()=>({height:300});second.getBoundingClientRect=()=>({height:300});
   dom.document.body.classList.add=name=>dom.document.body.classList.toggle(name,true);dom.document.body.classList.remove=name=>dom.document.body.classList.toggle(name,false);
-  const create=runInNewContext('const splitRatio='+splitRatio.toString()+';('+createGraphSplitter.toString()+')',{...dom.globals,ResizeObserver:class{observe(){}disconnect(){}}});
+  const create=runInNewContext('const splitRatio='+splitRatio.toString()+';('+createGraphSplitter.toString()+')',{...dom.globals,uiText,ResizeObserver:class{observe(){}disconnect(){}}});
   const api=create({workspace,first,second,read:()=>({ratio:.5}),write:v=>writes.push(v)}),divider=dom.document.getElementById('graph-text-divider');
   let captured=false;divider.setPointerCapture=()=>captured=true;divider.hasPointerCapture=()=>captured;divider.releasePointerCapture=()=>captured=false;
   const fire=(type,extra={})=>divider.dispatch(type,{type,button:0,pointerId:1,clientY:300,preventDefault(){},stopPropagation(){},...extra});

@@ -1,3 +1,4 @@
+import {uiMarkup, uiText} from './ui-text.mjs';
 const modelPath = '/models/qwen-image';
 const sources = {modelscope:'国内 · 魔搭 ModelScope', huggingface:'国际 · Hugging Face'};
 const locations = {external:'外部模型库', managed:'工作台模型缓存', missing:'待下载'};
@@ -65,7 +66,7 @@ function operationLabel(task) {
 }
 
 export function openModelPreparation({api, openModal}) {
-  openModal('本地图像模型准备', `<section id="model-preparation">
+  openModal(uiText('本地图像模型准备'), uiMarkup`<section id="model-preparation">
     <h3 class="form-heading">Qwen Image 2.1 Turbo INT8 ConvRot</h3>
     <p id="model-preparation-status" role="status"></p>
     <div id="model-preparation-details" hidden>
@@ -111,7 +112,7 @@ export function openModelPreparation({api, openModal}) {
     const unverifiedBytes = model.totalBytes-model.verifiedBytes;
     const mayReuse = state.downloadBytes != null && state.downloadBytes < unverifiedBytes;
     if (mayReuse) sizes.push(['待校验或下载上限',unverifiedBytes]);
-    find('estimate').textContent = mayReuse ? '预计新增下载量按可复用的本机权重和下载断点计算，也是新增权重的预计缓存占用。校验失败时会补下载对应文件。' : '';
+    find('estimate').textContent = mayReuse ? uiText('预计新增下载量按可复用的本机权重和下载断点计算，也是新增权重的预计缓存占用。校验失败时会补下载对应文件。') : '';
     root.querySelector('.model-sizes').replaceChildren(...sizes.map(([label,bytes])=>{
       const row = document.createElement('div');
       const title = document.createElement('dt'); title.textContent = label;
@@ -147,7 +148,7 @@ export function openModelPreparation({api, openModal}) {
     buttons.check.hidden = !state.canCheck;
     buttons.cancel.hidden = !model.canManage || !state.active;
     buttons.cancel.disabled = requesting || !state.canCancel;
-    buttons.cancel.textContent = task?.status === 'cancelling' ? '正在取消…' : task?.action === 'check' ? '取消自检' : '取消准备';
+    buttons.cancel.textContent = task?.status === 'cancelling' ? uiText('正在取消…') : task?.action === 'check' ? uiText('取消自检') : uiText('取消准备');
     buttons.check.disabled = buttons.install.disabled = requesting;
   }
 

@@ -1,3 +1,4 @@
+import {uiMarkup, uiText} from './ui-text.mjs';
 import {createStoryRouting} from './story-routing.mjs';
 import {simpleTextModel} from './model-routing.mjs';
 import {immersiveInput,immersivePosition,immersiveChoiceInput} from './immersive-input.mjs';
@@ -6,21 +7,21 @@ export function createImmersiveUI({state,api,modelAudit,onConfigure,onProject,re
   const $=id=>document.getElementById(id),interaction=document.querySelector('.interaction'),choices=$('choices'),input=$('player-action');
   const originalPlaceholder=input.placeholder;
   const opening=document.createElement('div');opening.id='immersive-opening';
-  opening.innerHTML='<h1></h1><p></p><button>开启故事</button>';
+  opening.innerHTML=uiMarkup('<h1></h1><p></p><button>开启故事</button>');
   $('stage-empty').append(opening);
   document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="/immersive.css">');
   const controls=document.createElement('div');controls.id='immersive-controls';controls.className='immersive-only';
-  controls.innerHTML='<button id="immersive-exit" title="返回制作工作台">‹ 返回制作</button><span></span><button id="immersive-path" role="switch" aria-label="简易沉浸"></button><button id="immersive-model-audit" data-simple-model-audit>模型自检</button><button id="immersive-api">文字 API</button><button id="immersive-back" aria-label="上一句，可从历史改变选择">‹</button><button id="immersive-next" aria-label="下一句">›</button><button id="immersive-sound" aria-label="开启或关闭声音">声音</button>';
+  controls.innerHTML=uiMarkup('<button id="immersive-exit" title="返回制作工作台">‹ 返回制作</button><span></span><button id="immersive-path" role="switch" aria-label="简易沉浸"></button><button id="immersive-model-audit" data-simple-model-audit>模型自检</button><button id="immersive-api">文字 API</button><button id="immersive-back" aria-label="上一句，可从历史改变选择">‹</button><button id="immersive-next" aria-label="下一句">›</button><button id="immersive-sound" aria-label="开启或关闭声音">声音</button>');
   $('stage').append(controls);
   const history=document.createElement('select');
-  history.id='immersive-history';history.setAttribute('aria-label','历史回放');history.title='历史回放 · 定位镜头后可用 /meta 修改立绘';
+  history.id='immersive-history';history.setAttribute('aria-label',uiText('历史回放'));history.title=uiText('历史回放 · 定位镜头后可用 /meta 修改立绘');
   controls.insertBefore(history,controls.querySelector('span'));
   const status=document.createElement('span');status.id='immersive-status';status.className='immersive-only';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-  const attach=document.createElement('button');attach.id='immersive-attach';attach.className='immersive-only';attach.textContent='＋';attach.title='添加 /meta 参考图片或文本';attach.setAttribute('aria-label',attach.title);
+  const attach=document.createElement('button');attach.id='immersive-attach';attach.className='immersive-only';attach.textContent='＋';attach.title=uiText('添加 /meta 参考图片或文本');attach.setAttribute('aria-label',attach.title);
   const picker=document.createElement('input');picker.type='file';picker.multiple=true;picker.accept='.png,.jpg,.jpeg,.webp,.txt,.md,.json,.csv';picker.hidden=true;picker.id='immersive-files';
   const chips=document.createElement('div');chips.id='immersive-attachments';chips.className='immersive-only';
-  const cancel=document.createElement('button');cancel.id='immersive-cancel';cancel.className='immersive-only';cancel.textContent='停止';cancel.hidden=true;
-  const retry=document.createElement('button');retry.id='immersive-media-retry';retry.className='immersive-only';retry.textContent='重试素材';retry.hidden=true;
+  const cancel=document.createElement('button');cancel.id='immersive-cancel';cancel.className='immersive-only';cancel.textContent=uiText('停止');cancel.hidden=true;
+  const retry=document.createElement('button');retry.id='immersive-media-retry';retry.className='immersive-only';retry.textContent=uiText('重试素材');retry.hidden=true;
   input.before(chips);input.after(picker);document.querySelector('.composer-footer').prepend(attach,status,retry,cancel);
   let projectId='',historyProject,request=null,files=[],wasLive=false,auditProject='',loading=false,polling=false,applied='',mediaApplied='',restoredFailure='',note='',lastPayload=null;
   const routeTrail=[];
@@ -63,12 +64,12 @@ export function createImmersiveUI({state,api,modelAudit,onConfigure,onProject,re
   const base=()=>'/projects/'+state.project.id+'/immersive';
   const activeFrame=()=>state.project?.sessions.find(s=>s.id===state.sessionId)?.frames[state.index];
   function clearFiles(){for(const f of files)if(f.url)URL.revokeObjectURL(f.url);files=[];chips.replaceChildren();}
-  function renderFiles(){chips.replaceChildren();for(const [index,f] of files.entries()){const chip=document.createElement('span');chip.className='immersive-attachment';if(f.url){const img=document.createElement('img');img.src=f.url;img.alt='';chip.append(img);}const label=document.createElement('span');label.textContent=f.file.name;const remove=document.createElement('button');remove.textContent='×';remove.setAttribute('aria-label','移除 '+f.file.name);remove.onclick=()=>{if(f.url)URL.revokeObjectURL(f.url);files.splice(index,1);lastPayload=null;renderFiles();};chip.append(label,remove);chips.append(chip);}}
+  function renderFiles(){chips.replaceChildren();for(const [index,f] of files.entries()){const chip=document.createElement('span');chip.className='immersive-attachment';if(f.url){const img=document.createElement('img');img.src=f.url;img.alt='';chip.append(img);}const label=document.createElement('span');label.textContent=f.file.name;const remove=document.createElement('button');remove.textContent='×';remove.setAttribute('aria-label',uiText('移除 ')+f.file.name);remove.onclick=()=>{if(f.url)URL.revokeObjectURL(f.url);files.splice(index,1);lastPayload=null;renderFiles();};chip.append(label,remove);chips.append(chip);}}
   async function addFiles(list){
     if(pending())return;
-    if(files.length+list.length>4)throw Error('最多添加 4 个参考文件');
-    for(const file of list){if(file.size>9*1024*1024)throw Error('单个参考文件不能超过 9 MB');if(!/\.(png|jpe?g|webp|txt|md|json|csv)$/i.test(file.name))throw Error('请选择图片或 UTF-8 文本文件');}
-    if(files.reduce((n,f)=>n+f.file.size,0)+list.reduce((n,f)=>n+f.size,0)>24*1024*1024)throw Error('附件总大小不能超过 24 MB');
+    if(files.length+list.length>4)throw Error(uiText('最多添加 4 个参考文件'));
+    for(const file of list){if(file.size>9*1024*1024)throw Error(uiText('单个参考文件不能超过 9 MB'));if(!/\.(png|jpe?g|webp|txt|md|json|csv)$/i.test(file.name))throw Error(uiText('请选择图片或 UTF-8 文本文件'));}
+    if(files.reduce((n,f)=>n+f.file.size,0)+list.reduce((n,f)=>n+f.size,0)>24*1024*1024)throw Error(uiText('附件总大小不能超过 24 MB'));
     for(const file of list)files.push({file,url:file.type.startsWith('image/')?URL.createObjectURL(file):null});
     if(immersiveInput(input.value).mode==='play')input.value=input.value.trim()?input.value+'\n/meta 按附件参考制作。':'/meta ';
     lastPayload=null;renderFiles();render();input.focus();
@@ -117,25 +118,25 @@ export function createImmersiveUI({state,api,modelAudit,onConfigure,onProject,re
     if(live){
       const pane=$('visual-preview-pane')||document.querySelector('main');if(interaction.parentElement!==pane)pane.append(interaction);
       if(choices.parentElement!==$('stage'))$('stage').append(choices);
-      input.placeholder=activeFrame()?.scene.choices?.length?'点选已有分支继续回放。重做请单独发送「/meta 重新生成选项 2」':
-        activeFrame()?'说话或行动… 也可发送「/meta 把本镜头的角色立绘换成指定差分」':'说话或行动… 可在后面加 /meta 制作要求，同时发送（可附参考图）';
-      input.setAttribute('aria-label','沉浸互动输入，/meta 为创作指导');
+      input.placeholder=activeFrame()?.scene.choices?.length?uiText('点选已有分支继续回放。重做请单独发送「/meta 重新生成选项 2」'):
+        activeFrame()?uiText('说话或行动… 也可发送「/meta 把本镜头的角色立绘换成指定差分」'):uiText('说话或行动… 可在后面加 /meta 制作要求，同时发送（可附参考图）');
+      input.setAttribute('aria-label',uiText('沉浸互动输入，/meta 为创作指导'));
       if(['failed','cancelled','conflict'].includes(request?.status)&&restoredFailure!==request.id){if(!input.value)input.value=request.inputText||'';restoredFailure=request.id;}
-      input.disabled=false;$('advance-button').textContent=pending()?'编排中…':immersiveInput(input.value).mode==='meta'?'发送指导 ↗':immersiveInput(input.value).mode==='mixed'?'发送剧情与指导 ↗':'发送 ↗';$('advance-button').disabled=pending();
+      input.disabled=false;$('advance-button').textContent=pending()?uiText('编排中…'):immersiveInput(input.value).mode==='meta'?uiText('发送指导 ↗'):immersiveInput(input.value).mode==='mixed'?uiText('发送剧情与指导 ↗'):uiText('发送 ↗');$('advance-button').disabled=pending();
       for(const button of chips.querySelectorAll('button'))button.disabled=pending();
       attach.disabled=pending();cancel.hidden=!pending()||!request;retry.hidden=!(request?.status==='committed'&&request.media.status!=='planning'&&(request.media.warnings?.length||request.media.jobs?.some(j=>['failed','interrupted','cancelled'].includes(j.status))));
-      retry.textContent='重试素材';
+      retry.textContent=uiText('重试素材');
       const states={queued:'已接收',generating:'导演编排中',validating:'正在校验',failed:'生成失败',cancelled:'已停止',conflict:'设定已改变，请重新发送'};
-      status.textContent=loading?'正在提交…':states[request?.status]||note||request?.feedback||mediaText()||(immersiveInput(input.value).mode==='meta'?'创作指导 · 不进入角色对白':immersiveInput(input.value).mode==='mixed'?'剧情与制作同时处理':'你是主角 · 点击画面继续');
+      status.textContent=loading?uiText('正在提交…'):states[request?.status]||note||request?.feedback||mediaText()||(immersiveInput(input.value).mode==='meta'?uiText('创作指导 · 不进入角色对白'):immersiveInput(input.value).mode==='mixed'?uiText('剧情与制作同时处理'):uiText('你是主角 · 点击画面继续'));
       if(request?.status==='committed'&&mediaText()&&(note||request.feedback))status.textContent+=' · '+mediaText();
       if(request?.status==='failed'&&request.error)status.textContent+=' · '+request.error;
-      if(request?.model)status.textContent+=' · 本轮 '+request.model;
+      if(request?.model)status.textContent+=uiText(' · 本轮 ')+request.model;
       status.title=request?.error||[...(request?.media.warnings||[]),...(request?.media.jobs||[]).map(j=>j.error).filter(Boolean)].join('\n')||status.textContent;
       status.classList.toggle('has-error',['failed','conflict'].includes(request?.status));
       $('immersive-api').hidden=!simple||state.boot.access?.role!=='admin';
       $('immersive-model-audit').hidden=!simple;
-      $('immersive-path').setAttribute('aria-checked',String(simple));$('immersive-path').textContent=simple?'简易沉浸 开':'简易沉浸 关';$('immersive-path').disabled=pending();
-      $('immersive-sound').textContent=state.audio?'声音 开':'声音 关';
+      $('immersive-path').setAttribute('aria-checked',String(simple));$('immersive-path').textContent=simple?uiText('简易沉浸 开'):uiText('简易沉浸 关');$('immersive-path').disabled=pending();
+      $('immersive-sound').textContent=state.audio?uiText('声音 开'):uiText('声音 关');
       const session=state.project.sessions.find(s=>s.id===state.sessionId),f=activeFrame();
       if(historyProject!==state.project){
         historyProject=state.project;
@@ -153,12 +154,12 @@ export function createImmersiveUI({state,api,modelAudit,onConfigure,onProject,re
       $('immersive-next').disabled=!f||state.line===f.scene.lines.length-1&&!canContinue;
       if(!f){
         opening.querySelector('h1').textContent=state.project.title;
-        opening.querySelector('p').textContent=pending()?'世界正在回应…':'输入你的第一句话，或直接开启故事';
+        opening.querySelector('p').textContent=pending()?uiText('世界正在回应…'):uiText('输入你的第一句话，或直接开启故事');
         opening.querySelector('button').disabled=pending();
       }
     }else if(wasLive){
       routeTrail.length=0;
-      ($('text-composer')||document.querySelector('main')).append(interaction);interaction.prepend(choices);input.placeholder=originalPlaceholder;input.removeAttribute('aria-label');$('advance-button').textContent='AI 续写下一幕 ↗';
+      ($('text-composer')||document.querySelector('main')).append(interaction);interaction.prepend(choices);input.placeholder=originalPlaceholder;input.removeAttribute('aria-label');$('advance-button').textContent=uiText('AI 续写下一幕 ↗');
     }
     wasLive=live;
   }
@@ -188,10 +189,10 @@ export function createImmersiveUI({state,api,modelAudit,onConfigure,onProject,re
     const raw=value??input.value,parsed=immersiveInput(raw);
     if(!parsed.text&&!options.opening)return;
     const optionClick=!!options.choiceId&&parsed.mode==='play';
-    if(files.length&&parsed.mode==='play'&&!optionClick)throw Error('请使用 /meta 发送参考附件');
+    if(files.length&&parsed.mode==='play'&&!optionClick)throw Error(uiText('请使用 /meta 发送参考附件'));
     const identity=projectId,{sessionId}=state,fromTurnId=activeFrame()?.id;loading=true;note='';render();
     try {
-      const attachments=optionClick?[]:await Promise.all(files.map(async({file})=>({name:file.name,base64:await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(Error('无法读取参考文件'));reader.readAsDataURL(file);})})));
+      const attachments=optionClick?[]:await Promise.all(files.map(async({file})=>({name:file.name,base64:await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(Error(uiText('无法读取参考文件')));reader.readAsDataURL(file);})})));
       // Keep the exact payload for a transport retry; a new revision/request ID
       // could otherwise create a second paid generation after a lost response.
       if(lastPayload&&(lastPayload.sessionId!==sessionId||lastPayload.fromTurnId!==fromTurnId||lastPayload.text!==raw||lastPayload.choiceId!==options.choiceId))lastPayload=null;
@@ -227,7 +228,7 @@ export function createImmersiveUI({state,api,modelAudit,onConfigure,onProject,re
     state.pane='story';state.mode='live';state.audio=true;redraw();input.focus();
     if(state.project.sessions.find(s=>s.id===state.sessionId)?.frames.length||pending())return;
     if(mode==='simple'&&!simpleTextModel(state.boot.settings).model){
-      if(state.boot.access?.role!=='admin')throw Error('请管理员配置简易沉浸的文字 API');
+      if(state.boot.access?.role!=='admin')throw Error(uiText('请管理员配置简易沉浸的文字 API'));
       const project=projectId,session=state.sessionId;
       return onConfigure(()=>{
         if(projectId===project&&state.sessionId===session&&state.mode==='live')return send('',{opening:true});

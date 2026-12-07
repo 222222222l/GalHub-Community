@@ -42,9 +42,9 @@ async function copyTree(source,target,{compile=false,exclude=()=>false}={}){
   }
 }
 for(const folder of ['server','web','resources','prompt'])await copyTree(join(root,folder),'app/'+folder,{compile:true,exclude:n=>n==='__pycache__'||n.endsWith('.map')||folder==='web'&&['access.html','access.mjs','viewer.html','viewer.mjs'].includes(n)});
-for(const name of ['accounts.mjs','catalog.mjs','storage.mjs','server.mjs','email.mjs','player.js','frame-storage.js'])
+for(const name of ['accounts.mjs','catalog.mjs','listing-translations.mjs','plugin-catalog.mjs','storage.mjs','server.mjs','email.mjs','player.js','frame-storage.js'])
   await put('app/cloud/gcp/'+name,await readFile(join(root,'cloud/gcp',name)));
-for(const name of ['community-practice.mjs','fog-radio.mjs','generate-fog-dawn.mjs'])
+for(const name of ['community-practice.mjs','package-plugins.mjs','fog-radio.mjs','generate-fog-dawn.mjs'])
   await put('app/scripts/'+name,await readFile(join(root,'scripts',name)));
 await copyTree(join(root,'examples/fog-radio'),'app/examples/fog-radio');
 if(await access(join(root,'examples/acg-showcase')).then(()=>true,()=>false))await copyTree(join(root,'examples/acg-showcase'),'app/examples/acg-showcase');

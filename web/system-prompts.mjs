@@ -1,3 +1,4 @@
+import {uiMarkup, uiText} from './ui-text.mjs';
 export const PROMPT_FEATURES = {
   general: '常规文字与连接测试',
   story: '剧情续写',
@@ -15,10 +16,10 @@ export function openSystemPrompts({settings, api, openModal, onSaved}) {
   const escape = value => String(value || '').replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
   const prompts = settings.systemPrompts || {};
   const field = (key, title, value) => '<label class="field">'+title+'<textarea data-system-prompt="'+key+'" maxlength="16000" rows="5">'+escape(value)+'</textarea></label>';
-  openModal('LLM 系统提示词', '<section id="system-prompts-panel"><p class="form-note">每次请求依次加入全局提示词和当前功能提示词。功能项留空时使用全局提示词。引擎同时提供该功能所需的输出格式与工具协议。保存后从下一次请求生效。</p>'+
+  openModal(uiText('LLM 系统提示词'), uiMarkup('<section id="system-prompts-panel"><p class="form-note">每次请求依次加入全局提示词和当前功能提示词。功能项留空时使用全局提示词。引擎同时提供该功能所需的输出格式与工具协议。保存后从下一次请求生效。</p>')+
     field('global', '全局系统提示词', prompts.global)+Object.entries(PROMPT_FEATURES).map(([key, title]) =>
       '<details><summary>'+title+'</summary>'+field(key, title+'系统提示词', prompts.features?.[key])+'</details>').join('')+
-    '<div class="form-actions"><button id="system-prompts-save" class="primary">保存系统提示词</button></div><p role="status" aria-live="polite"></p></section>');
+    uiMarkup('<div class="form-actions"><button id="system-prompts-save" class="primary">保存系统提示词</button></div><p role="status" aria-live="polite"></p></section>'));
   const root = document.getElementById('system-prompts-panel'), button = root.querySelector('button');
   button.onclick = async () => {
     button.disabled = true;
@@ -28,7 +29,7 @@ export function openSystemPrompts({settings, api, openModal, onSaved}) {
       const saved = await api('/settings', {systemPrompts: {global: value('global'), features:
         Object.fromEntries(Object.keys(PROMPT_FEATURES).map(key => [key, value(key)]))}}, 'PUT');
       await onSaved(saved);
-      status.textContent = '已保存，下一次请求生效';
+      status.textContent = uiText('已保存，下一次请求生效');
     } catch (error) { status.textContent = error.message; }
     finally { button.disabled = false; }
   };

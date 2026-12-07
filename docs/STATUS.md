@@ -1,5 +1,48 @@
 # 实施状态
 
+## 2026-12-07 前五部示范作三语配音/字幕、游戏内全套三语 UI 切换、线上热更新与 v4 宣传片（待人工验收）
+
+审阅分支 `review/community-acg-showcase`（接续 `a9f6202`，完整保留并行提交的 `5739af6` / `a9f6202` 界面语言包与目录翻译改动）。**人工验收状态：待验收**（遵循 2026-11-27 暂缓合并策略，未合并至 `origin/main`）。
+
+- **游戏内全套三语（`zh` / `ja` / `en`）UI 与功能按钮切换**（`server/game-ui.mjs`、`web/game-ui-actions.mjs`、`web/published-game.mjs`、`web/ui-components.css`、`test/multilingual-voice.test.mjs`）：
+  - `server/game-ui.mjs` 支持校验并持久化可选 `title.titleVariants`、`title.subtitleVariants`、`menus.creditsVariants`（`zh | ja | en`）。
+  - `web/published-game.mjs` 在**标题页右上角（`.is-title-corner`）**与**局内名牌同基线位置**均挂载浮动 `#lang-toggle`，浮层扩展至 **6 组一键混搭预设**（`中字中配` / `中字日配` / `中字英配` / `日字日配` / `EN / EN` / `EN / JP`），切换前即通过 `uiConfig` 注入本地化 `design-title` / `design-subtitle` / 6 枚标题按钮 / 11 枚底栏 HUD 按钮（英文底栏 `Settings` 采用紧凑 `Config` 避免 1/11 窄格折行），同步更新 `document.documentElement.lang`、`host.dataset.gameLang`、fallback 按钮、`#dynamic-portraits`、`?lang=zh|ja|en` 参数及轻玩法 `✦ 风格` / `✦ スタイル` / `✦ Style` 8 套皮肤自定义浮层。
+  - `web/game-ui-actions.mjs` 完整本地化存档/读档、快存提示、回想（`formatHistory` 动态重译）、鉴赏、制作名单（`creditsVariants`）、结局达成浮层及设置三标签（`language` 变更时保持焦点实时重绘）。单语旧测试夹具（如 `test/mechanics.test.mjs`）默认维持 `'zh'` 零破坏。
+- **前五部示范作英语字幕与原生英语配音**（`examples/acg-showcase/` & `outputs/releases/community-preview-beta5/showcases/`）：
+  - 使用本机 `pi` CLI 模型 **`openai/gpt-6.2-sol`**（`--no-extensions --no-skills --no-tools`）完成全部 5 部作品 **42 句去重（45 句总计）**对白字幕、角色名、地点、选项、结局、标题/副标题及 `24` 句口语 TTS 台本与表演提示翻译，并将英文弯引号归一化为 ASCII 撇号/引号以消除 CJK 字体全角间距。
+  - 使用本机 ComfyUI `BreezeTTS2`（`int8 hybrid (recommended)`，RTX 4070 Ti 12GB，`VoiceDesign` 锚点 + `VoiceClone` 锁音色）生成 **6 名角色共 24 句英语原生配音**（`24/24` 一次通过时长与 RMS 质检，`mean=-15.6dB` 至 `-27.0dB`），归一化为单声道 80 kbps MP3，无损 `.galgame` 往返重导并保留全部 5 套内置 Galgame UI 设计预设（`auditGalgameUIDesign` `5/5` `0` 问题）：
+    - `potion-after-hours`（`velvet-gilt`）：`19` 句 / `11zh+11ja+11en`（9 句独立），`HTML 11.7 MB` / `PKG 31.59 MB`，`sha256: 1f24fd5c9d01...`
+    - `nine-minutes`（`soft-romance`）：`8` 句 / `4zh+4ja+4en`，`HTML 3.21 MB` / `PKG 2.25 MB`，`sha256: 98dc36d35a6d...`
+    - `crimson-protocol`（`ink-noir`）：`6` 句 / `3zh+3ja+3en`，`HTML 2.58 MB` / `PKG 1.83 MB`，`sha256: 0307ef97c9a6...`
+    - `neon-shift`（`sugar-ribbon` 亮调）：`6` 句 / `4zh+4ja+4en`，`HTML 3.21 MB` / `PKG 2.30 MB`，`sha256: b1992d1ea9ba...`
+    - `starrail-holdout`（`graphite-slate`）：`6` 句 / `4zh+4ja+4en`，`HTML 2.88 MB` / `PKG 2.10 MB`，`sha256: e484e6bbf351...`
+- **线上 Cloud Run 社区广场热更新与目录译文同步**（修订 `galhub-catalog-00028-gin`，保留全部原 `/play/<id>` 永久链接）：
+  - `1c1abcf41b0683a34776d04e24ad6d60` → 新版 `011175941a792d5741259e61a8916d76`（`zh/en/ja`）
+  - `e9410b9977a290c74c386beb35217c93` → 新版 `89d60bf7e1208f0b362ba041c983e7c3`（`zh/en/ja`）
+  - `d27907f05c985dfd8c7d5fb297cc434a` → 新版 `a434829b79198cc0904617201a1a51d4`（`zh/en/ja`）
+  - `40d7cd3153a1bbf7691f0b609c0be718` → 新版 `55998f4aba16de97c903eb69312d684a`（`zh/en/ja`）
+  - `d41070e397b3b695c3f40c517373fc58` → 新版 `34f803614e7205aad62d919f1eb96e5a`（`zh/en/ja`）
+  - 同步更新 `examples/community-listing-translations.json` 并通过 `scripts/community-review.mjs translate` + `approve` 生效；核验线上 `8` 部作品（`8/8` `/api/community/covers/<id>/<ver>` 返回 `HTTP 200 image/jpeg`，`8/8` 含 `en`/`ja` 译文）与 `21` 款官方插件（含 `locale-ja@1.0.1`、`locale-ko@1.0.1`、`locale-zh-tw@1.0.1`）。
+- **v4 宣传视频重制与三语 README 同步**（PyTorch CUDA `float32` 亚像素无抖动，`30 fps` `H.264 High` / `BT.709` / `yuv420p` / `aac 48kHz stereo` / `-14 LUFS`，严格 `< 46 MB`）：
+  - `GalHub-ACG-Showcase-Landscape.mp4`：`248.26s`（`04:08`），`40.34 MB`（`42,300,471 B`），`-14.1 LUFS`，`sha256: bbaf813c9c2ddbcdc215126c9e762d8a6fffee8ec4602e7caf71a2afcb067b96`（含实机中/英/日全套 UI 切换、同句原声 CN→JP→EN 对比与线上 21 款插件市场 + 工作台插件管理）。
+  - `GalHub-ACG-Promo-Vertical.mp4`：`133.86s`（`02:14`），`26.68 MB`（`27,971,537 B`），`-14.3 LUFS`，`sha256: 123ff71390b9dca0bdda6e912a2e088e6ce367c915c63c3d3475f1eb8b003f2c`（含实机三语 UI + 白霜日/英原声对比 + 移动端统一插件市场，顶部遮罩零文字重叠）。
+  - `GalHub-Potion-Immersive-MakingOf.mp4` 保持不变（`02:11` / `23.2 MB` / `-13.6 LUFS`）。
+  - 刷新 `docs/social/media/feat-plugin-market.jpg`、`feat-plugin-market-en.jpg`、`feat-lang-potion-en.jpg` 及三语 `README.md` / `README.zh-CN.md` / `README.ja.md`（同步 `568` 测试、`21` 官方插件含 3 套语言包、三语配音/界面与 v4 视频元数据）。
+- **验证证据与已知备注**：
+  - `npm run check`：`offline contracts: pass`；`npm test`（带 Python + FFmpeg `PATH`）：**`568 / 568` 通过**（`0` 失败、`0` 跳过、`24.72s`）。
+  - 导出 HTML 音频完整性核验：**`26 / 26` 配音槽位**均为 3 条独立 SHA-256 音频 Data URL；Chromium 1255 实测 5 部作品（`1280×720` + `390×844`）**`TOTAL_BROWSER_ERRORS=0`**、`0` 溢出错位、`5/5` 设置页实时重绘通过，4×4 视频故事板均已人工看图确认。
+  - **备注（未越权改动上游已部署服务）**：线上社区页 `web/community-en.json` 中上游离线翻译存在几处生硬英文短语（如 `最新上线`→`I'm on the line.`、`本期主打`→`This is the main call.`、`开源二次元叙事广场`→`Open source secondary narrative square`），已保留并行提交原貌，待后续统一校订并重新部署 Cloud Run。轻玩法内置插件（`resources/plugins/*/player.mjs`）作者自定义题目数据仍以中文原稿为主，外围 `✦ Style` / `✦ スタイル` 8 套皮肤面板已完整三语化。
+
+## 2026-12-07 社区目录翻译与插件版本管理
+
+新增八部示例作品及官方插件的目录译文。市场卡片仅展示选购信息，详情提供 SHA-256、大小与下载数，可按下载次数排序。审核工具为新版本生成可覆盖的译文。工作台在更多菜单里提供语言设置，启动、返回前台和定时检查已安装市场包的更新，管理员在插件管理器切换版本或回退。下载计数从此版本起累计。
+
+## 2026-12-07 个人版界面语言与社区语言包
+
+工作台和登录页内置简体中文、英语。管理员可从语言菜单或插件管理器安装日本語、繁體中文、한국어。停用或卸载当前语言包后回到简体中文。公共社区和投稿页面独立提供简体中文、English、日本語。工作台内嵌社区会带入支持的界面语言。
+
+翻译目录采用离线辅助翻译并校订了常用导航、登录和安装流程。项目标题、故事正文、投稿者的介绍和游戏内语言由创作者决定。专业编辑器用语仍需母语审校。验证覆盖语言包完整性、界面插值、真实浏览器切换与刷新、官方包导入、卸载回退以及社区登录入口。
+
 ## 2026-12-07 统一社区插件市场、工作台插件管理升级与三语 README 插件规范（待人工验收）
 
 审阅分支 `review/community-acg-showcase`（接续 `0c253678`）。**人工验收状态：待验收**（遵循 2026-11-27 暂缓合并策略，未合并至 `origin/main`；`origin/main` 与本地 `main` 均核对为 `02c7ebf7` 无新增上游提交）。

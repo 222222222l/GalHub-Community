@@ -1,0 +1,514 @@
+{
+  "games": {
+    "1c1abcf41b0683a34776d04e24ad6d60": {
+      "edition": "011175941a792d5741259e61a8916d76",
+      "translations": {
+        "en": {
+          "title": "Potion Shop After Hours: You Spilled It, You Drink It",
+          "description": "Recorded live from scratch in the consumer release using Zero-Preset Immersive Mode on a local RTX 4070 Ti (12 GB, 23 tasks). Features prickly elf shopkeeper Freya and sly succubus apprentice Lilith with auto-matted sprites, pixel-aligned blush and /meta potion-soaked variants, two 16:9 dual-heroine ending CGs, Stable Audio 3 SFX, and an original YuE2 score. Now upgraded with full Chinese, English & Japanese UI, buttons, subtitles (pi / gpt-6.2-sol), and mix-and-match native voice tracks!",
+          "tags": [
+            "End-to-end Immersive Mode",
+            "Fantasy comedy",
+            "Potion-soaked sprite variants",
+            "Dual-heroine CGs",
+            "CN / EN / JP voices"
+          ]
+        },
+        "ja": {
+          "title": "魔法薬店の閉店後 ～責任を持って、この自白薬を飲んでください～",
+          "description": "『精霊幻想』風のファンタジーコメディを、一般公開版でゼロから制作した実録デモ。RTX 4070 Ti（12 GB）で23のタスクを完走し、ツンデレなエルフ店長フレイヤと腹黒サキュバス見習いリリスの自動切り抜き、赤面差分、/meta「魔法薬で濡れた」透過差分、16:9エンディングCG 2枚、Stable Audio 3効果音、YuE2オリジナルBGMを収録。中国語・英語・日本語の全UI・ボタン・字幕・ネイティブ音声の自由なリアルタイム切替に対応！",
+          "tags": [
+            "没入モード一貫制作",
+            "ファンタジーコメディ",
+            "魔法薬濡れ差分",
+            "ダブルヒロインCG",
+            "日中英3言語ボイス"
+          ]
+        }
+      }
+    },
+    "d41070e397b3b695c3f40c517373fc58": {
+      "edition": "34f803614e7205aad62d919f1eb96e5a",
+      "translations": {
+        "en": {
+          "title": "Starrail Holdout: Midnight Vow",
+          "description": "Hold an orbital outpost alongside starship captain Akaya. Spend your two-person squad’s action points on slashes, shields, or emergency repairs in Turn-Based Combat v1.1 (8 live skins). Repel the raid to unlock an oath at orbital sunrise. Now upgraded with full Chinese, English & Japanese UI, buttons, subtitles, and native voice tracks (BreezeTTS2 CN/EN & Irodori JP)!",
+          "tags": [
+            "Turn-based combat",
+            "Sci-fi heroine",
+            "Three endings",
+            "CN / EN / JP voices"
+          ]
+        },
+        "ja": {
+          "title": "星軌防衛線：零時の誓い",
+          "description": "宇宙艦の指揮官・緋夜と共に軌道前哨基地を守り抜こう。ターン制バトルv1.1（明暗8種スキン対応）で二人分のAPを斬撃・シールド・緊急修理に割り振り、襲撃を退けて金色の夜明けの誓いエンドへ。中国語・英語・日本語の全UI・字幕・ネイティブ音声切替に対応！",
+          "tags": [
+            "ターン制バトル",
+            "凛々しいSFヒロイン",
+            "エンディング3種",
+            "日中英3言語ボイス"
+          ]
+        }
+      }
+    },
+    "40d7cd3153a1bbf7691f0b609c0be718": {
+      "edition": "55998f4aba16de97c903eb69312d684a",
+      "translations": {
+        "en": {
+          "title": "Neon Night Shift: Open for Romance",
+          "description": "Run a late-night cyberpunk dessert café with Mimi Hoshino, its pink-haired, bunny-eared mascot. Over three nights, balance stamina, popularity, and teamwork in the light strategy plugin v1.1 (8 live skins) to reach the rooftop sunrise date true ending. Now upgraded with full Chinese, English & Japanese UI, buttons, subtitles, and native voice tracks (BreezeTTS2 CN/EN & Irodori JP)!",
+          "tags": [
+            "Light management SLG",
+            "Sweet-and-cool heroine",
+            "Multiple endings",
+            "CN / EN / JP voices"
+          ]
+        },
+        "ja": {
+          "title": "ネオン夜番：ときめき営業中",
+          "description": "ピンク髪とうさ耳がトレードマークの看板娘・星野蜜と、深夜のサイバーパンクなスイーツ店を切り盛りしよう。経営シミュレーションv1.1（明暗8種スキン対応）で3晩の体力・人気・絆を管理し、屋上の朝日デート真エンドを目指します。中国語・英語・日本語の全UI・字幕・ネイティブ音声切替に対応！",
+          "tags": [
+            "お手軽経営SLG",
+            "元気で甘辛ヒロイン",
+            "マルチエンディング",
+            "日中英3言語ボイス"
+          ]
+        }
+      }
+    },
+    "d27907f05c985dfd8c7d5fb297cc434a": {
+      "edition": "a434829b79198cc0904617201a1a51d4",
+      "translations": {
+        "en": {
+          "title": "Crimson Protocol: 23:59",
+          "description": "You slip into the top-floor study of your ice-cold boss, Lucien, to steal confidential files. With 60 seconds left before the alarm, he locks you in. Find and combine clues to unlock the true ending as accomplices. Includes Qwen-2.1 sprite variants, eight light/dark visual novel panel skins, and full Chinese, English & Japanese UI, buttons, subtitles, and velvety male voice acting (BreezeTTS2 CN/EN & Irodori JP)!",
+          "tags": [
+            "Otome",
+            "Investigation puzzle",
+            "Accomplices at midnight",
+            "CN / EN / JP voices"
+          ]
+        },
+        "ja": {
+          "title": "緋色の禁令：23:59",
+          "description": "冷徹な上司・陸沈舟の最上階の書斎に忍び込み、機密書類を盗み出そうとしたあなた。警報まで残り60秒、彼に扉の鍵をかけられてしまう。手がかりを集めて組み合わせ、共犯者となる真エンドへ。Qwen-2.1立ち絵差分、明暗8種スキン、中国語・英語・日本語の全UI・字幕・低音男性ボイス切替に対応！",
+          "tags": [
+            "乙女向け",
+            "推理・謎解き",
+            "共犯エンド",
+            "日中英3言語ボイス"
+          ]
+        }
+      }
+    },
+    "e9410b9977a290c74c386beb35217c93": {
+      "edition": "89d60bf7e1208f0b362ba041c983e7c3",
+      "translations": {
+        "en": {
+          "title": "Nine Minutes After Closing",
+          "description": "You work part-time at a late-night jazz bar. When a thunderstorm cuts the power, Shira, your cool and sharp-tongued manager, takes off her glasses and leans against the bar. Play the heartbeat-tuning minigame (8 live visual novel skins) to unlock two endings in about two minutes. Now upgraded with full Chinese, English & Japanese UI, buttons, subtitles, and mix-and-match native voice acting (BreezeTTS2 CN/EN & Irodori JP)!",
+          "tags": [
+            "Cool older heroine",
+            "Immersive Mode",
+            "Voiced sprite variants",
+            "CN / EN / JP voices"
+          ]
+        },
+        "ja": {
+          "title": "閉店後の9分間",
+          "description": "深夜のジャズバーで働くアルバイトのあなた。豪雨で停電すると、普段はクールで毒舌な店長の白霜が眼鏡を外し、カウンターにもたれかかる。心拍チューニング（明暗8種スキン対応）で約2分・2種類のエンディングを楽しめます。中国語・英語・日本語の全UI・ボタン・字幕・ネイティブ音声のリアルタイム切替に対応！",
+          "tags": [
+            "お姉さん系ヒロイン",
+            "没入モード",
+            "差分ボイスあり",
+            "日中英3言語ボイス"
+          ]
+        }
+      }
+    },
+    "24679d372810c91fe8da450cb07b79c7": {
+      "edition": "191d170f7ddac2a0f2c5a7a0b85d1469",
+      "translations": {
+        "en": {
+          "title": "A Heartfelt Draft Before You Hit Enter",
+          "description": "There’s one pass left to bring someone to the graduation festival. Will you give it to ChatGPT, Claude or DeepSeek? Play three complete character routes with Japanese voice acting and ending illustrations. An unofficial, noncommercial fan work. Art credits appear on the title screen.",
+          "tags": []
+        },
+        "ja": {
+          "title": "Enterを押す前の、ときめきの下書き",
+          "description": "卒業祭を一緒に回れるチケットは、あと1枚。ChatGPT、Claude、DeepSeekのうち、誰に渡しますか？ 3人それぞれのルートに、日本語ボイスとエンディングCGを収録。非公式・非営利のファン作品です。イラストのクレジットはタイトル画面をご覧ください。",
+          "tags": []
+        }
+      }
+    },
+    "1a2d76b81103f6d0a67843763d612b04": {
+      "edition": "24c5607ac66c9cc730fde3e118ef7db0",
+      "translations": {
+        "en": {
+          "title": "Seeking the Dao Inside the Pot",
+          "description": "Lu Yan follows the old master into the pot. The spirit seed in his hand can open the mountain gates of the Xuanxiu Sect or restore his hometown’s dried-up spring. He can choose only one. Includes Mandarin voice acting and two endings.",
+          "tags": []
+        },
+        "ja": {
+          "title": "壺の中で道を問う",
+          "description": "陸硯は壺翁に導かれ、壺の中へ。手にした霊種は懸岫宗の山門を開くことも、故郷の枯れた泉をよみがえらせることもできる。選べるのは、どちらか一つ。標準中国語の音声と2つのエンディングを収録。",
+          "tags": []
+        }
+      }
+    },
+    "b500e91139619ce0341e80d0f8041cb0": {
+      "edition": "68a52990ebcdc6232060d8f7ac5c2f5e",
+      "translations": {
+        "en": {
+          "title": "No Need to Check the Time Tonight",
+          "description": "On a rainy night in Hangzhou, two gifts each hide a secret. Will you open the gifts first or tell the truth? Adapted from O. Henry’s The Gift of the Magi, with Mandarin voice acting and two endings.",
+          "tags": []
+        },
+        "ja": {
+          "title": "今夜は時計を見なくていい",
+          "description": "雨の降る杭州の夜。二つの贈り物には、それぞれ秘密が隠されている。先に贈り物を開ける？ それとも、先に本当のことを話す？ O・ヘンリーの『賢者の贈り物』を原作に、標準中国語の音声と2つのエンディングを収録。",
+          "tags": []
+        }
+      }
+    }
+  },
+  "plugins": {
+    "turn-holdout": {
+      "sourceTitle": "回合制对抗",
+      "sourceDescription": "配置双方单位、行动效果和目标规则，并把退场或回合上限连接到剧情。",
+      "translations": {
+        "en": {
+          "title": "Turn-based Combat",
+          "description": "Configure units, actions and targeting for both sides. Route the story when a unit is defeated or the turn limit is reached.",
+          "tags": []
+        },
+        "ja": {
+          "title": "ターン制バトル",
+          "description": "両陣営のユニット、行動の効果、対象の選び方を設定します。退場時やターン上限に達したときのストーリー分岐も指定できます。",
+          "tags": []
+        }
+      }
+    },
+    "signal-calibration": {
+      "sourceTitle": "进度与行动",
+      "sourceDescription": "自定义进度名称、目标值和可用行动，达到目标时进入对应剧情。",
+      "translations": {
+        "en": {
+          "title": "Progress and Actions",
+          "description": "Define a progress meter, its target and the actions that advance it. Continue to the chosen scene when the target is reached.",
+          "tags": []
+        },
+        "ja": {
+          "title": "進行度とアクション",
+          "description": "進行度の名前、目標値、選べる行動を設定します。目標に達すると指定したシーンへ進みます。",
+          "tags": []
+        }
+      }
+    },
+    "native-portrait-crop": {
+      "sourceTitle": "原生立绘裁切",
+      "sourceDescription": "从角色设定图框选演出立绘，保留源图和透明像素。",
+      "translations": {
+        "en": {
+          "title": "Character Sprite Crop",
+          "description": "Select a region of a character sheet to create a stage sprite while preserving the source image and transparency.",
+          "tags": []
+        },
+        "ja": {
+          "title": "立ち絵の切り抜き",
+          "description": "キャラクター設定画から範囲を選んで立ち絵を切り抜きます。元画像と透明部分を保持します。",
+          "tags": []
+        }
+      }
+    },
+    "media-trim": {
+      "sourceTitle": "音视频裁切",
+      "sourceDescription": "试听或预览截取范围，保留源素材并保存独立的 WAV 或 MP4 片段。",
+      "translations": {
+        "en": {
+          "title": "Audio and Video Trimmer",
+          "description": "Preview a selection and save it as a separate WAV or MP4 clip. The original asset is preserved.",
+          "tags": []
+        },
+        "ja": {
+          "title": "音声・動画のトリミング",
+          "description": "切り出す範囲を試聴・プレビューして、独立したWAVまたはMP4として保存します。元の素材は保持されます。",
+          "tags": []
+        }
+      }
+    },
+    "light-slg": {
+      "sourceTitle": "轻策略调度",
+      "sourceDescription": "配置资源、行动、条件和结果，按回合结算资源变化并接入剧情分支。",
+      "translations": {
+        "en": {
+          "title": "Light Strategy",
+          "description": "Set up resources, actions, conditions and outcomes. Resolve changes each turn and connect the results to story branches.",
+          "tags": []
+        },
+        "ja": {
+          "title": "ライトストラテジー",
+          "description": "資源、行動、条件、結果を設定します。ターンごとに資源の変化を計算し、ストーリーの分岐につなげます。",
+          "tags": []
+        }
+      }
+    },
+    "investigation-puzzle": {
+      "sourceTitle": "调查解谜",
+      "sourceDescription": "在示意图上设置调查热点和线索，配置解谜所需的证据组合与剧情出口。",
+      "translations": {
+        "en": {
+          "title": "Investigation Puzzles",
+          "description": "Place clues and hotspots on a map, then link evidence combinations to story outcomes.",
+          "tags": []
+        },
+        "ja": {
+          "title": "調査・謎解き",
+          "description": "見取り図に調査地点や手がかりを配置し、謎を解くための証拠の組み合わせと分岐先を設定します。",
+          "tags": []
+        }
+      }
+    },
+    "image-refinery": {
+      "sourceTitle": "图片精修",
+      "sourceDescription": "使用裁片、魔棒及套索编辑图片，保留源素材并将结果保存为 PNG。",
+      "translations": {
+        "en": {
+          "title": "Image Retouching",
+          "description": "Crop images or edit selections with the magic wand and lasso. Export a PNG and keep the original asset.",
+          "tags": []
+        },
+        "ja": {
+          "title": "画像レタッチ",
+          "description": "切り抜き、自動選択、投げ縄ツールで画像を編集し、元の素材を保持したままPNGとして保存します。",
+          "tags": []
+        }
+      }
+    },
+    "studio-assistant": {
+      "sourceTitle": "制作助手",
+      "sourceDescription": "读取当前工程，编写镜头、整理素材，并通过制作工具预览和导出作品。",
+      "translations": {
+        "en": {
+          "title": "Studio Assistant",
+          "description": "Work with the current project to write shots, organize assets, preview scenes and export your game.",
+          "tags": []
+        },
+        "ja": {
+          "title": "制作アシスタント",
+          "description": "現在のプロジェクトを読み込み、カットの執筆、素材整理、プレビュー、作品の書き出しを支援します。",
+          "tags": []
+        }
+      }
+    },
+    "prompt-enhancer": {
+      "sourceTitle": "素材提示词润色",
+      "sourceDescription": "用配置的语言模型润色素材提示词，或从图像布局生成提示词。",
+      "translations": {
+        "en": {
+          "title": "Asset Prompt Editor",
+          "description": "Refine asset prompts with your configured language model or turn an image layout into a prompt.",
+          "tags": []
+        },
+        "ja": {
+          "title": "素材プロンプト編集",
+          "description": "設定した言語モデルで素材用のプロンプトを推敲したり、画像のレイアウトからプロンプトを作成したりできます。",
+          "tags": []
+        }
+      }
+    },
+    "custom-media": {
+      "sourceTitle": "自定义 HTTP 媒体接口",
+      "sourceDescription": "用请求模板、状态轮询和结果字段接入自建媒体服务。",
+      "translations": {
+        "en": {
+          "title": "Custom HTTP Media Service",
+          "description": "Connect a self-hosted media service using request templates, status polling and result fields.",
+          "tags": []
+        },
+        "ja": {
+          "title": "カスタムHTTPメディア連携",
+          "description": "リクエストのテンプレート、状態のポーリング、結果フィールドを設定し、自前のメディアサービスに接続します。",
+          "tags": []
+        }
+      }
+    },
+    "live2d-studio": {
+      "sourceTitle": "Live2D 动态立绘制作",
+      "sourceDescription": "PSD 导入、参数编辑、分层生成和摄像头追踪。",
+      "translations": {
+        "en": {
+          "title": "Live2D Character Studio",
+          "description": "Import PSDs, edit parameters, generate layers and track movement with a camera.",
+          "tags": []
+        },
+        "ja": {
+          "title": "Live2D立ち絵スタジオ",
+          "description": "PSDの読み込み、パラメータ編集、レイヤー生成、カメラでの動きの追跡に対応します。",
+          "tags": []
+        }
+      }
+    },
+    "openai-media": {
+      "sourceTitle": "OpenAI 兼容图像与语音",
+      "sourceDescription": "通过 OpenAI 或兼容网关生成图像、编辑图像和合成配音。",
+      "translations": {
+        "en": {
+          "title": "OpenAI-compatible Images and Speech",
+          "description": "Generate and edit images or synthesize dialogue through OpenAI or a compatible gateway.",
+          "tags": []
+        },
+        "ja": {
+          "title": "OpenAI互換の画像・音声生成",
+          "description": "OpenAIまたは互換ゲートウェイで画像の生成・編集や台詞の音声合成を行います。",
+          "tags": []
+        }
+      }
+    },
+    "novelai": {
+      "sourceTitle": "NovelAI 生图与额度",
+      "sourceDescription": "NAI V5 High / Medium 文生图、流式结果与额度查询。",
+      "translations": {
+        "en": {
+          "title": "NovelAI Images and Credits",
+          "description": "Generate images with NAI V5 High or Medium, stream results and check remaining credits.",
+          "tags": []
+        },
+        "ja": {
+          "title": "NovelAI画像生成・残高確認",
+          "description": "NAI V5 High / Mediumで画像を生成します。生成結果のストリーミングと残高確認に対応します。",
+          "tags": []
+        }
+      }
+    },
+    "gemini-media": {
+      "sourceTitle": "Gemini 生图",
+      "sourceDescription": "通过自己的 API 连接使用Gemini 生图。",
+      "translations": {
+        "en": {
+          "title": "Gemini Image Generation",
+          "description": "Generate images using your own Gemini API connection.",
+          "tags": []
+        },
+        "ja": {
+          "title": "Gemini画像生成",
+          "description": "自分のGemini API接続で画像を生成します。",
+          "tags": []
+        }
+      }
+    },
+    "elevenlabs": {
+      "sourceTitle": "ElevenLabs 音频",
+      "sourceDescription": "通过自己的 API 连接使用ElevenLabs 音频。",
+      "translations": {
+        "en": {
+          "title": "ElevenLabs Audio",
+          "description": "Connect your ElevenLabs API account to create audio.",
+          "tags": []
+        },
+        "ja": {
+          "title": "ElevenLabs音声生成",
+          "description": "自分のElevenLabs API接続を使って音声を作成します。",
+          "tags": []
+        }
+      }
+    },
+    "fal": {
+      "sourceTitle": "fal.ai 媒体队列",
+      "sourceDescription": "通过自己的 API 连接使用fal.ai 媒体队列。",
+      "translations": {
+        "en": {
+          "title": "fal.ai Media Queue",
+          "description": "Submit media jobs through your own fal.ai API connection.",
+          "tags": []
+        },
+        "ja": {
+          "title": "fal.aiメディアキュー",
+          "description": "自分のfal.ai API接続を使ってメディア生成ジョブを送信します。",
+          "tags": []
+        }
+      }
+    },
+    "replicate": {
+      "sourceTitle": "Replicate 媒体队列",
+      "sourceDescription": "通过自己的 API 连接使用Replicate 媒体队列。",
+      "translations": {
+        "en": {
+          "title": "Replicate Media Queue",
+          "description": "Submit media jobs through your own Replicate API connection.",
+          "tags": []
+        },
+        "ja": {
+          "title": "Replicateメディアキュー",
+          "description": "自分のReplicate API接続を使ってメディア生成ジョブを送信します。",
+          "tags": []
+        }
+      }
+    },
+    "runway": {
+      "sourceTitle": "Runway 视频",
+      "sourceDescription": "通过自己的 API 连接使用Runway 视频。",
+      "translations": {
+        "en": {
+          "title": "Runway Video",
+          "description": "Generate videos using your own Runway API connection.",
+          "tags": []
+        },
+        "ja": {
+          "title": "Runway動画生成",
+          "description": "自分のRunway API接続で動画を生成します。",
+          "tags": []
+        }
+      }
+    },
+    "locale-ja": {
+      "sourceTitle": "日语语言包",
+      "sourceDescription": "以日语显示 GalHub Studio 操作界面。",
+      "translations": {
+        "en": {
+          "title": "Japanese Language Pack",
+          "description": "Use the GalHub Studio interface in Japanese.",
+          "tags": []
+        },
+        "ja": {
+          "title": "日本語言語パック",
+          "description": "GalHub Studioの操作画面を日本語で表示します。",
+          "tags": []
+        }
+      }
+    },
+    "locale-ko": {
+      "sourceTitle": "韩语语言包",
+      "sourceDescription": "以韩语显示 GalHub Studio 操作界面。",
+      "translations": {
+        "en": {
+          "title": "Korean Language Pack",
+          "description": "Use the GalHub Studio interface in Korean.",
+          "tags": []
+        },
+        "ja": {
+          "title": "韓国語言語パック",
+          "description": "GalHub Studioの操作画面を韓国語で表示します。",
+          "tags": []
+        }
+      }
+    },
+    "locale-zh-tw": {
+      "sourceTitle": "繁体中文语言包",
+      "sourceDescription": "以繁体中文显示 GalHub Studio 操作界面。",
+      "translations": {
+        "en": {
+          "title": "Traditional Chinese Language Pack",
+          "description": "Use the GalHub Studio interface in Traditional Chinese.",
+          "tags": []
+        },
+        "ja": {
+          "title": "繁体字中国語言語パック",
+          "description": "GalHub Studioの操作画面を繁体字中国語で表示します。",
+          "tags": []
+        }
+      }
+    }
+  }
+}

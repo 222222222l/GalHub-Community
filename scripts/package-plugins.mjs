@@ -23,10 +23,28 @@ const builtinDescriptions={
   'native-portrait-crop':'在角色制作面板中直接框选裁切立绘与头像区域，保持构图比例与透明通道。'
 };
 export async function collectOfficialPluginSpecs(repoRoot=resolve(root,'..')){
-  const specs=[];for(const sourceKind of ['package','builtin'])for(const dir of await directories(join(repoRoot,sourceKind==='package'?'extensions':'resources/plugins'))){
-    const pack=sourceKind==='package'?await buildExtensionBundle(dir):null;
-    const manifest=pack?.manifest||JSON.parse(await readFile(join(dir,'manifest.json'),'utf8'));
-    const presentation=pack?.presentation||await readPluginPresentation(dir);
+  let packages;
+  try {
+    const dirs = await directories(join(repoRoot,'extensions'));
+    packages = await Promise.all(dirs.map(buildExtensionBundle));
+  } catch (error) {
+    if (error.code !== 'ENOENT' || error.path !== join(repoRoot,'extensions')) throw error;
+    const resources = join(repoRoot,'resources');
+    const index = JSON.parse(await readFile(join(resources,'plugin-index.json'),'utf8'));
+    packages = await Promise.all(index.filter(item => item.bundled).map(async item => {
+      const bundle = await readFile(join(resources,'offline-plugins',item.filename));
+      if (hash(bundle) !== item.checksum) throw Error('Offline plugin checksum mismatch: ' + item.manifest.id);
+      return {...item,bundle};
+    }));
+  }
+  const builtins = await Promise.all((await directories(join(repoRoot,'resources/plugins'))).map(async dir => ({
+    manifest:JSON.parse(await readFile(join(dir,'manifest.json'),'utf8')), presentation:await readPluginPresentation(dir)
+  })));
+  const specs=[];
+  for (const item of [...packages,...builtins]) {
+    const {manifest,presentation} = item;
+    const pack = item.bundle ? item : null;
+    const sourceKind = pack ? 'package' : 'builtin';
     const description=manifest.description||presentation?.description||builtinDescriptions[manifest.id]||manifest.name;
     specs.push({pluginId:manifest.id,pluginVersion:manifest.version,capabilities:manifest.capabilities.map(cap=>cap.id),title:manifest.name,description,category:pluginCategory(manifest.capabilities),format:manifest.format||'',license:'Apache-2.0',sourceKind,official:true,authorName:'GalHub',rightsConfirmed:true,...(pack?{bundle:pack.bundle,sha256:pack.checksum,filename:pack.filename,size:pack.bundle.length}:{installHint:'已随 GalHub 桌面版内置，直接在工作台「插件管理」中一键安装或启用。'})});
   }return specs;

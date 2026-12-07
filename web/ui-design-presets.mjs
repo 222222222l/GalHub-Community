@@ -1,3 +1,4 @@
+import {uiText} from './ui-text.mjs';
 // Authored layouts are percentage-based for the existing 1280 x 720 player.
 // Original aesthetic archetypes spanning cute, luxury, neutral, uncanny and classic genres.
 const PRESETS = [
@@ -131,7 +132,7 @@ const element = (id,kind,label,action,x,y,width,height,z,typography)=>({
 
 export function makeGalgameUIDesignPreset(presetId,title){
   const preset=PRESETS.find(p=>p.id===presetId);
-  if(!preset)throw Error('未知 Galgame UI 设计预设: '+presetId);
+  if(!preset)throw Error(uiText('未知 Galgame UI 设计预设: ')+presetId);
   const name=validTitle(title);
   const long=Array.from(name).length;
   const isCenter=preset.layout==='center';
@@ -176,7 +177,7 @@ export function makeGalgameUIDesignPreset(presetId,title){
 
 export function makeGalgameUIDialogueStyle(presetId,{embedFont=false}={}){
   const preset=PRESETS.find(p=>p.id===presetId);
-  if(!preset)throw Error('未知 Galgame UI 设计预设: '+presetId);
+  if(!preset)throw Error(uiText('未知 Galgame UI 设计预设: ')+presetId);
   const d=preset.dialogue;
   return {
     dialogueOpacity:preset.panelOpacity,
@@ -215,42 +216,42 @@ export function auditGalgameUIDesign(config,dialogueStyle){
   const report=(code,screen,message,severity='warning')=>issues.push({code,screen,severity,message});
   const title=config?.screens?.title?.elements?.filter(e=>e.visible)||[];
   const ingame=config?.screens?.ingame?.elements?.filter(e=>e.visible)||[];
-  if(!title.some(e=>e.kind==='text'&&e.label?.trim()||e.kind==='image'&&e.asset&&e.label?.trim()))report('title-heading','title','缺少可读的作品标题或有文字描述的标题图片');
-  for(const action of ['new','load','settings'])if(!title.some(e=>e.action===action))report('title-action-'+action,'title','开始界面缺少 '+action+' 操作');
+  if(!title.some(e=>e.kind==='text'&&e.label?.trim()||e.kind==='image'&&e.asset&&e.label?.trim()))report('title-heading','title',uiText('缺少可读的作品标题或有文字描述的标题图片'));
+  for(const action of ['new','load','settings'])if(!title.some(e=>e.action===action))report('title-action-'+action,'title',uiText('开始界面缺少 ')+action+uiText(' 操作'));
   // Match the player: a saved dialogue panel overrides the authored rectangle.
   const dialogue=ingame.filter(e=>e.action==='dialogue').map(e=>({...e,...dialogueStyle?.panel}));
-  if(dialogue.length!==1)report('dialogue-count','ingame','应有一个自定义对白区；否则确认是否使用默认对白框');
+  if(dialogue.length!==1)report('dialogue-count','ingame',uiText('应有一个自定义对白区；否则确认是否使用默认对白框'));
   for(const d of dialogue){
-    if(d.width<65||d.height<17)report('dialogue-readable-area','ingame','对白区域偏窄或偏矮，长台词可能溢出');
-    if(d.y<55)report('dialogue-art-obstruction','ingame','对白区过高，容易遮住人物脸部与演出主体');
+    if(d.width<65||d.height<17)report('dialogue-readable-area','ingame',uiText('对白区域偏窄或偏矮，长台词可能溢出'));
+    if(d.y<55)report('dialogue-art-obstruction','ingame',uiText('对白区过高，容易遮住人物脸部与演出主体'));
   }
   for(const [screen,items] of [['title',title],['ingame',ingame]]){
     const buttons=items.filter(e=>e.kind==='button'&&e.action);
     for(let i=0;i<buttons.length;i++){
       const a=buttons[i];
-      if(a.height<5.6||a.width<4.7)report('touch-target',screen,a.label+' 的命中区域偏小');
+      if(a.height<5.6||a.width<4.7)report('touch-target',screen,a.label+uiText(' 的命中区域偏小'));
       for(let j=i+1;j<buttons.length;j++){
         const b=buttons[j];
         if(overlapArea(a,b)>Math.min(a.width*a.height,b.width*b.height)*.18)
-          report('button-collision',screen,a.label+' 与 '+b.label+' 互相遮挡','error');
+          report('button-collision',screen,a.label+uiText(' 与 ')+b.label+uiText(' 互相遮挡'),'error');
       }
     }
     if(screen==='ingame'){
       for(const b of buttons)for(const d of dialogue){
         if(overlapArea(b,d)>b.width*b.height*.18)
-          report('dialogue-collision',screen,b.label+' 遮挡对白区','error');
+          report('dialogue-collision',screen,b.label+uiText(' 遮挡对白区'),'error');
       }
     }
   }
   for(const [screen,items] of [['title',title],['ingame',ingame]])for(const b of items.filter(e=>e.kind==='button')){
     if(b.asset||config?.theme?.buttonSkin)continue; // Image contrast requires visual review.
     const ratio=contrast(b.typography?.color||config?.theme?.text,config?.theme?.button);
-    if(ratio!==null&&ratio<4.5)report('button-contrast',screen,b.label+' 文字与底色对比不足 4.5:1','error');
+    if(ratio!==null&&ratio<4.5)report('button-contrast',screen,b.label+uiText(' 文字与底色对比不足 4.5:1'),'error');
   }
   const dialogueBg=dialogueStyle?.backgroundColor||config?.theme?.panel;
   const dialogueContrast=contrast(dialogueStyle?.typography?.color,dialogueBg);
-  if(dialogueContrast!==null&&dialogueContrast<4.5)report('dialogue-contrast','ingame','对白文字与有效底板对比不足 4.5:1','error');
+  if(dialogueContrast!==null&&dialogueContrast<4.5)report('dialogue-contrast','ingame',uiText('对白文字与有效底板对比不足 4.5:1'),'error');
   const panelContrast=!dialogueStyle?.typography?.color?contrast(config?.theme?.text,config?.theme?.panel):null;
-  if(panelContrast!==null&&panelContrast<4.5)report('panel-contrast','ingame','主题文字与面板底色对比不足 4.5:1','error');
+  if(panelContrast!==null&&panelContrast<4.5)report('panel-contrast','ingame',uiText('主题文字与面板底色对比不足 4.5:1'),'error');
   return {kind:'layout-and-contrast-only',pass:!issues.some(i=>i.severity==='error'),issues};
 }

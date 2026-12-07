@@ -1,3 +1,4 @@
+import {uiMarkup, uiText} from './ui-text.mjs';
 // Each list belongs to one shot binding. The editor reads the controls at preview or save time.
 export function createGameplayFields(parameters, values, esc) {
   const fieldId = index => 'module-param-' + index;
@@ -13,8 +14,8 @@ export function createGameplayFields(parameters, values, esc) {
   function row(param, value) {
     return '<div data-list-row class="mechanics-rule"><div class="form-grid">' + param.columns.map(col =>
       '<label class="field">' + esc(col.name) + control(col,value[col.id],'data-column="' + esc(col.id) + '"') + '</label>'
-    ).join('') + '</div><div class="form-actions"><button type="button" data-list-up>上移</button>' +
-      '<button type="button" data-list-down>下移</button><button type="button" data-list-remove>移除此行</button></div></div>';
+    ).join('') + uiMarkup('</div><div class="form-actions"><button type="button" data-list-up>上移</button>') +
+      uiMarkup('<button type="button" data-list-down>下移</button><button type="button" data-list-remove>移除此行</button></div></div>');
   }
   function render(param, index) {
     const current = values?.[param.id] ?? param.default;
@@ -22,7 +23,7 @@ export function createGameplayFields(parameters, values, esc) {
     if (param.type !== 'list') return '<label class="field">' + esc(param.name) + control(param,current,id) + '</label>';
     return '<fieldset ' + id + ' data-module-list="' + esc(param.id) + '"><legend>' + esc(param.name) +
       '</legend><div data-list-rows>' + current.map(item => row(param,item)).join('') + '</div>' +
-      '<button type="button" data-list-add>添加一行</button><datalist id="module-ref-' + esc(param.id) + '"></datalist></fieldset>';
+      uiMarkup('<button type="button" data-list-add>添加一行</button><datalist id="module-ref-') + esc(param.id) + '"></datalist></fieldset>';
   }
   const groups = [...new Set(parameters.map(p => p.group))];
   const html = groups.map(group => {
@@ -30,7 +31,7 @@ export function createGameplayFields(parameters, values, esc) {
     return group ? '<details><summary>' + esc(group) + '</summary><div>' + fields + '</div></details>' : fields;
   }).join('');
   function parse(input, column, validate) {
-    if (validate && (!input.value.trim() || !input.checkValidity())) throw Error('请检查' + column.name);
+    if (validate && (!input.value.trim() || !input.checkValidity())) throw Error(uiText('请检查') + column.name);
     return column.type ? input.value.trim() : input.valueAsNumber;
   }
   function read(index, validate = true) {

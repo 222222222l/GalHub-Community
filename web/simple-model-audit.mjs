@@ -1,3 +1,4 @@
+import {uiMarkup, uiText} from './ui-text.mjs';
 const auditPath = '/models/simple-immersive';
 const states = {ready:'通过',missing:'缺少资源',invalid:'检测异常',unverified:'待确认'};
 const stages = {image:'Qwen 图像',voice:'Irodori 配音',sfx:'Stable Audio 音效',bgm:'YuE2 配乐'};
@@ -41,7 +42,7 @@ export function createSimpleModelAudit({api, openModal, openText, openImage}) {
     time.hidden = !current;
     if (current) {
       time.dateTime = current.checkedAt;
-      time.textContent = (pending || error ? '上次成功检测于 ' : '检测于 ') + new Date(current.checkedAt).toLocaleString('zh-CN');
+      time.textContent = (pending || error ? uiText('上次成功检测于 ') : uiText('检测于 ')) + new Date(current.checkedAt).toLocaleString('zh-CN');
     }
     const operation = current?.operation;
     const running = operation?.status === 'running';
@@ -130,7 +131,7 @@ export function createSimpleModelAudit({api, openModal, openText, openImage}) {
   }
 
   function open() {
-    openModal('简易沉浸 · 模型自检', `<section id="simple-model-audit">
+    openModal(uiText('简易沉浸 · 模型自检'), uiMarkup`<section id="simple-model-audit">
       <p class="form-note">自动自检读取文字 API 配置与本机媒体资源。完整离线自检会校验现有大权重，耗时取决于磁盘。面板关闭后仍可继续检查。</p>
       <div class="model-audit-toolbar">
         <p role="status"></p><time hidden></time>

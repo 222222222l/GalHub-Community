@@ -18,7 +18,16 @@ export async function validateGameUI(store, input, catalog, projectId) {
   if (input.designPresetId !== undefined) out.designPresetId = input.designPresetId === null ? null : choice(input.designPresetId, GALGAME_UI_PRESETS.map(p => p.id), 'Galgame UI 设计预设');
   for (const block of ['title','hud','theme','gameplay','menus']) if (input[block] !== undefined) assert(input[block] && typeof input[block] === 'object' && !Array.isArray(input[block]), block + '设置无效');
   const title = input.title || {}, hud = input.hud || {}, theme = input.theme || {}, gameplay = input.gameplay || {}, menus = input.menus || {};
+  const langMap = (raw, max, label) => {
+    if (raw === undefined) return undefined;
+    assert(raw && typeof raw === 'object' && !Array.isArray(raw), label + '多语言映射无效');
+    const clean = {};
+    for (const k of ['zh', 'ja', 'en']) if (raw[k] !== undefined && raw[k] !== '') clean[k] = text(raw[k], `${label}.${k}`, max, true);
+    return Object.keys(clean).length ? clean : undefined;
+  };
   for (const [k,max] of [['text',120],['subtitle',240]]) if (title[k] !== undefined) out.title[k] = text(title[k], k, max, true);
+  const tv = langMap(title.titleVariants, 120, '标题'); if (tv) out.title.titleVariants = tv;
+  const sv = langMap(title.subtitleVariants, 240, '副标题'); if (sv) out.title.subtitleVariants = sv;
   if (title.enabled !== undefined) out.title.enabled = bool(title.enabled,'标题界面');
   if (title.align !== undefined) out.title.align = choice(title.align,['left','center','right'],'标题对齐');
   for (const [k,min,max] of [['x',10,90],['y',8,65],['buttonWidth',120,400],['gap',0,30]]) if (title[k] !== undefined) out.title[k] = number(title[k],min,max,k);
@@ -42,6 +51,7 @@ export async function validateGameUI(store, input, catalog, projectId) {
   for (const [k,min,max] of [['width',40,96],['height',40,96],['slots',1,12],['autoSeconds',1,15]]) if (menus[k] !== undefined) out.menus[k]=number(menus[k],min,max,k);
   assert(Number.isInteger(out.menus.slots),'存档槽数量应为整数');
   if (menus.credits !== undefined) out.menus.credits=text(menus.credits,'制作名单',6000,true);
+  const cv = langMap(menus.creditsVariants, 6000, '制作名单'); if (cv) out.menus.creditsVariants = cv;
   for (const [key, allowed] of [['startButtons',START_ACTIONS],['hudButtons',HUD_ACTIONS]]) {
     if (input[key] === undefined) continue;
     assert(Array.isArray(input[key]) && input[key].length<=allowed.length,'按钮列表无效'); const seen=new Set();

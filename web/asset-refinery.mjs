@@ -1,3 +1,4 @@
+import {uiMarkup, uiText} from './ui-text.mjs';
 import {createSaveCoordinator} from './persistence.mjs';
 import {workbenchKinds} from './workbench-catalog.mjs';
 
@@ -33,7 +34,7 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
     capabilities = (catalog?.plugins || []).filter(plugin => plugin.status === 'ready')
       .flatMap(plugin => plugin.capabilities.filter(capability => capability.ready && capability.assetNode));
     const interrupted = [...documents.values()].some(value => dirty(value) && previous.has(entryKey(value.capability)) && !canEditDraft(value));
-    if (interrupted) toast('素材处理插件当前不可用。草稿仍保存在此页，请启用插件后继续编辑和保存。', true);
+    if (interrupted) toast(uiText('素材处理插件当前不可用。草稿仍保存在此页，请启用插件后继续编辑和保存。'), true);
     reconcileSelection();
     if (root) showDraftStatus();
   }
@@ -57,7 +58,7 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
         + encodeURIComponent(capability.assetNode.entry) + '?v=' + encodeURIComponent(capability.version);
       modules.set(key, import(path).catch(error => {
         modules.delete(key);
-        throw Error('无法加载素材处理插件：' + error.message);
+        throw Error(uiText('无法加载素材处理插件：') + error.message);
       }));
     }
     return modules.get(key);
@@ -68,15 +69,15 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
       root = document.createElement('section');
       root.id = 'asset-refinery';
       root.setAttribute('aria-labelledby', 'asset-processor-heading');
-      root.innerHTML = '<header><h2 id="asset-processor-heading">素材预览</h2><span id="refinery-info" role="status"></span></header>'
-        + '<nav id="refinery-drafts" aria-label="待保存的精修草稿" hidden></nav>'
+      root.innerHTML = uiMarkup('<header><h2 id="asset-processor-heading">素材预览</h2><span id="refinery-info" role="status"></span></header>')
+        + uiMarkup('<nav id="refinery-drafts" aria-label="待保存的精修草稿" hidden></nav>')
         + '<p id="refinery-receipt" role="status" hidden></p>'
         + '<div class="refinery-surface" id="refinery-preview"><p class="refinery-empty">' + idleHint + '</p></div>'
         + '<div class="refinery-processor" hidden></div><div class="refinery-save" hidden>'
-        + '<label id="refinery-name-field">素材名称<input id="refinery-name" maxlength="120" placeholder="精修素材名称"></label>'
-        + '<label id="refinery-character-field">应用到角色（可选）<select id="refinery-character"></select></label>'
-        + '<button id="refinery-save" class="primary">另存精修素材</button>'
-        + '<button id="refinery-place">放入上方编排画布</button><button id="refinery-copy">复制到当前项目素材库</button></div>'
+        + uiMarkup('<label id="refinery-name-field">素材名称<input id="refinery-name" maxlength="120" placeholder="精修素材名称"></label>')
+        + uiMarkup('<label id="refinery-character-field">应用到角色（可选）<select id="refinery-character"></select></label>')
+        + uiMarkup('<button id="refinery-save" class="primary">另存精修素材</button>')
+        + uiMarkup('<button id="refinery-place">放入上方编排画布</button><button id="refinery-copy">复制到当前项目素材库</button></div>')
         + '<p class="form-note refinery-note" hidden></p>';
       document.querySelector('main').append(root);
       const drafts = q('#refinery-drafts');
@@ -116,7 +117,7 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
       q('#refinery-save').onclick = safe(save);
       q('#refinery-place').onclick = safe(async () => {
         if (!selection) return;
-        if (dirty(draft)) throw Error('请先保存精修结果，再放入画布');
+        if (dirty(draft)) throw Error(uiText('请先保存精修结果，再放入画布'));
         await useImage(draft?.savedItem || selection.item);
       });
       q('#refinery-copy').onclick = safe(copySource);
@@ -163,7 +164,7 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
       } else {
         const message = document.createElement('p');
         message.className = 'refinery-empty';
-        message.textContent = item ? '此素材没有可用的预览' : idleHint;
+        message.textContent = item ? uiText('此素材没有可用的预览') : idleHint;
         preview.append(message);
       }
     }
@@ -196,14 +197,14 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
       list.replaceChildren();
       if (rows.length) {
         const label = document.createElement('strong');
-        label.textContent = '待保存草稿 · ' + rows.length;
+        label.textContent = uiText('待保存草稿 · ') + rows.length;
         list.append(label);
         for (const row of rows) {
           const button = document.createElement('button');
           button.type = 'button';
           button.className = 'refinery-draft-link';
           button.dataset.draft = row.key;
-          button.textContent = row.name + (row.editable ? '' : ' · 处理插件不可用');
+          button.textContent = row.name + (row.editable ? '' : uiText(' · 处理插件不可用'));
           button.disabled = isBusy() || !row.editable;
           if (row.active) button.setAttribute('aria-current', 'true');
           list.append(button);
@@ -224,7 +225,7 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
     if (!root) return;
     root.toggleAttribute('data-has-asset', !!(opening || selection));
     const item = selection?.item, processor = draft?.processor;
-    q('#asset-processor-heading').textContent=draft?.capability?.name || '素材预览';
+    q('#asset-processor-heading').textContent=draft?.capability?.name || uiText('素材预览');
     const busy = isBusy();
     q('.refinery-save').hidden = !item;
     q('#refinery-name-field').hidden = !processor;
@@ -257,13 +258,13 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
       && value.capability.pluginId === capability.pluginId && value.capability.id === capability.id);
     if (existing.length < processor.draftLimit) return;
     const clean = existing.find(value => !dirty(value));
-    if (!clean) throw Error('精修草稿已达上限，请先保存其中一项后再打开其他素材');
+    if (!clean) throw Error(uiText('精修草稿已达上限，请先保存其中一项后再打开其他素材'));
     documents.delete(clean.key);
     draftSaves.forget(clean.key);
   }
 
   async function open(item, options = {}) {
-    if (isBusy()) throw Error('素材正在保存，请稍候');
+    if (isBusy()) throw Error(uiText('素材正在保存，请稍候'));
     mount();
     const capability = processorFor(item, options.pluginId);
     const next = {item, options, projectId, entry: entryKey(capability)};
@@ -310,13 +311,13 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
   async function copySource() {
     if (!selection || isBusy()) return;
     const p = context().project, item = selection.item, source = item.references[0]?.projectId;
-    if (!source) throw Error('素材来源项目不存在');
+    if (!source) throw Error(uiText('素材来源项目不存在'));
     const result = await api('/projects/' + p.id + '/assets-copy', {
       revision: p.revision, sourceProjectId: source, assetIds: [item.id]
     });
     if (context().project?.id === p.id) onProject(result.project);
     await refresh();
-    toast('素材已复制到当前项目');
+    toast(uiText('素材已复制到当前项目'));
   }
 
   function beginReceipt() {
@@ -330,7 +331,7 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
   }
 
   async function saveAll() {
-    if (busy && !draftSaves.busy()) throw Error('素材正在保存，请稍候');
+    if (busy && !draftSaves.busy()) throw Error(uiText('素材正在保存，请稍候'));
     if (!draftSaves.busy() && draftSaves.pending().length) beginReceipt();
     try { return await draftSaves.run(); }
     finally {
@@ -341,12 +342,12 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
 
   async function saveDocument(value) {
     const batch = receipt, p = context().project;
-    if (busy) throw Error('素材正在保存，请稍候');
+    if (busy) throw Error(uiText('素材正在保存，请稍候'));
     busy = true;
     update();
     try {
-      if (!canEditDraft(value)) throw Error('请启用此草稿所使用的处理插件后重试');
-      if (!p || value.projectId !== p.id) throw Error('作品已切换，精修草稿仍保留');
+      if (!canEditDraft(value)) throw Error(uiText('请启用此草稿所使用的处理插件后重试'));
+      if (!p || value.projectId !== p.id) throw Error(uiText('作品已切换，精修草稿仍保留'));
       const sourceProjectId = value.item.references.some(ref => ref.projectId === p.id)
         ? p.id : value.item.references[0]?.projectId;
       const {result, notice} = await value.processor.saveDraft(value, {
@@ -370,7 +371,7 @@ export function createAssetRefinery({context, api, onProject, refresh, toast, us
         await onSaved?.(value.savedItem, value.item);
         await refresh();
       } catch (error) {
-        toast('素材已另存，界面更新失败：' + error.message, true);
+        toast(uiText('素材已另存，界面更新失败：') + error.message, true);
       }
     } catch (error) {
       batch.failed = value.name.trim() || value.item.title;

@@ -51,3 +51,27 @@ test('GitHub syntax, rights, official reservations and active owner quota are en
   for(const invalid of [{rightsConfirmed:false},{releaseTag:'../v1'},{sourceKind:'builtin'},{pluginId:'media-trim'},{capabilities:['prompt.enhance']},{format:'asset-processor/v1'}])await assert.rejects(catalog.begin('owner',{...spec,...invalid}),{status:400});
   for(let index=0;index<16;index++)await catalog.begin('owner',{...spec,pluginId:'plugin-'+index});await assert.rejects(catalog.begin('owner',spec),{status:429});assert.equal((await catalog.byOwner('owner')).items.length,16);
 });
+
+test('listing translations and feeds follow the published edition, with cumulative public downloads',async()=>{
+  const store=storage(),catalog=createPluginCatalog(store);
+  async function stage(version,prev){
+    const bytes=JSON.stringify({manifest:{...manifest,version},source:'export default {}'});
+    const item=await catalog.begin('creator',{...packageSpec(bytes),pluginVersion:version,pluginEntryId:prev});
+    store.files.set(pluginKey(item.id,item.version),Buffer.from(bytes));
+    await catalog.finish(item.id,item.version,'creator');return item;
+  }
+  const first=await stage('1.0.0');
+  const en={title:'Example',description:'A sample extension',tags:['utility']};
+  await catalog.translate(first.id,first.version,{en});
+  await catalog.change(first.id,first.version,'approve');
+  const second=await stage('1.1.0',first.id),other=await stage('1.0.0');
+  await catalog.change(other.id,other.version,'approve');
+  assert.equal((await catalog.editions(first.id)).editions.length,1);
+  assert.equal((await catalog.reviewMetadata(second.id,second.version)).translations,undefined);
+  await catalog.countDownload(first.id,first.version);await catalog.change(first.id,second.version,'approve');
+  const page=await catalog.browse(new URLSearchParams({sort:'downloads'}));
+  assert.equal(page.plugins[0].id,first.id);assert.equal(page.plugins[0].downloads,1);
+  assert.equal((await catalog.editions(first.id)).editions.find(e=>e.version===first.version).translations.en.title,'Example');
+  await catalog.change(first.id,second.version,'withdraw');
+  assert.equal((await catalog.feed()).find(e=>e.id===first.id).editions.length,1);
+});

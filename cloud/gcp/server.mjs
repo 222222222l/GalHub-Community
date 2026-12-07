@@ -11,6 +11,8 @@ import {googleStorage,Fault,requireValue} from './storage.mjs';
 const assets=new Map(Object.entries({
   '/':['community.html','text/html'], '/community':['community.html','text/html'], '/studio':['community.html','text/html'],
   '/community.css':['community.css','text/css'], '/community.mjs':['community.mjs','text/javascript'],
+  '/ui-text.mjs':['ui-text.mjs','text/javascript'], '/ui-locale.mjs':['ui-locale.mjs','text/javascript'],
+  '/community-en.json':['community-en.json','application/json'], '/community-ja.json':['community-ja.json','application/json'],
   '/community-account.mjs':['community-account.mjs','text/javascript'],
   '/community-password.mjs':['community-password.mjs','text/javascript'],
   '/community-upload.mjs':['community-upload.mjs','text/javascript'],
@@ -35,9 +37,9 @@ async function* withFrameBridge(source){
   }
   if(!inserted)yield* opening();
 }
-async function body(req) {
+async function body(req,limit=16384) {
   let size=0;const chunks=[];
-  for await(const chunk of req){size+=chunk.length;requireValue(size<=16384,413,'请求太大');chunks.push(chunk);}
+  for await(const chunk of req){size+=chunk.length;requireValue(size<=limit,413,'请求太大');chunks.push(chunk);}
   try {return JSON.parse(Buffer.concat(chunks));} catch {throw new Fault(400,'无效 JSON');}
 }
 export function cloudService({mode,bucket,storage=googleStorage(bucket),accountStore,deliverMail,playOrigin,creators='',reviewHash='',webRoot=new URL('./public/',import.meta.url)}) {
@@ -82,9 +84,21 @@ export function cloudService({mode,bucket,storage=googleStorage(bucket),accountS
         }
         if(method==='GET' && ['/v1/games','/api/community/games'].includes(p))return json(await catalog.browse(url.searchParams));
         if(method==='GET'&&['/v1/plugins','/api/community/plugins'].includes(p))return json(await plugins.browse(url.searchParams));
+        const metadataRoute=p.match(/^\/v1\/(plugin-review|review)\/([a-f0-9]{32})\/([a-f0-9]{32})\/translations$/);
+        if(['GET','PUT'].includes(method) && metadataRoute){
+          reviewer();
+          const registry=metadataRoute[1]==='review'?catalog:plugins;
+          if(method==='GET')return json(await registry.reviewMetadata(metadataRoute[2],metadataRoute[3]));
+          return json(await registry.translate(metadataRoute[2],metadataRoute[3],await body(req,128*1024)));
+        }
+        if(method==='GET'&&p==='/v1/plugin-feed')return json({plugins:await plugins.feed()});
+        const editionsRoute=p.match(/^\/v1\/plugins\/([a-f0-9]{32})\/versions$/);
+        if(method==='GET' && editionsRoute)return json(await plugins.editions(editionsRoute[1]));
         const downloadRoute=p.match(/^\/(v1\/plugins|api\/community\/plugins|v1\/plugin-review)\/([a-f0-9]{32})(?:\/([a-f0-9]{32}))?\/download$/);
         if(method==='GET'&&downloadRoute){const [,scope,id,version]=downloadRoute,review=scope==='v1/plugin-review';if(review)reviewer();
-          const item=await plugins.download(id,version,review);return await sendEdition(item.key,item.generation,'application/octet-stream',{'Content-Disposition':`attachment; filename="${item.filename}"`,'Content-Security-Policy':"sandbox; default-src 'none'"});}
+          const item=await plugins.download(id,version,review);
+          if(!review)await plugins.countDownload(id,item.version).catch(error=>console.warn('Download counter unavailable',error.name));
+          return await sendEdition(item.key,item.generation,'application/octet-stream',{'Content-Disposition':`attachment; filename="${item.filename}"`,'Content-Security-Policy':"sandbox; default-src 'none'"});}
         if(method==='POST'&&p==='/v1/plugin-editions'){const author=await owner();reviewer(digest(String(req.headers['x-galhub-reviewer']||'')));const input=await body(req);return json(await plugins.begin(author,input,{official:input?.official===true}),201);}
         if(method==='GET'&&p==='/v1/plugin-review'){reviewer();return json(await plugins.pending());}
         const pluginAction=p.match(/^\/v1\/(plugin-submissions|plugin-review)\/([a-f0-9]{32})\/([a-f0-9]{32})\/(approve|withdraw|finish)$/);

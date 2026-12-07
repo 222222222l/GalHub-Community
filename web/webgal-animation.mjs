@@ -1,3 +1,4 @@
+import {uiText} from './ui-text.mjs';
 // Original editor model. Runtime contracts referenced from WebGAL 4.6.6 animations.ts.
 export const ANIMATION_TRACKS=[['position.x','横向位置'],['position.y','纵向位置'],['scale.x','横向缩放'],['scale.y','纵向缩放'],['alpha','透明度'],['rotation','旋转（弧度）'],['blur','模糊'],['brightness','亮度']];
 export const ANIMATION_EASES=['linear','easeIn','easeOut','easeInOut','circIn','circOut','circInOut','backIn','backOut','backInOut','bounceIn','bounceOut','bounceInOut','anticipate'];
@@ -44,7 +45,7 @@ export function writeAnimation(model){
  const errors=animationIssues(raw,model.overrides).filter(d=>d.severity==='error');if(errors.length)throw Error(errors.map(d=>d.message).join('；'));return raw;
 }
 export function patchAnimationCommand(command,raw){
- if(command.command!=='setTempAnimation'||command.multiline)throw Error('请选择单行 setTempAnimation 命令');
+ if(command.command!=='setTempAnimation'||command.multiline)throw Error(uiText('请选择单行 setTempAnimation 命令'));
  const colon=command.raw.indexOf(':'),tail=command.raw.slice(colon+1),semi=tail.search(/(?<!\\);/),arg=tail.indexOf(' -');
  const end=Math.min(...[semi,arg,tail.length].filter(n=>n>=0)),segment=tail.slice(0,end),leading=segment.match(/^\s*/)[0],trailing=segment.match(/\s*$/)[0];
  return command.raw.slice(0,colon+1)+leading+JSON.stringify(raw).replaceAll(';','\\;')+trailing+tail.slice(end);
@@ -53,12 +54,12 @@ export const DEFAULT_ANIMATION=[{duration:0,alpha:0},{duration:1000,alpha:1,ease
 
 // Moving a marker is one source-document edit, even when it crosses other frames.
 export function moveAnimationFrame(model,index,time){
- if(!model.frames[index]||!Number.isFinite(time))throw Error('关键帧或时间无效');
+ if(!model.frames[index]||!Number.isFinite(time))throw Error(uiText('关键帧或时间无效'));
  const next=structuredClone(model),frame=next.frames[index];
  frame.time=Math.max(0,Math.min(86400000,Math.round(time)));next.frames.sort((a,b)=>a.time-b.time);
  return {model:next,index:next.frames.indexOf(frame)};
 }
 export function timelineTime(x,left,width,duration,snap=10){
- if(![x,left,width,duration,snap].every(Number.isFinite)||width<=0||duration<0||snap<=0)throw Error('时间标尺参数无效');
+ if(![x,left,width,duration,snap].every(Number.isFinite)||width<=0||duration<0||snap<=0)throw Error(uiText('时间标尺参数无效'));
  return Math.max(0,Math.min(duration,Math.round((x-left)/width*duration/snap)*snap));
 }

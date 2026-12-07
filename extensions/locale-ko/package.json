@@ -1,0 +1,6 @@
+{
+  "name": "@galhub/locale-ko",
+  "version": "1.0.1",
+  "type": "module",
+  "galhub": "manifest.json"
+}

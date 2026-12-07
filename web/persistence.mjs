@@ -1,3 +1,4 @@
+import {uiText} from './ui-text.mjs';
 // Only editor state and drafts belong here. Credentials stay on the server.
 export function createRecovery(storage, namespace, onError = () => {}) {
   const prefix = 'gal-studio:' + namespace + ':';
@@ -31,7 +32,7 @@ export function createSaveCoordinator({projectId}){
  async function run(steps=[]){
   if(running)return running;
   const pid=projectId();
-  running=(async()=>{let completed=0;for(const step of [...steps,...tasks()]){if(projectId()!==pid)throw Error('作品已切换，停止保存；其余草稿仍保留');if(step.dirty&&!step.dirty())continue;try{await step.save();completed++;}catch(error){throw Error('保存中止：'+step.label+' · '+error.message+'。已保存 '+completed+' 项，其余改动仍保留。');}}return completed;})();
+  running=(async()=>{let completed=0;for(const step of [...steps,...tasks()]){if(projectId()!==pid)throw Error(uiText('作品已切换，停止保存；其余草稿仍保留'));if(step.dirty&&!step.dirty())continue;try{await step.save();completed++;}catch(error){throw Error(uiText('保存中止：')+step.label+' · '+error.message+uiText('。已保存 ')+completed+uiText(' 项，其余改动仍保留。'));}}return completed;})();
   try{return await running;}finally{running=null;}
  }
  return {track,peek,forget,pending:tasks,run,busy:()=>!!running};

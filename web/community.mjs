@@ -1,13 +1,14 @@
+import {uiMarkup, uiText} from './ui-text.mjs';
 import {connectAccount} from './community-account.mjs';
 
 const $=id=>document.getElementById(id);
 const genres={
   'visual-novel':'Galgame',
-  romance:'恋爱与乙女',
-  mystery:'悬疑推理',
-  rpg:'叙事 RPG',
-  'interactive-film':'互动影游',
-  other:'其他'
+  romance:uiText('恋爱与乙女'),
+  mystery:uiText('悬疑推理'),
+  rpg:uiText('叙事 RPG'),
+  'interactive-film':uiText('互动影游'),
+  other:uiText('其他')
 };
 const params=new URLSearchParams(location.search);
 const state={
@@ -32,7 +33,7 @@ function applyTheme(next){
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.content=theme==='light'?'#f3f5fa':'#090b12';
   const label=$('theme-label');
-  if(label)label.textContent=theme==='light'?'夜':'昼';
+  if(label)label.textContent=theme==='light'?uiText('夜'):uiText('昼');
   const toggle=$('theme-toggle');
   if(toggle)toggle.setAttribute('aria-pressed',String(theme==='light'));
 }
@@ -79,13 +80,13 @@ async function favorite(game){
   if(active)saved.delete(game.id);else saved.add(game.id);
   let persistent=true;
   try{localStorage.setItem(key,JSON.stringify([...saved]));}catch{persistent=false;}
-  render();notify((active?'已移出本机收藏':'已加入本机收藏')+(persistent?'':'（仅本次浏览有效）'));
+  render();notify((active?uiText('已移出本机收藏'):uiText('已加入本机收藏'))+(persistent?'':uiText('（仅本次浏览有效）')));
 }
 function size(bytes){
   return Number.isFinite(bytes)?(bytes<1024?bytes+' B':bytes<1048576?Math.round(bytes/1024)+' KB':(bytes/1048576).toFixed(1)+' MB'):'';
 }
 function language(code){
-  return {'zh-CN':'简体中文',en:'英语','ja-JP':'日本語','zh/ja':'中 / 日双语','zh/en/ja':'中 / 英 / 日'}[code]||code||'';
+  return uiText({'zh-CN':'简体中文',en:'英语','ja-JP':'日本語','zh/ja':'中 / 日双语','zh/en/ja':'中 / 英 / 日'}[code]||code||'');
 }
 function tagNodes(game){
   const tags=Array.isArray(game.tags)?game.tags.filter(t=>typeof t==='string'&&t.trim()).slice(0,3):[];
@@ -97,7 +98,7 @@ function tagNodes(game){
 function reactionButtons(game){
   const group=el('div','reactions');
   for(const kind of ['like','favorite']){
-    const like=kind==='like',label=like?'点赞':'收藏',active=like?Boolean(member?.likes?.includes(game.id)):saved.has(game.id);
+    const like=kind==='like',label=like?uiText('点赞'):uiText('收藏'),active=like?Boolean(member?.likes?.includes(game.id)):saved.has(game.id);
     const count=(like?game.likeCount:game.favoriteCount)||0;
     const token=game.id+'/'+kind;
     const b=button((like?(active?'♥':'♡'):(active?'★':'☆'))+' '+label+' '+count,'reaction',async()=>{
@@ -112,8 +113,8 @@ function reactionButtons(game){
     });
     b.dataset[like?'like':'save']=game.id;b.disabled=pending.has(token);
     b.setAttribute('aria-pressed',String(active));
-    b.setAttribute('aria-label',label+'《'+game.title+'》，共 '+count);
-    b.title=member?(active?'取消':'')+label:(like?'登录后点赞':'收藏到本机，数量为账号收藏数');
+    b.setAttribute('aria-label',label+'《'+game.title+uiText('》，共 ')+count);
+    b.title=member?(active?uiText('取消'):'')+label:(like?uiText('登录后点赞'):uiText('收藏到本机，数量为账号收藏数'));
     group.append(b);
   }
   return group;
@@ -123,21 +124,21 @@ function details(game){
   const pic=el('div','dialog-picture');art(game,pic,true);
   const text=el('div','detail-body'),title=el('h2','',game.title);title.id='detail-title';
   const meta=el('div','detail-meta');
-  for(const item of [game.authorName?'作者 · '+game.authorName:'',language(game.language),size(game.size)?'单文件 '+size(game.size):'','离线可玩'].filter(Boolean)){
+  for(const item of [game.authorName?uiText('作者')+' · '+game.authorName:'',language(game.language),size(game.size)?uiText('单文件')+' '+size(game.size):'',uiText('离线可玩')].filter(Boolean)){
     meta.append(el('span','detail-meta-chip',item));
   }
   text.append(el('span','category',genres[game.genre]||game.genre),title,meta);
   const tags=tagNodes(game);if(tags)text.append(tags);
-  text.append(el('p','',game.description||'暂无简介。'));
+  text.append(el('p','',game.description||uiText('暂无简介。')));
   const actions=el('div','detail-actions');
-  actions.append(link('立即开演 ↗',game.playUrl,'hero-play',true));
-  if(game.downloadUrl)actions.append(link('下载离线 HTML',game.downloadUrl,'plain'));
+  actions.append(link(uiText('立即开演 ↗'),game.playUrl,'hero-play',true));
+  if(game.downloadUrl)actions.append(link(uiText('下载离线 HTML'),game.downloadUrl,'plain'));
   if(game.shareUrl){
-    const copy=button('复制分享链接','plain',async()=>{
-      try{await navigator.clipboard.writeText(game.shareUrl);copy.textContent='已复制链接';notify('分享链接已复制');}
+    const copy=button(uiText('复制分享链接'),'plain',async()=>{
+      try{await navigator.clipboard.writeText(game.shareUrl);copy.textContent=uiText('已复制链接');notify(uiText('分享链接已复制'));}
       catch{
         let field=text.querySelector('.share-field');
-        if(!field){field=el('input','share-field');field.readOnly=true;field.setAttribute('aria-label','分享链接');field.value=game.shareUrl;text.append(field);}
+        if(!field){field=el('input','share-field');field.readOnly=true;field.setAttribute('aria-label',uiText('分享链接'));field.value=game.shareUrl;text.append(field);}
         field.focus();field.select();
       }
     });
@@ -147,14 +148,19 @@ function details(game){
   $('detail-content').replaceChildren(pic,text);
   $('details').showModal();$('close-detail').focus();
 }
+function localizedListing(item) {
+  const copy = item.translations?.[document.documentElement.lang];
+  return copy ? {...item,originalTitle:item.title,title:copy.title,description:copy.description,
+    summary:copy.description,tags:copy.tags} : item;
+}
 function card(game,idx){
   const node=el('article','game-card'),picture=el('div','picture'),open=button('','image-button',()=>details(game));
-  open.setAttribute('aria-label','查看《'+game.title+'》详情');
+  open.setAttribute('aria-label',uiText('查看《')+game.title+uiText('》详情'));
   art(game,open);
   const badges=el('div','card-badges');
   badges.append(el('span','badge-genre',genres[game.genre]||game.genre));
   const sz=size(game.size);if(sz)badges.append(el('span','badge-size',sz));
-  picture.append(open,badges,el('span','card-index',String(idx+1).padStart(2,'0')),el('span','card-hover-cta','查看情报'));
+  picture.append(open,badges,el('span','card-index',String(idx+1).padStart(2,'0')),el('span','card-hover-cta',uiText('查看情报')));
 
   const body=el('div','card-text'),title=el('h3');
   title.append(button(game.title,'title-button',()=>details(game)));
@@ -162,8 +168,8 @@ function card(game,idx){
   const tags=tagNodes(game);if(tags)body.append(tags);
   body.append(el('p','',game.description||''));
   const foot=el('div','card-foot');
-  foot.append(link('立即试玩 ↗',game.playUrl,'play',true));
-  if(game.downloadUrl)foot.append(link('离线 HTML',game.downloadUrl,'plain'));
+  foot.append(link(uiText('立即试玩 ↗'),game.playUrl,'play',true));
+  if(game.downloadUrl)foot.append(link(uiText('离线 HTML'),game.downloadUrl,'plain'));
   body.append(reactionButtons(game),foot);
   node.append(picture,body);
   return node;
@@ -189,7 +195,7 @@ function renderThumbs(){
     const t=button('','feature-thumb',()=>{state.featureIndex=i;feature();scheduleAuto();});
     t.setAttribute('role','tab');
     t.setAttribute('aria-selected',String(i===state.featureIndex));
-    t.setAttribute('aria-label','切换到《'+g.title+'》');
+    t.setAttribute('aria-label',uiText('切换到《')+g.title+'》');
     t.title=g.title;
     if(g.hasCover||g.coverUrl){
       const img=el('img');img.alt='';img.src=coverSrc(g);img.loading='lazy';
@@ -205,7 +211,7 @@ function feature(){
   const total=state.games.length;$('feature').hidden=!total;if(!total)return;
   const g=state.games[state.featureIndex];
   art(g,$('feature-art'),true);
-  $('feature-label').textContent='本期主打 · '+(genres[g.genre]||g.genre);
+  $('feature-label').textContent=uiText('本期主打 · ')+(genres[g.genre]||g.genre);
   $('feature-title').textContent=g.title;
   $('feature-summary').textContent=g.description||'';
   const meta=$('feature-meta');
@@ -237,7 +243,7 @@ function renderFilters(){
     const chip=el('button','chip');chip.type='button';chip.dataset.genre=type;
     chip.setAttribute('aria-pressed',String(type===state.genre));
     const n=type?(counts.get(type)||0):pool.length;
-    chip.append(document.createTextNode(genres[type]||type||'全部'),el('span','chip-count',String(n)));
+    chip.append(document.createTextNode(genres[type]||type||uiText('全部')),el('span','chip-count',String(n)));
     chip.addEventListener('click',()=>{state.genre=type;storeView();render();});
     return chip;
   }));
@@ -246,7 +252,7 @@ function render(){
   $('favorites').setAttribute('aria-pressed',String(state.favorites));
   const favCount=state.games.filter(g=>saved.has(g.id)).length;
   $('favorite-count').textContent=ready&&favCount?' '+favCount:'';
-  $('library-title').textContent=state.favorites?'我的收藏':'全部作品';
+  $('library-title').textContent=state.favorites?uiText('我的收藏'):uiText('全部作品');
   if(!ready)return;
   if(state.games.length)$('feature-reactions').replaceChildren(reactionButtons(state.games[state.featureIndex]));
   if(detailGame&&$('details').open)$('detail-content').querySelector('.reactions')?.replaceWith(reactionButtons(detailGame));
@@ -255,26 +261,26 @@ function render(){
   const rows=state.games.filter(g=>
     (!state.favorites||saved.has(g.id)) &&
     (!state.genre||g.genre===state.genre) &&
-    [g.title,g.authorName,g.description,genres[g.genre],...(Array.isArray(g.tags)?g.tags:[])].join(' ').toLocaleLowerCase().includes(q)
+    [g.title,g.originalTitle,g.authorName,g.description,genres[g.genre],...(Array.isArray(g.tags)?g.tags:[])].join(' ').toLocaleLowerCase().includes(q)
   );
   if(state.sort==='oldest')rows.reverse();
   if(state.sort==='likes'||state.sort==='favorites'){
     const field=state.sort==='likes'?'likeCount':'favoriteCount';
     rows.sort((a,b)=>(b[field]||0)-(a[field]||0)||(b.updatedAt||'').localeCompare(a.updatedAt||'')||a.id.localeCompare(b.id));
   }
-  if(state.sort==='title')rows.sort((a,b)=>a.title.localeCompare(b.title,'zh-CN'));
+  if(state.sort==='title')rows.sort((a,b)=>a.title.localeCompare(b.title,document.documentElement.lang));
   $('community-grid').replaceChildren(...rows.map(card));
-  $('community-count').textContent=rows.length+' 部';
+  $('community-count').textContent=rows.length+uiText(' 部');
   if(rows.length)setStatus('');
-  else if(!state.games.length)setStatus('暂时还没有公开作品，点击右上角「投稿作品」发布第一部吧。');
-  else if(q||state.genre)setStatus('没有找到符合条件的作品。',()=>{state.query=state.genre='';$('community-query').value='';storeView();render();},'清除筛选');
-  else setStatus('还没有收藏。点击作品卡片上的收藏按钮即可加入。',()=>switchView(false),'浏览全部作品');
+  else if(!state.games.length)setStatus(uiText('暂时还没有公开作品，点击右上角「投稿作品」发布第一部吧。'));
+  else if(q||state.genre)setStatus(uiText('没有找到符合条件的作品。'),()=>{state.query=state.genre='';$('community-query').value='';storeView();render();},uiText('清除筛选'));
+  else setStatus(uiText('还没有收藏。点击作品卡片上的收藏按钮即可加入。'),()=>switchView(false),uiText('浏览全部作品'));
 }
 function switchView(favorites){
   state.favorites=favorites;storeView();render();$('library').scrollIntoView({block:'start'});
 }
 async function load(){
-  ready=false;setStatus('正在读取作品…');
+  ready=false;setStatus(uiText('正在读取作品…'));
   try{
     let cursor='';const games=[],seen=new Set();
     do{
@@ -285,16 +291,16 @@ async function load(){
       if(!response.ok)throw Error();
       const data=await response.json();
       if(!Array.isArray(data.games))throw Error();
-      if(data.state==='unconfigured'){setStatus('这台工作台尚未连接作品广场。');return;}
+      if(data.state==='unconfigured'){setStatus(uiText('这台工作台尚未连接作品广场。'));return;}
       for(const game of data.games)if(!seen.has(game.id)){seen.add(game.id);games.push(game);}
       const next=data.nextCursor;
       if(next && (!/^\d+$/.test(next)||Number(next)<=Number(cursor)))throw Error();
       cursor=next;
     }while(cursor);
-    state.games=games;state.featureIndex=0;
+    state.games=games.map(localizedListing);state.featureIndex=0;
     ready=true;feature();render();scheduleAuto();
   }catch{
-    setStatus('作品暂时无法加载，请检查网络后重试。',load,'重新加载');
+    setStatus(uiText('作品暂时无法加载，请检查网络后重试。'),load,uiText('重新加载'));
   }
 }
 
@@ -324,19 +330,19 @@ document.addEventListener('keydown',e=>{
     ($('plugin-market').hidden?$('community-query'):$('plugin-query')).focus();
   }
 });
-const pluginCategories={gameplay:'轻玩法',media:'媒体接口',asset:'素材处理',authoring:'创作增强',other:'其他'};
+const pluginCategories={gameplay:uiText('轻玩法'),media:uiText('媒体接口'),asset:uiText('素材处理'),authoring:uiText('创作增强'),other:uiText('其他')};
 const pluginGlyphs={gameplay:'◇',media:'◈',asset:'✂',authoring:'✦',other:'❖'};
-const pluginSources={package:'.galhub-plugin',github:'GitHub 开源',builtin:'内置可选'};
+const pluginSources={package:'.galhub-plugin',github:uiText('GitHub 开源'),builtin:uiText('内置可选')};
 const pluginFilterDefs=[
-  ['','全部',()=>true],
-  ['official','官方可选',item=>item.official],
-  ['gameplay','轻玩法',item=>item.category==='gameplay'],
-  ['media','媒体接口',item=>item.category==='media'],
-  ['asset','素材处理',item=>item.category==='asset'],
-  ['authoring','创作增强',item=>item.category==='authoring'],
-  ['package','可下载包',item=>item.sourceKind==='package'],
-  ['github','GitHub 开源',item=>item.sourceKind==='github'],
-  ['community','社区投稿',item=>!item.official]
+  ['',uiText('全部'),()=>true],
+  ['official',uiText('官方可选'),item=>item.official],
+  ['gameplay',uiText('轻玩法'),item=>item.category==='gameplay'],
+  ['media',uiText('媒体接口'),item=>item.category==='media'],
+  ['asset',uiText('素材处理'),item=>item.category==='asset'],
+  ['authoring',uiText('创作增强'),item=>item.category==='authoring'],
+  ['package',uiText('可下载包'),item=>item.sourceKind==='package'],
+  ['github',uiText('GitHub 开源'),item=>item.sourceKind==='github'],
+  ['community',uiText('社区投稿'),item=>!item.official]
 ];
 let marketItems=[],marketFilter='',marketEpoch=0,marketLoaded=false;
 const parentOrigin=new URLSearchParams(location.search).get('parent');
@@ -345,30 +351,30 @@ function pluginDownload(item){return `/api/community/plugins/${encodeURIComponen
 function copyText(value,trigger,label='复制 SHA-256'){
   if(!value)return;
   navigator.clipboard?.writeText(value).then(()=>{
-    if(trigger){const prev=trigger.textContent;trigger.textContent='已复制 ✓';setTimeout(()=>{if(trigger.isConnected)trigger.textContent=prev||label;},1800);}
-    notify('SHA-256 摘要已复制');
-  },()=>notify('浏览器未授权剪贴板，请打开详情手动复制'));
+    if(trigger){const prev=trigger.textContent;trigger.textContent=uiText('已复制 ✓');setTimeout(()=>{if(trigger.isConnected)trigger.textContent=prev||label;},1800);}
+    notify(uiText('SHA-256 摘要已复制'));
+  },()=>notify(uiText('浏览器未授权剪贴板，请打开详情手动复制')));
 }
 async function sendPlugin(item,trigger){
   if(trigger)trigger.disabled=true;
   const prev=trigger?.textContent;
-  if(trigger)trigger.textContent='正在校验…';
+  if(trigger)trigger.textContent=uiText('正在校验…');
   try{
     const response=await fetch(pluginDownload(item),{redirect:'error'});
-    if(!response.ok)throw Error('插件包下载失败');
+    if(!response.ok)throw Error(uiText('插件包下载失败'));
     const bytes=await response.arrayBuffer();
-    if(bytes.byteLength!==item.size||bytes.byteLength>32*1024*1024)throw Error('文件大小与目录记录不符');
+    if(bytes.byteLength!==item.size||bytes.byteLength>32*1024*1024)throw Error(uiText('文件大小与目录记录不符'));
     const sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),byte=>byte.toString(16).padStart(2,'0')).join('');
-    if(sha256!==item.sha256)throw Error('SHA-256 校验失败，已中止发送');
+    if(sha256!==item.sha256)throw Error(uiText('SHA-256 校验失败，已中止发送'));
     const {pluginId,pluginVersion,title,filename,official}=item;
     window.parent.postMessage({
-      type:'galhub-plugin-import',pluginId,pluginVersion,title,filename,official,
+      type:'galhub-plugin-import',listing:item.id,edition:item.version,pluginId,pluginVersion,title,filename,official,
       sourceUrl:item.repoUrl||new URL(pluginDownload(item),location.origin).href,
       sha256,bundle:new TextDecoder('utf-8',{fatal:true}).decode(bytes)
     },parentOrigin);
-    notify('已发送至工作台，请在确认弹窗中核对后安装');
+    notify(uiText('已发送至工作台，请在确认弹窗中核对后安装'));
   }catch(error){notify(error.message);}
-  finally{if(trigger){trigger.disabled=false;trigger.textContent=prev||'发送到工作台安装';}}
+  finally{if(trigger){trigger.disabled=false;trigger.textContent=prev||uiText('发送到工作台安装');}}
 }
 function openPluginDetail(item){
   detailGame=null;
@@ -380,9 +386,9 @@ function openPluginDetail(item){
   const headText=el('div','plugin-detail-heading');
   const pills=el('div','plugin-pills');
   pills.append(
-    el('span','plugin-pill '+(item.official?'is-official':'is-community'),item.official?'官方可选':'社区投稿'),
+    el('span','plugin-pill '+(item.official?'is-official':'is-community'),item.official?uiText('官方可选'):uiText('社区投稿')),
     el('span','plugin-pill is-source-'+item.sourceKind,pluginSources[item.sourceKind]||item.sourceKind),
-    el('span','plugin-pill is-cat-'+(item.category||'other'),pluginCategories[item.category]||'其他')
+    el('span','plugin-pill is-cat-'+(item.category||'other'),pluginCategories[item.category]||uiText('其他'))
   );
   const title=el('h2','',item.title);title.id='detail-title';
   const sub=el('div','plugin-detail-id');
@@ -394,17 +400,18 @@ function openPluginDetail(item){
   const body=el('div','plugin-detail-body');
   const meta=el('div','detail-meta');
   for(const text of [
-    item.authorName?'作者 · @'+item.authorName:'',
-    '许可 · '+(item.license||'未声明'),
+    item.authorName?uiText('作者')+' · @'+item.authorName:'',
+    uiText('许可')+' · '+(item.license||uiText('未声明')),
     'Engine API v'+(item.engineApiVersion||1),
-    item.format?'格式 · '+item.format:'',
-    item.sourceKind==='package'&&item.size?'体积 · '+size(item.size):'',
-    item.updatedAt?'更新 · '+new Date(item.updatedAt).toLocaleDateString('zh-CN'):''
+    item.format?uiText('格式')+' · '+item.format:'',
+    item.sourceKind==='package'&&item.size?uiText('大小')+' · '+size(item.size):'',
+    item.sourceKind==='package'?uiText('下载次数')+' · '+(item.downloads||0):'',
+    item.updatedAt?uiText('更新')+' · '+new Date(item.updatedAt).toLocaleDateString(document.documentElement.lang):''
   ].filter(Boolean))meta.append(el('span','detail-meta-chip',text));
-  body.append(meta,el('p','plugin-detail-desc',item.description||item.summary||'暂无插件说明。'));
+  body.append(meta,el('p','plugin-detail-desc',item.description||item.summary||uiText('暂无插件说明。')));
 
   const capBlock=el('div','plugin-detail-section');
-  capBlock.append(el('h3','','声明能力（Capabilities）'));
+  capBlock.append(el('h3','',uiText('声明能力（Capabilities）')));
   const caps=el('ul','plugin-capabilities');
   for(const cap of item.capabilities||[])caps.append(el('li','',cap));
   capBlock.append(caps);
@@ -413,52 +420,52 @@ function openPluginDetail(item){
   if(item.sourceKind==='package'&&item.sha256){
     const shaBlock=el('div','plugin-detail-section');
     const rowHead=el('div','plugin-detail-rowhead');
-    rowHead.append(el('h3','','SHA-256 校验摘要'));
-    const copyBtn=button('复制完整摘要','plain is-compact',()=>copyText(item.sha256,copyBtn,'复制完整摘要'));
+    rowHead.append(el('h3','',uiText('SHA-256 校验摘要')));
+    const copyBtn=button(uiText('复制完整摘要'),'plain is-compact',()=>copyText(item.sha256,copyBtn,uiText('复制完整摘要')));
     rowHead.append(copyBtn);
-    const shaInput=el('input','share-field');shaInput.readOnly=true;shaInput.value=item.sha256;shaInput.setAttribute('aria-label','SHA-256 校验摘要');
+    const shaInput=el('input','share-field');shaInput.readOnly=true;shaInput.value=item.sha256;shaInput.setAttribute('aria-label',uiText('SHA-256 校验摘要'));
     shaInput.onclick=()=>shaInput.select();
     shaBlock.append(rowHead,shaInput);
     body.append(shaBlock);
   }
 
   const installBlock=el('div','plugin-detail-section');
-  installBlock.append(el('h3','','安装方式'));
+  installBlock.append(el('h3','',uiText('安装方式')));
   if(item.sourceKind==='package'){
     installBlock.append(el('p','plugin-install-note',studioBridge
-      ?'点击下方「发送到工作台安装」会自动校验 SHA-256 并弹出工作台管理员确认窗口；也可下载 .galhub-plugin 后在「插件管理 → 导入自定义插件」手动选择。'
-      :'点击下载 .galhub-plugin 文件后，打开 GalHub 工作台右上角「更多 → 工作区插件管理」，在导入面板中选择该文件并核对 SHA-256 即可安装。'));
+      ?uiText('点击下方「发送到工作台安装」会自动校验 SHA-256 并弹出工作台管理员确认窗口；也可下载 .galhub-plugin 后在「插件管理 → 导入自定义插件」手动选择。')
+      :uiText('点击下载 .galhub-plugin 文件后，打开 GalHub 工作台右上角「更多 → 工作区插件管理」，在导入面板中选择该文件并核对 SHA-256 即可安装。')));
   }else if(item.sourceKind==='github'){
-    installBlock.append(el('p','plugin-install-note','前往作者的 GitHub 仓库查看源码、说明文档与 Release 附件，确认安全后使用 scripts/package-plugins.mjs 打包或下载 .galhub-plugin 导入工作台。'));
+    installBlock.append(el('p','plugin-install-note',uiText('前往作者的 GitHub 仓库查看源码、说明文档与 Release 附件，确认安全后使用 scripts/package-plugins.mjs 打包或下载 .galhub-plugin 导入工作台。')));
   }else{
-    installBlock.append(el('p','plugin-install-note',item.installHint||'已随 GalHub 桌面版内置，直接在工作台「插件管理」中一键安装或启用，无需额外下载。'));
+    installBlock.append(el('p','plugin-install-note',(item.installHint?uiText(item.installHint):'')||uiText('已随 GalHub 桌面版内置，直接在工作台「插件管理」中一键安装或启用，无需额外下载。')));
   }
   body.append(installBlock);
 
   if(!item.official||item.sourceKind==='github'){
     const warn=el('div','trust-callout');
-    warn.append(el('strong','','安全提示 · 第三方自定义代码'),el('p','',item.sourceKind==='github'
-      ?'GitHub 仓库由社区作者独立维护，平台不自动拉取或执行远程代码。安装前请自行审阅源码与依赖许可。'
-      :'第三方插件将在本地工作台上下文中运行。请仅安装你信任且已核对 SHA-256 摘要的版本；官方保留能力与素材处理器入口默认隔离。'));
+    warn.append(el('strong','',uiText('安全提示 · 第三方自定义代码')),el('p','',item.sourceKind==='github'
+      ?uiText('GitHub 仓库由社区作者独立维护，平台不自动拉取或执行远程代码。安装前请自行审阅源码与依赖许可。')
+      :uiText('第三方插件将在本地工作台上下文中运行。请仅安装你信任且已核对 SHA-256 摘要的版本；官方保留能力与素材处理器入口默认隔离。')));
     body.append(warn);
   }
 
   const actions=el('div','detail-actions');
   if(item.sourceKind==='package'){
     if(studioBridge){
-      const sendBtn=button('发送到工作台安装','hero-play',()=>sendPlugin(item,sendBtn));
+      const sendBtn=button(uiText('发送到工作台安装'),'hero-play',()=>sendPlugin(item,sendBtn));
       actions.append(sendBtn);
     }
-    const dl=link('下载 '+item.filename,pluginDownload(item),studioBridge?'plain':'hero-play');
+    const dl=link(uiText('下载 ')+item.filename,pluginDownload(item),studioBridge?'plain':'hero-play');
     dl.download=item.filename;
     actions.append(dl);
     if(item.repoUrl&&/^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/.test(item.repoUrl)){
-      actions.append(link('源码仓库 ↗',item.repoUrl,'plain',true));
+      actions.append(link(uiText('源码仓库 ↗'),item.repoUrl,'plain',true));
     }
   }else if(item.sourceKind==='github'&&item.repoUrl&&/^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/.test(item.repoUrl)){
-    actions.append(link('打开 GitHub 仓库 ↗',item.repoUrl,'hero-play',true));
+    actions.append(link(uiText('打开 GitHub 仓库 ↗'),item.repoUrl,'hero-play',true));
   }else{
-    actions.append(el('span','plugin-builtin-tag','✓ 已随桌面发行版内置'));
+    actions.append(el('span','plugin-builtin-tag',uiText('✓ 已随桌面发行版内置')));
   }
   body.append(actions);
   wrap.append(hero,body);
@@ -473,15 +480,15 @@ function openPluginSpecDialog(){
   const hero=el('div','plugin-detail-head');
   hero.append(el('div','plugin-emblem','✦'));
   const heading=el('div','plugin-detail-heading');
-  const title=el('h2','','自定义插件制作与发布规范');title.id='detail-title';
-  heading.append(el('div','plugin-pills'),title,el('p','plugin-spec-sub','Engine API v1 · 零外部 CDN · 管理员显式确认安装'));
+  const title=el('h2','',uiText('自定义插件制作与发布规范'));title.id='detail-title';
+  heading.append(el('div','plugin-pills'),title,el('p','plugin-spec-sub',uiText('Engine API v1 · 零外部 CDN · 管理员显式确认安装')));
   hero.append(heading);
   const body=el('div','plugin-detail-body');
   const bullets=[
-    ['1. 两种插件形态','支持标准扩展（JSON 包内含 manifest + 导出 activate(host) 的 ES 模块源码 + 可选 base64 assets），或声明式轻玩法包（format: "gameplay/v1"，含 <= 256 KiB 的 export default function player.mjs，自动通过离线语法校验）。'],
-    ['2. 清单与打包格式','文件命名为 <id>-<version>.galhub-plugin，上限 32 MiB；需声明唯一小写 pluginId、合法 semver 版本、engineApiVersion: 1 与 capabilities 列表。官方示例与打包脚本见仓库 scripts/package-plugins.mjs 与 docs/PLUGIN-AUTHORING.md。'],
-    ['3. 两种社区发布方式','登录后点击「发布插件」：① 直接上传 .galhub-plugin（服务端自动核对 SHA-256 与清单一致性）；② 提交 https://github.com/<owner>/<repo> 开源仓库链接与发行 Tag。提交后经审核上架，支持同 ID 迭代新版本与随时撤回。'],
-    ['4. 保留能力与安全边界','第三方插件禁止冒用官方保留 ID、asset-processor/v1 或 studio.assistant / prompt.enhance / live2d.author / portrait.crop / asset.* 保留能力；从工作台导入时必须由管理员勾选显式信任确认，绝不静默执行。']
+    [uiText('1. 两种插件形态'),uiText('支持标准扩展（JSON 包内含 manifest + 导出 activate(host) 的 ES 模块源码 + 可选 base64 assets），或声明式轻玩法包（format: "gameplay/v1"，含 <= 256 KiB 的 export default function player.mjs，自动通过离线语法校验）。')],
+    [uiText('2. 清单与打包格式'),uiMarkup('文件命名为 <id>-<version>.galhub-plugin，上限 32 MiB；需声明唯一小写 pluginId、合法 semver 版本、engineApiVersion: 1 与 capabilities 列表。官方示例与打包脚本见仓库 scripts/package-plugins.mjs 与 docs/PLUGIN-AUTHORING.md。')],
+    [uiText('3. 两种社区发布方式'),uiMarkup('登录后点击「发布插件」：① 直接上传 .galhub-plugin（服务端自动核对 SHA-256 与清单一致性）；② 提交 https://github.com/<owner>/<repo> 开源仓库链接与发行 Tag。提交后经审核上架，支持同 ID 迭代新版本与随时撤回。')],
+    [uiText('4. 保留能力与安全边界'),uiText('第三方插件禁止冒用官方保留 ID、asset-processor/v1 或 studio.assistant / prompt.enhance / live2d.author / portrait.crop / asset.* 保留能力；从工作台导入时必须由管理员勾选显式信任确认，绝不静默执行。')]
   ];
   for(const [head,copy] of bullets){
     const sec=el('div','plugin-detail-section');
@@ -489,7 +496,7 @@ function openPluginSpecDialog(){
     body.append(sec);
   }
   const actions=el('div','detail-actions');
-  actions.append(button('立即发布插件','hero-play',()=>{$('details').close();$('plugin-upload-entry').click();}));
+  actions.append(button(uiText('立即发布插件'),'hero-play',()=>{$('details').close();$('plugin-upload-entry').click();}));
   body.append(actions);
   wrap.append(hero,body);
   $('detail-content').replaceChildren(wrap);
@@ -505,10 +512,10 @@ function pluginCard(item,idx){
   const top=el('div','plugin-card-top');
   const pills=el('div','plugin-pills');
   pills.append(
-    el('span','plugin-pill '+(item.official?'is-official':'is-community'),item.official?'官方可选':'社区投稿'),
+    el('span','plugin-pill '+(item.official?'is-official':'is-community'),item.official?uiText('官方可选'):uiText('社区投稿')),
     el('span','plugin-pill is-source-'+item.sourceKind,pluginSources[item.sourceKind]||item.sourceKind)
   );
-  const catTag=el('span','plugin-cat-label',(pluginGlyphs[item.category]||'❖')+' '+(pluginCategories[item.category]||'其他'));
+  const catTag=el('span','plugin-cat-label',(pluginGlyphs[item.category]||'❖')+' '+(pluginCategories[item.category]||uiText('其他')));
   top.append(pills,catTag);
 
   const head=el('div','plugin-card-head');
@@ -529,45 +536,37 @@ function pluginCard(item,idx){
 
   node.append(top,head,desc,caps);
 
-  if(item.sourceKind==='package'){
-    const digestRow=el('div','plugin-digest-row');
-    digestRow.append(el('span','plugin-size',size(item.size)||'—'));
-    digestRow.append(el('code','plugin-sha','SHA256 '+(item.sha256||'').slice(0,12)+'…'));
-    const copyBtn=button('复制','plugin-copy-btn',()=>copyText(item.sha256,copyBtn,'复制'));
-    copyBtn.setAttribute('aria-label','复制 '+item.title+' 的 SHA-256');
-    digestRow.append(copyBtn);
-    node.append(digestRow);
-  }else if(item.sourceKind==='github'){
+  if(item.sourceKind==='github'){
     const note=el('div','plugin-source-note is-github');
-    note.append(el('span','','开源仓库外链 · 第三方代码请自行审查'));
+    note.append(el('span','',uiText('开源仓库外链 · 第三方代码请自行审查')));
     if(item.releaseTag)note.append(el('code','',item.releaseTag));
     node.append(note);
-  }else{
+  }else if(item.sourceKind==='builtin'){
     const note=el('div','plugin-source-note is-builtin');
-    note.textContent='随桌面版内置 · 工作台一键启用';
+    note.textContent=uiText('随桌面版内置 · 工作台一键启用');
     node.append(note);
   }
 
   const foot=el('div','plugin-card-foot');
   if(item.sourceKind==='package'){
     if(studioBridge){
-      const sendBtn=button('发送到工作台','play is-primary',()=>sendPlugin(item,sendBtn));
+      const sendBtn=button(uiText('发送到工作台'),'play is-primary',()=>sendPlugin(item,sendBtn));
       foot.append(sendBtn);
-      const dl=link('下载',''+pluginDownload(item),'plain');
+      const dl=link(uiText('下载'),''+pluginDownload(item),'plain');
       dl.download=item.filename;
       foot.append(dl);
     }else{
-      const dl=link('下载插件包',pluginDownload(item),'play');
+      const dl=link(uiText('下载插件包'),pluginDownload(item),'play');
       dl.download=item.filename;
       foot.append(dl);
     }
   }else if(item.sourceKind==='github'&&item.repoUrl&&/^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/.test(item.repoUrl)){
-    foot.append(link('GitHub 仓库 ↗',item.repoUrl,'play is-cool',true));
+    foot.append(link(uiText('GitHub 仓库 ↗'),item.repoUrl,'play is-cool',true));
   }else{
-    foot.append(button('查看启用说明','plain is-grow',()=>openPluginDetail(item)));
+    foot.append(button(uiText('查看启用说明'),'plain is-grow',()=>openPluginDetail(item)));
   }
   if(item.sourceKind!=='builtin'){
-    foot.append(button('详情','plain',()=>openPluginDetail(item)));
+    foot.append(button(uiText('详情'),'plain',()=>openPluginDetail(item)));
   }
   node.append(foot);
   return node;
@@ -592,7 +591,7 @@ function renderMarket(){
   const official=marketItems.filter(item=>item.official).length;
   const pkgs=marketItems.filter(item=>item.sourceKind==='package').length;
   const community=marketItems.length-official;
-  $('plugin-counts').textContent=`官方可选 ${official} · 可下载包 ${pkgs} · 社区插件 ${community} · 总计 ${marketItems.length}`;
+  $('plugin-counts').textContent=uiText`官方可选 ${official} · 可下载包 ${pkgs} · 社区插件 ${community} · 总计 ${marketItems.length}`;
   if($('stat-plugin-official'))$('stat-plugin-official').textContent=String(official);
   if($('stat-plugin-packages'))$('stat-plugin-packages').textContent=String(pkgs);
   if($('stat-plugin-community'))$('stat-plugin-community').textContent=String(community);
@@ -600,18 +599,18 @@ function renderMarket(){
   renderPluginFilters();
   const q=$('plugin-query').value.trim().toLowerCase(),sort=$('plugin-sort').value;
   const activeDef=pluginFilterDefs.find(([key])=>key===marketFilter)||pluginFilterDefs[0];
-  const rows=marketItems.filter(item=>activeDef[2](item)&&[item.title,item.pluginId,item.description,item.authorName,pluginCategories[item.category],...(item.tags||[]),...(item.capabilities||[])].join(' ').toLowerCase().includes(q));
-  rows.sort((left,right)=>(sort==='official'?Number(right.official)-Number(left.official)||Number(right.sourceKind==='package')-Number(left.sourceKind==='package'):0)||(sort==='name'?left.title.localeCompare(right.title,'zh-CN'):(right.updatedAt||'').localeCompare(left.updatedAt||''))||left.title.localeCompare(right.title,'zh-CN'));
+  const rows=marketItems.filter(item=>activeDef[2](item)&&[item.title,item.originalTitle,item.pluginId,item.description,item.authorName,pluginCategories[item.category],...(item.tags||[]),...(item.capabilities||[])].join(' ').toLowerCase().includes(q));
+  rows.sort((left,right)=>(sort==='downloads'?(right.downloads||0)-(left.downloads||0):0)||(sort==='official'?Number(right.official)-Number(left.official)||Number(right.sourceKind==='package')-Number(left.sourceKind==='package'):0)||(sort==='name'?left.title.localeCompare(right.title,document.documentElement.lang):(right.updatedAt||'').localeCompare(left.updatedAt||''))||left.title.localeCompare(right.title,document.documentElement.lang));
   $('plugin-grid').replaceChildren(...rows.map(pluginCard));
-  if($('plugin-count-badge'))$('plugin-count-badge').textContent=rows.length+' 个';
-  if($('plugin-list-title'))$('plugin-list-title').textContent=marketFilter?activeDef[1]+'插件':'全部插件';
+  if($('plugin-count-badge'))$('plugin-count-badge').textContent=rows.length+uiText(' 个');
+  if($('plugin-list-title'))$('plugin-list-title').textContent=marketFilter?activeDef[1]:uiText('全部插件');
   if(!marketLoaded)return;
   if(rows.length)setPluginStatus('');
-  else if(!marketItems.length)setPluginStatus('插件市场暂无公开条目，点击上方「发布插件」提交首个社区插件。');
-  else setPluginStatus('没有找到符合筛选条件的插件。',()=>{marketFilter='';$('plugin-query').value='';renderMarket();},'清除筛选');
+  else if(!marketItems.length)setPluginStatus(uiText('插件市场暂无公开条目，点击上方「发布插件」提交首个社区插件。'));
+  else setPluginStatus(uiText('没有找到符合筛选条件的插件。'),()=>{marketFilter='';$('plugin-query').value='';renderMarket();},uiText('清除筛选'));
 }
 async function loadMarket(){
-  const epoch=++marketEpoch;marketLoaded=false;setPluginStatus('正在读取插件目录…');
+  const epoch=++marketEpoch;marketLoaded=false;setPluginStatus(uiText('正在读取插件目录…'));
   try{
     const items=[],seen=new Set();let cursor='';
     do{
@@ -619,17 +618,17 @@ async function loadMarket(){
       url.searchParams.set('limit','48');
       if(cursor)url.searchParams.set('cursor',cursor);
       const res=await fetch(url,{headers:{accept:'application/json'}});
-      if(!res.ok)throw Error('插件目录暂时不可用');
+      if(!res.ok)throw Error(uiText('插件目录暂时不可用'));
       const page=await res.json();
-      if(!Array.isArray(page.plugins))throw Error('插件目录数据格式异常');
+      if(!Array.isArray(page.plugins))throw Error(uiText('插件目录数据格式异常'));
       items.push(...page.plugins);
       cursor=page.nextCursor;
-      if(cursor&&seen.has(cursor))throw Error('目录分页异常');
+      if(cursor&&seen.has(cursor))throw Error(uiText('目录分页异常'));
       if(cursor)seen.add(cursor);
     }while(cursor&&items.length<256);
-    if(epoch===marketEpoch){marketItems=items;marketLoaded=true;renderMarket();}
+    if(epoch===marketEpoch){marketItems=items.map(item=>item.translations?.[document.documentElement.lang] ? localizedListing(item) : item.official ? {...item,title:uiText(item.title),summary:uiText(item.summary || ''),description:uiText(item.description || ''),originalTitle:item.title} : item);marketLoaded=true;renderMarket();}
   }catch(error){
-    if(epoch===marketEpoch){marketLoaded=true;setPluginStatus(error.message||'插件目录暂时不可用，请重试。',loadMarket,'重新加载');}
+    if(epoch===marketEpoch){marketLoaded=true;setPluginStatus(error.message||uiText('插件目录暂时不可用，请重试。'),loadMarket,uiText('重新加载'));}
   }
 }
 function hub(tab){
@@ -637,8 +636,8 @@ function hub(tab){
   $('games-hub').hidden=plugins;
   $('plugin-market').hidden=!plugins;
   document.body.dataset.hub=plugins?'plugins':'games';
-  document.title=(plugins?'插件市场':'作品广场')+' · GalHub';
-  if($('brand-badge'))$('brand-badge').textContent=plugins?'插件市场':'作品广场';
+  document.title=(plugins?uiText('插件市场'):uiText('作品广场'))+' · GalHub';
+  if($('brand-badge'))$('brand-badge').textContent=plugins?uiText('插件市场'):uiText('作品广场');
   for(const node of document.querySelectorAll('[data-hub-tab]')){
     const active=node.dataset.hubTab===(plugins?'plugins':'games');
     node.setAttribute('aria-selected',String(active));

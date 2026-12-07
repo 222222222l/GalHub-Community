@@ -1,3 +1,4 @@
+import {uiText} from '../web/ui-text.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createSaveCoordinator} from '../web/persistence.mjs';
@@ -23,7 +24,7 @@ test('save-all awaits project drafts without triggering or being intercepted by 
  for(const id of ['script-apply','wf-save']){
   let release,started=false,dirty=true,clicked=0;const waiting=new Promise(r=>release=r),saved=[];
   const state={project:{id:'project-a'}},saves=createSaveCoordinator({projectId:()=>state.project.id});
-  const globals={S:state,saves,savingAll:false,$:key=>key==='modal'?{open:true}:key===id?{click(){clicked++;}}:key==='quicksave-button'?{dataset:{unsaved:dirty?'true':'false'}}:null,
+  const globals={uiText,S:state,saves,savingAll:false,$:key=>key==='modal'?{open:true}:key===id?{click(){clicked++;}}:key==='quicksave-button'?{dataset:{unsaved:dirty?'true':'false'}}:null,
    scriptDrafts:()=>[],assetStudio:{pendingDrafts:()=>[],saveAll:async()=>{}},uiEditor:{isDirty:()=>false,pendingImageDrafts:()=>dirty?[{key:'inactive-image'}]:[],async saveImages(){started=true;await waiting;saved.push('inactive-image');dirty=false;}},dialogueStyleStudio:null,live2dStudio:{isDirty:()=>false},renderSaveStatus(){},render(){},toast(){}};
   const saveAll=runInNewContext('('+body+')',globals),request=saveAll({throwOnError:true});
   let finished=false;request.then(()=>finished=true);await Promise.resolve();assert.equal(clicked,0,id+' must remain an explicit import');assert.equal(started,true);assert.equal(finished,false);

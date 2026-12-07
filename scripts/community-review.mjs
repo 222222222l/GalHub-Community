@@ -1,3 +1,4 @@
+import {reviewTranslations} from './review-translations.mjs';
 import {readFile,stat,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -33,6 +34,21 @@ async function main(){
     if(!put.ok)throw Error('插件上传失败（HTTP '+put.status+'）');
     return (await call(`/v1/plugin-submissions/${submission.id}/${submission.version}/finish`,{method:'POST',invite:author})).json();
   }
+  async function translate(review,id,version,override) {
+    const path=review+'/'+id+'/'+version+'/translations';
+    const item=await (await call(path)).json();
+    if(item.translations && !override)return;
+    const translations=await reviewTranslations(item,override);
+    await call(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(translations)});
+  }
+  async function approve(review,id,version){
+    try{await translate(review,id,version);}catch(error){console.warn('译文尚未生成，保留原文。可用 translate / plugin-translate 重试。',error.message);}
+    return call(review+'/'+id+'/'+version+'/approve',{method:'POST'});
+  }
+  if(action==='translate'||action==='plugin-translate'){
+    if(![id,version].every(v=>/^[a-f0-9]{32}$/.test(v)))throw Error('无效的投稿版本编号');
+    await translate(action==='translate'?'/v1/review':pluginReview,id,version,file);return;
+  }
   if(action==='plugin-list'){console.table((await(await call(pluginReview)).json()).items.map(({id,version,pluginId,pluginVersion,title})=>({id,version,pluginId,pluginVersion,title})));return;}
   if(action==='plugin-stage'){
     const spec=JSON.parse(await readFile(id,'utf8'));let bytes;
@@ -44,14 +60,14 @@ async function main(){
     for(const {bundle,...spec} of await collectOfficialPluginSpecs()){
       const existing=known.get(spec.pluginId);if(!process.argv.includes('--force')&&existing?.pluginVersion===spec.pluginVersion&&existing.sourceKind===spec.sourceKind&&(!bundle||existing.sha256===spec.sha256))continue;
       const item=await stagePlugin({...spec,pluginEntryId:existing?.id},bundle);
-      if(process.argv.includes('--approve'))await call(`${pluginReview}/${item.id}/${item.version}/approve`,{method:'POST'});
+      if(process.argv.includes('--approve'))await approve(pluginReview,item.id,item.version);
       console.log(spec.pluginId,item.id,item.version);
     }return;
   }
   if(['plugin-approve','plugin-withdraw','plugin-download'].includes(action)){
     if(![id,version].every(value=>/^[a-f0-9]{32}$/.test(value)))throw Error('插件及版本编号无效');
     const download=action==='plugin-download';if(download&&!file)throw Error('缺少输出路径');
-    const response=await call(`${pluginReview}/${id}/${version}/${action.slice(7)}`,{method:download?'GET':'POST'});
+    const response=action==='plugin-approve'?await approve(pluginReview,id,version):await call(`${pluginReview}/${id}/${version}/${action.slice(7)}`,{method:download?'GET':'POST'});
     if(download)await writeFile(file,Buffer.from(await response.arrayBuffer()),{flag:'wx'});else console.log((await response.json()).status);return;
   }
   if(action==='list'){
@@ -79,6 +95,6 @@ async function main(){
   if(action==='download'){
     const bytes=Buffer.from(await(await call(path)).arrayBuffer());await writeFile(file,bytes,{flag:'wx'});console.log('审核副本 SHA-256',sha(bytes));return;
   }
-  const release=await(await call(path,{method:'POST'})).json();console.log(release.title,release.status,release.shareUrl||'');
+  const release=await (action==='approve'?await approve('/v1/review',id,version):await call(path,{method:'POST'})).json();console.log(release.title,release.status,release.shareUrl||'');
 }
 main().catch(error=>{console.error(error.message);process.exitCode=1;});

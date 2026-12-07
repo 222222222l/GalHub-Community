@@ -39,3 +39,32 @@ test('HTTP plugin import is admin-only and returns the management catalog',async
   const admin=await login((await readFile(join(root,'initial-admin-token.txt'),'utf8')).trim()),editor=await login((await (await req('/api/auth/tokens',{name:'editor',role:'editor'},admin)).json()).token),path='/api/plugins/import',input={bundle,trustConfirmed:true};
   assert.equal((await req(path,input)).status,401);assert.equal((await req(path,input,editor)).status,403);assert.equal((await req(path,{bundle},admin)).status,400);const res=await req(path,input,admin);assert.equal(res.status,200);const installed=await res.json();assert.equal(installed.canManage,true);assert.ok(installed.plugins.some(row=>row.id===manifest.id&&row.installed));
 });
+
+test('market upgrade preserves disabled state and supports verified offline rollback across restart',async t=>{
+  const {installedReleases,compareVersions}=await import('../server/market-versions.mjs');
+  const root=await temp();t.after(()=>rm(root,{recursive:true,force:true}));
+  const store=new Store(root);await store.init();
+  let manager=await createPlugins(store);
+  const plugin=()=>manager.describe([],true).plugins.find(p=>p.id===manifest.id);
+  const origin='https://market.example',listing='a'.repeat(32);
+  function edition(version,tag){
+    const bytes=JSON.stringify({manifest:{...manifest,version},source});
+    return {origin,bundle:bytes,item:{id:listing,version:tag.repeat(32),pluginId:manifest.id,pluginVersion:version,
+      sourceKind:'package',official:false,format:'',capabilities:['authoring.demo'],downloadUrl:'/download',sha256:hash(bytes),size:Buffer.byteLength(bytes)}};
+  }
+  const old=edition('1.0.0','b'),next=edition('1.1.0','c');
+  const feed=[{...next.item,editions:[old.item,next.item]}];
+  await manager.switchEdition(manifest.id,{...old,expected:null});
+  assert.equal(installedReleases([plugin()],feed,false,origin)[0].newer,true);
+  await manager.setEnabled(manifest.id,false);
+  await manager.switchEdition(manifest.id,{...next,expected:'1.0.0'});
+  assert.equal(plugin().installedVersion,'1.1.0');assert.equal(plugin().enabled,false);
+  await assert.rejects(manager.switchEdition(manifest.id,{...old,expected:'1.0.0'}),{status:409});
+  manager=await createPlugins(store);
+  const {key}=plugin().history.find(h=>h.version==='1.0.0');
+  await manager.switchEdition(manifest.id,{restore:key,expected:'1.1.0'});
+  manager=await createPlugins(store);
+  assert.equal(plugin().installedVersion,'1.0.0');assert.equal(plugin().enabled,false);
+  assert.equal(plugin().sha256,old.item.sha256);
+  assert.ok(compareVersions('1.10.0','1.9.9')>0 && compareVersions('1.0.0','1.0.0-beta.9')>0);
+});

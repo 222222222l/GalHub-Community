@@ -1,3 +1,4 @@
+import {uiText} from './ui-text.mjs';
 // The graph stores authored steps. Edges carry a saved library asset, including after an upstream re-edit.
 export function createAssetEditCanvas({context,api,onProject,refinery,items,toast,canAdopt,adopt}) {
   let board,world,toggle,frame,projectId='',shown=false,busy=false,gesture;
@@ -23,12 +24,12 @@ export function createAssetEditCanvas({context,api,onProject,refinery,items,toas
   function switchView(active){
     if(!frame)return;
     shown=active;frame.classList.toggle('editing-asset-nodes',active);
-    toggle.textContent=active?'返回界面编排':'素材节点';
+    toggle.textContent=active?uiText('返回界面编排'):uiText('素材节点');
     toggle.setAttribute('aria-pressed',String(active));board.hidden=!active;
     if(active)render();
   }
   async function change(input){
-    if(busy)throw Error('请等待节点保存完成');
+    if(busy)throw Error(uiText('请等待节点保存完成'));
     const {id,revision}=context().project;busy=true;
     try{
       const project=await api('/projects/'+id+'/asset-edit-nodes',{revision,...input});
@@ -38,26 +39,26 @@ export function createAssetEditCanvas({context,api,onProject,refinery,items,toas
   }
   async function add(item,parentNodeId){
     const c=refinery.processorFor(item);
-    if(!c)throw Error('请在工坊安装支持该素材的修改插件');
+    if(!c)throw Error(uiText('请在工坊安装支持该素材的修改插件'));
     const p=await change({action:'add',sourceAssetId:item.id,capabilityId:c.id,parentNodeId});
     if(p){switchView(true);reveal(p.assetEditNodes.at(-1));}
   }
   function mount(top,modebar){
     if(top===frame && board?.isConnected){if(shown)render();return;}
-    frame=top;toggle=button('素材节点',()=>switchView(!shown));toggle.dataset.editCanvasToggle='';
+    frame=top;toggle=button(uiText('素材节点'),()=>switchView(!shown));toggle.dataset.editCanvasToggle='';
     modebar.append(toggle);
-    board=make('section');board.id='asset-edit-nodes';board.setAttribute('aria-label','素材修改节点画布');top.append(board);
+    board=make('section');board.id='asset-edit-nodes';board.setAttribute('aria-label',uiText('素材修改节点画布'));top.append(board);
     world=make('div');world.className='asset-node-world';board.append(world);
     const nav=make('div');nav.className='asset-node-nav';
-    nav.append(button('缩小',()=>zoom(.8,board.clientWidth/2,board.clientHeight/2)),button('放大',()=>zoom(1.25,board.clientWidth/2,board.clientHeight/2)),
-      button('回到首个节点',()=>{const first=context().project.assetEditNodes?.[0];view={zoom:1,x:16-(first?.x||0),y:16-(first?.y||0)};transform();}));
+    nav.append(button(uiText('缩小'),()=>zoom(.8,board.clientWidth/2,board.clientHeight/2)),button(uiText('放大'),()=>zoom(1.25,board.clientWidth/2,board.clientHeight/2)),
+      button(uiText('回到首个节点'),()=>{const first=context().project.assetEditNodes?.[0];view={zoom:1,x:16-(first?.x||0),y:16-(first?.y||0)};transform();}));
     board.append(nav);
     board.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-gal-asset'))e.preventDefault();};
     board.ondrop=async e=>{
       const key=e.dataTransfer.getData('application/x-gal-asset');if(!key)return;
       e.preventDefault();
       const item=items().find(a=>a.id===key && a.references.some(r=>r.projectId===context().project.id));
-      try{if(!item)throw Error('请先将素材复制到当前工程');await add(item);}
+      try{if(!item)throw Error(uiText('请先将素材复制到当前工程'));await add(item);}
       catch(error){toast(error.message,true);}
     };
     board.onwheel=e=>{e.preventDefault();const r=board.getBoundingClientRect();zoom(e.deltaY>0?.9:1.1,e.clientX-r.left,e.clientY-r.top);};
@@ -111,17 +112,17 @@ export function createAssetEditCanvas({context,api,onProject,refinery,items,toas
       const card=make('article');card.dataset.editNodeId=n.id;place(card,n);positions.set(n.id,{x:n.x,y:n.y});
       const h=make('h3',cap?.name||n.pluginId);card.append(h,make('p','输入 · '+(source?.title||n.sourceAssetId)),
         make('p','候选 · '+(result?.title||n.resultAssetId||'尚未保存')));
-      const open=button(cap?'打开修改':'需要安装插件',()=>refinery.open(source,{nodeId:n.id,pluginId:n.pluginId,candidate:result}));
+      const open=button(cap?uiText('打开修改'):uiText('需要安装插件'),()=>refinery.open(source,{nodeId:n.id,pluginId:n.pluginId,candidate:result}));
       open.dataset.editNodeOpen='';open.disabled=!source||cap?.id!==n.capabilityId;
-      const del=button('移除节点',async()=>{
-        if(refinery.hasNodeDraft?.(n.id))throw Error('此节点仍有未保存草稿，请先保存或撤销编辑');
+      const del=button(uiText('移除节点'),async()=>{
+        if(refinery.hasNodeDraft?.(n.id))throw Error(uiText('此节点仍有未保存草稿，请先保存或撤销编辑'));
         if(await change({action:'remove',nodeId:n.id}))refinery.closeNode(n.id);
       });del.dataset.editNodeRemove='';card.append(open,del);
       if (result && canAdopt(result.id)) {
-        const use = button('对比与采用', () => adopt(result.id,source));
+        const use = button(uiText('对比与采用'), () => adopt(result.id,source));
         use.dataset.editNodeAdopt='';card.append(use);
       }
-      if(result && refinery.available(result)){const next=button('用候选继续修改',()=>add(result,n.id));next.dataset.editNodeChain='';card.append(next);}
+      if(result && refinery.available(result)){const next=button(uiText('用候选继续修改'),()=>add(result,n.id));next.dataset.editNodeChain='';card.append(next);}
       world.append(card);
     }
     drawEdges();

@@ -3,21 +3,32 @@
   "title": "星轨防线：零点誓约",
   "authorName": "深蓝轨道组",
   "genre": "interactive-film",
-  "language": "zh/ja",
+  "language": "zh/en/ja",
   "tags": [
     "回合制对抗",
     "科幻御姐",
     "三结局",
-    "中日双配"
+    "中英日三配"
   ],
-  "description": "与星舰指挥官绯夜并肩坚守轨道前哨！内置原生「回合制对抗」v1.1 插件，自由分配双人小队行动点（斩击 / 护盾 / 紧急修复），击退突袭解锁金色轨道日出誓约结局。",
+  "description": "与星舰指挥官绯夜并肩坚守轨道前哨！内置原生「回合制对抗」v1.1 插件，自由分配双人小队行动点（斩击 / 护盾 / 紧急修复），击退突袭解锁金色轨道日出誓约结局。现已升级中/英/日三语全套界面、字幕与原生角色配音！",
   "plugin": "turn-holdout@1.1.0",
   "htmlFile": "starrail-holdout.html",
   "packageFile": "starrail-holdout.galgame",
   "coverFile": "cover.jpg",
-  "htmlBytes": 2629774,
-  "htmlSha256": "e61ecd7bf66fb3afe730891c5d938265f77b7cd7aadf277c78c0e52f793403c1",
-  "packageBytes": 1951324,
-  "packageSha256": "6d5d2ebecfc56ad61e1a11ad3fed305e45f9289c74ed03a9b1373ff0fa1a56f7",
-  "uiPreset": "graphite-slate"
+  "htmlBytes": 3017418,
+  "htmlSha256": "e484e6bbf3519ada9038ec3484168d52ff71a88466e3843048d234e5066eae5d",
+  "packageBytes": 2200850,
+  "packageSha256": "4233e8c1a7e9e497a55c060abcc6430e0937f2daf0e8b5ba60b34452fc416594",
+  "uiPreset": "graphite-slate",
+  "languages": [
+    "zh",
+    "en",
+    "ja"
+  ],
+  "voiceSlots": {
+    "zh": 4,
+    "ja": 4,
+    "en": 4,
+    "uniqueEn": 4
+  }
 }

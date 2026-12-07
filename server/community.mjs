@@ -1,4 +1,5 @@
 // Community catalogue adapter. No local workspace tokens or project data leave this boundary.
+export const officialCommunityOrigin='https://galhub-catalog-601687902275.us-central1.run.app';
 const MAX_GAMES = 48;
 const GAME_ID = /^[a-zA-Z0-9_-]{8,80}$/;
 
@@ -32,7 +33,7 @@ export function normalizeCommunityGame(raw) {
   const author = clean(raw.authorName || raw.author?.displayName, 80);
   return {
     id: raw.id,
-    title,
+    title,translations:raw.translations,
     description: clean(raw.description, 600),
     authorName: author || '匿名作者',
     genre: clean(raw.genre, 48) || 'visual-novel',
@@ -57,12 +58,32 @@ export function normalizeCommunityPlugin(raw){
   if(!raw||!catalogId(raw.id)||!catalogId(raw.version)||!['package','github','builtin'].includes(raw.sourceKind))return null;
   const item={};for(const key of ['id','version','pluginId','pluginVersion','title','summary','description','authorName','category','sourceKind','format','license','releaseTag','installHint','updatedAt','sha256'])item[key]=typeof raw[key]==='string'?raw[key].slice(0,4000):'';
   const repo=publicCommunityLink(raw.repoUrl);
-  return {...item,repoUrl:repo&&/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/?$/.test(repo)?repo:null,official:raw.official===true,size:Number.isSafeInteger(raw.size)?raw.size:0,engineApiVersion:raw.engineApiVersion===1?1:null,capabilities:(Array.isArray(raw.capabilities)?raw.capabilities:[]).filter(v=>typeof v==='string').slice(0,12),tags:(Array.isArray(raw.tags)?raw.tags:[]).filter(v=>typeof v==='string').slice(0,12),filename:/^[\w.+-]+\.galhub-plugin$/.test(raw.filename)?raw.filename:'plugin.galhub-plugin',downloadUrl:raw.sourceKind==='package'?`/api/community/plugins/${raw.id}/${raw.version}/download`:null};
+  return {...item,translations:raw.translations,downloads:Number.isSafeInteger(raw.downloads)?raw.downloads:0,repoUrl:repo&&/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/?$/.test(repo)?repo:null,official:raw.official===true,size:Number.isSafeInteger(raw.size)?raw.size:0,engineApiVersion:raw.engineApiVersion===1?1:null,capabilities:(Array.isArray(raw.capabilities)?raw.capabilities:[]).filter(v=>typeof v==='string').slice(0,12),tags:(Array.isArray(raw.tags)?raw.tags:[]).filter(v=>typeof v==='string').slice(0,12),filename:/^[\w.+-]+\.galhub-plugin$/.test(raw.filename)?raw.filename:'plugin.galhub-plugin',downloadUrl:raw.sourceKind==='package'?`/api/community/plugins/${raw.id}/${raw.version}/download`:null};
 }
 export function createCommunityReader({ apiUrl = process.env.GALHUB_COMMUNITY_API_URL || '', fetcher = globalThis.fetch } = {}) {
   const base = communityEndpoint(apiUrl);
+  let cachedFeed,expires=0,inFlight;
+  async function publicJson(path) {
+    const response=await fetcher(new URL(path,base),{redirect:'error',credentials:'omit',signal:AbortSignal.timeout(12000)});
+    if(!response.ok)throw Error('无法读取社区插件版本');
+    return response.json();
+  }
   return {
     configured: !!base,
+    async feed() {
+      if(!base)return [];
+      if(cachedFeed && Date.now()<expires)return cachedFeed;
+      if(!inFlight)inFlight=publicJson('/v1/plugin-feed').then(({plugins})=>{
+        if(!Array.isArray(plugins))throw Error('插件更新目录无效');
+        cachedFeed=plugins;expires=Date.now()+60000;return plugins;
+      }).finally(()=>{inFlight=null;});
+      return inFlight;
+    },
+    async edition(id,version) {
+      if(!base||![id,version].every(catalogId))return null;
+      const {editions}=await publicJson('/v1/plugins/'+id+'/versions');
+      return normalizeCommunityPlugin(editions.find(e=>e.id===id&&e.version===version));
+    },
     async listPlugins(params=new URLSearchParams()){
       if(!base)return {plugins:[],nextCursor:null};const url=new URL('/v1/plugins',base);
       for(const key of ['q','category','source','official','sort','limit','cursor'])if(params.has(key))url.searchParams.set(key,params.get(key).slice(0,120));

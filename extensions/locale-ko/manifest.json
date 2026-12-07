@@ -1,0 +1,20 @@
+{
+  "id": "locale-ko",
+  "name": "韩语语言包",
+  "description": "以韩语显示 GalHub Studio 操作界面。",
+  "version": "1.0.1",
+  "engineApiVersion": 1,
+  "entry": "index.mjs",
+  "platforms": [
+    "*"
+  ],
+  "capabilities": [
+    {
+      "id": "studio.locale.ko",
+      "name": "한국어"
+    }
+  ],
+  "assets": [
+    "messages.json"
+  ]
+}

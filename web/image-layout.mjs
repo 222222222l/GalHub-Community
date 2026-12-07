@@ -1,3 +1,4 @@
+import {uiText} from './ui-text.mjs';
 // Editor-only planning data. Coordinates are percentages, not renderer control tokens.
 export const emptyImageLayout = () => ({version:1,width:1536,height:864,prompt:'',editing:false,regions:[]});
 export const LAYOUT_PROMPT_LIMIT=48000;
@@ -12,7 +13,7 @@ export function containRegion(r,width,height){
   return {x:((width-w)/2+r.x/100*w)/width*100,y:((height-h)/2+r.y/100*h)/height*100,width:r.width*w/width,height:r.height*h/height};
 }
 export function validateImageLayout(value) {
-  const fail = message => { throw Error('图片布局：'+message); };
+  const fail = message => { throw Error(uiText('图片布局：')+message); };
   if (!value || typeof value!=='object' || Array.isArray(value)) fail('需要对象');
   const str=(v,max)=>{if(typeof v!=='string'||v.length>max)fail('文字无效或过长');return v.trim();};
   const num=(v,min,max)=>{if(!Number.isFinite(v)||v<min||v>max)fail('坐标或尺寸超出范围');return v;};
@@ -35,11 +36,11 @@ export function validateImageLayout(value) {
 }
 export function drawRegion(a,b){return {x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),width:Math.abs(b.x-a.x),height:Math.abs(b.y-a.y)};}
 export function geminiBoxesToRegions(items){
-  if(!Array.isArray(items)||items.length>20)throw Error('模型区域列表无效');
+  if(!Array.isArray(items)||items.length>20)throw Error(uiText('模型区域列表无效'));
   return items.map((r,i)=>{
-    if(!Array.isArray(r.box_2d)||r.box_2d.length!==4||!r.box_2d.every(v=>Number.isFinite(v)&&v>=0&&v<=1000))throw Error('模型 bbox 无效');
+    if(!Array.isArray(r.box_2d)||r.box_2d.length!==4||!r.box_2d.every(v=>Number.isFinite(v)&&v>=0&&v<=1000))throw Error(uiText('模型 bbox 无效'));
     const [top,left,bottom,right]=r.box_2d;
-    if(bottom<=top||right<=left)throw Error('模型 bbox 方向无效');
+    if(bottom<=top||right<=left)throw Error(uiText('模型 bbox 方向无效'));
     return {id:'detected-'+i,label:String(r.label||'区域 '+(i+1)).slice(0,120),prompt:String(r.description||r.label||'').slice(0,1200),characterId:'',x:left/10,y:top/10,width:(right-left)/10,height:(bottom-top)/10};
   });
 }

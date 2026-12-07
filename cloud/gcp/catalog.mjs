@@ -1,3 +1,4 @@
+import {listingTranslations} from './listing-translations.mjs';
 import {createHash} from 'node:crypto';
 import {requireValue} from './storage.mjs';
 
@@ -39,7 +40,7 @@ export function createCatalog(storage,playOrigin) {
   function view(id,release) {
     const {version,revision,sha256,size,title,authorName,description,language,genre,tags,status,updatedAt}=release;
     const urls=status==='published'?{playUrl:playOrigin+'/play/'+id+'/'+version,downloadUrl:playOrigin+'/download/'+id+'/'+version,shareUrl:playOrigin+'/play/'+id}:{};
-    return {id,version,revision,sha256,size,title,authorName,description,language,genre,...(Array.isArray(tags)&&tags.length?{tags}:{}),status,updatedAt,hasCover:Boolean(release.cover),...urls};
+    return {...(release.translations?{translations:release.translations}:{}),id,version,revision,sha256,size,title,authorName,description,language,genre,...(Array.isArray(tags)&&tags.length?{tags}:{}),status,updatedAt,hasCover:Boolean(release.cover),...urls};
   }
   function totals(game){
     let likeCount=0,favoriteCount=0;
@@ -152,6 +153,16 @@ export function createCatalog(storage,playOrigin) {
           if(game.current===v)game.current=null;
         }
         release.updatedAt=new Date().toISOString();return view(id,release);
+      });
+    },
+    async reviewMetadata(id,version){return view(id,versionOf((await storage.read()).games,id,version).release);},
+    async translate(id,version,input) {
+      const translations=listingTranslations(input);
+      return storage.update(games=>{
+        const {release}=versionOf(games,id,version);
+        requireValue(['pending','published'].includes(release.status),409,'此版本未送审');
+        release.translations=translations;
+        return view(id,release);
       });
     },
     async setCover(id,v,bytes){

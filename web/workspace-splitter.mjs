@@ -1,3 +1,4 @@
+import {uiText} from './ui-text.mjs';
 export function splitRatio(value,available,minFirst=240,minSecond=280){
   const floor=Math.min(.45,minFirst/Math.max(1,available)),ceiling=1-Math.min(.45,minSecond/Math.max(1,available));
   return Math.max(Math.max(.2,floor),Math.min(Math.min(.8,ceiling),Number.isFinite(value)?value:.46));
@@ -13,8 +14,8 @@ export function moveWorkspaceElements(target,elements){
 export function createWorkspaceSplitter({workspace,first,second,read=()=>null,write=()=>{}}){
   const saved=read()||{},ratios={horizontal:Number.isFinite(saved.horizontal)?saved.horizontal:.46,vertical:Number.isFinite(saved.vertical)?saved.vertical:.5};
   const divider=document.createElement('div');divider.id='workspace-divider';divider.tabIndex=0;
-  divider.setAttribute('role','separator');divider.setAttribute('aria-label','调整全文编排与游戏画面占比');divider.setAttribute('aria-controls',first.id+' '+second.id);
-  divider.title='拖动调整两栏占比；方向键微调；双击恢复默认';workspace.insertBefore(divider,second);
+  divider.setAttribute('role','separator');divider.setAttribute('aria-label',uiText('调整全文编排与游戏画面占比'));divider.setAttribute('aria-controls',first.id+' '+second.id);
+  divider.title=uiText('拖动调整两栏占比；方向键微调；双击恢复默认');workspace.insertBefore(divider,second);
   let axis='horizontal',gesture=null,enabled=true;
   const vertical=()=>axis==='vertical';
   function size(){const rail=workspace.querySelector('.rail'),rect=workspace.getBoundingClientRect(),railRect=rail.getBoundingClientRect(),a=vertical()?first.getBoundingClientRect():null,b=vertical()?second.getBoundingClientRect():null;return {rect,start:vertical()?a.top:railRect.right,available:Math.max(1,vertical()?a.height+b.height:rect.width-railRect.width-10)};}
@@ -50,8 +51,8 @@ export function createWorkspaceSplitter({workspace,first,second,read=()=>null,wr
 export function createGraphSplitter({workspace,first,second,read=()=>null,write=()=>{},id='graph-text-divider',className='graph-split-enabled',firstVar='--graph-fr',secondVar='--document-fr',firstLabel='节点画布',secondLabel='正文',defaultRatio=.48,minFirst=160,minSecond=100}){
   let ratio=Number.isFinite(read()?.ratio)?read().ratio:defaultRatio,gesture=null;
   const divider=document.createElement('div');divider.id=id;divider.tabIndex=0;
-  divider.setAttribute('role','separator');divider.setAttribute('aria-orientation','horizontal');divider.setAttribute('aria-label','调整'+firstLabel+'与'+secondLabel+'占比');divider.setAttribute('aria-controls',first.id+' '+second.id);
-  divider.title='拖动调整'+firstLabel+'与'+secondLabel+'高度；上下方向键微调；双击恢复默认';first.after(divider);
+  divider.setAttribute('role','separator');divider.setAttribute('aria-orientation','horizontal');divider.setAttribute('aria-label',uiText('调整')+firstLabel+uiText('与')+secondLabel+uiText('占比'));divider.setAttribute('aria-controls',first.id+' '+second.id);
+  divider.title=uiText('拖动调整')+firstLabel+uiText('与')+secondLabel+uiText('高度；上下方向键微调；双击恢复默认');first.after(divider);
   function available(){return first.getBoundingClientRect().height+second.getBoundingClientRect().height;}
   function refresh(){
     divider.hidden=first.hidden;workspace.classList.toggle(className,!first.hidden);if(first.hidden||workspace.hidden)return;

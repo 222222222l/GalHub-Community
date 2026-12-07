@@ -3,21 +3,32 @@
   "title": "霓虹夜班：心动营业中",
   "authorName": "草莓汽水工坊",
   "genre": "rpg",
-  "language": "zh/ja",
+  "language": "zh/en/ja",
   "tags": [
     "轻策略SLG",
     "元气甜酷",
     "多结局",
-    "中日双配"
+    "中英日三配"
   ],
-  "description": "和粉发兔耳看板娘星野蜜一起打理深夜赛博甜品屋！接入原生「轻策略调度」v1.1 插件，三晚合理调配体力、人气与默契度，冲刺天台日出约会真结局。",
+  "description": "和粉发兔耳看板娘星野蜜一起打理深夜赛博甜品屋！接入原生「轻策略调度」v1.1 插件，三晚合理调配体力、人气与默契度，冲刺天台日出约会真结局。现已升级中/英/日三语全套界面、字幕与原生角色配音！",
   "plugin": "light-slg@1.1.0",
   "htmlFile": "neon-shift.html",
   "packageFile": "neon-shift.galgame",
   "coverFile": "cover.jpg",
-  "htmlBytes": 2883882,
-  "htmlSha256": "4978bc60e0754450662315333695da0dee3e65d630b5d3a006ffeb6347fef427",
-  "packageBytes": 2079489,
-  "packageSha256": "a04156dcac4e41ee3201dffb498bbb6fae6841c808f3b72941daf51a3f61d6da",
-  "uiPreset": "sugar-ribbon"
+  "htmlBytes": 3369545,
+  "htmlSha256": "b1992d1ea9baf923e1160b5362da0e1a84a03106e51de25f9907a1e6c785d052",
+  "packageBytes": 2407317,
+  "packageSha256": "030f045fb8696580bcad5f88eee62516d882018621cdeb389b080541a7f191ff",
+  "uiPreset": "sugar-ribbon",
+  "languages": [
+    "zh",
+    "en",
+    "ja"
+  ],
+  "voiceSlots": {
+    "zh": 4,
+    "ja": 4,
+    "en": 4,
+    "uniqueEn": 4
+  }
 }

@@ -45,6 +45,10 @@ export function createGameplayVersions() {
       archives.set(manifest.id, history);
       return current;
     },
+    available(current) {
+      const archived=archives.get(current?.manifest.id);
+      return archived?.size ? [current,...archived.values()] : [];
+    },
     name(current, version) {
       return current?.manifest.version === version ? current.manifest.name : archives.get(current?.manifest.id)?.get(version)?.manifest.name;
     },

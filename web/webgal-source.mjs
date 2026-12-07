@@ -1,3 +1,4 @@
+import {uiText} from './ui-text.mjs';
 import {WEBGAL_COMMAND_MAP} from './webgal-schema.mjs';
 export function parseWebgalFile(file,speakers=[]){
   const physical=file.text.split(/\r\n|\n|\r/),records=[],groups=[];let offset=0;
@@ -24,11 +25,11 @@ export function parseWebgalFile(file,speakers=[]){
 // Insert a selected library item without rewriting unrelated commands or comments.
 export function sceneWithAsset(file,speakers,index,item,path){
   const folders={background:'background',portrait:'figure',bgm:'bgm',sfx:'vocal',voice:'vocal',video:'video',ui:'background'},folder=folders[item.kind];
-  if(!/^game\/scene\/.+\.txt$/.test(file.path))throw Error('请先选择要使用素材的场景');
-  if(!folder||!path.startsWith('game/'+folder+'/')||/[\r\n;\\]/.test(path)||path.includes('..'))throw Error('素材路径与类别不匹配');
+  if(!/^game\/scene\/.+\.txt$/.test(file.path))throw Error(uiText('请先选择要使用素材的场景'));
+  if(!folder||!path.startsWith('game/'+folder+'/')||/[\r\n;\\]/.test(path)||path.includes('..'))throw Error(uiText('素材路径与类别不匹配'));
   const name=path.slice(('game/'+folder+'/').length),row=parseWebgalFile(file,speakers)[index],eol=file.text.includes('\r\n')?'\r\n':'\n';
   if(item.kind==='voice'){
-    if(row?.command!=='say'||row.multiline)throw Error('请先选择一条单行对白，再为它绑定配音');
+    if(row?.command!=='say'||row.multiline)throw Error(uiText('请先选择一条单行对白，再为它绑定配音'));
     const args=row.args.filter(a=>a.key!=='vocal').map(a=>'-'+a.raw).concat('-vocal='+name).join(' ');
     const replacement=row.head+':'+row.content.replaceAll(';','\\;')+' '+args+';'+row.comment+eol;
     return file.text.slice(0,row.start)+replacement+file.text.slice(row.end);

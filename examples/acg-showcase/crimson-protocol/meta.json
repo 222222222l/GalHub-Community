@@ -3,21 +3,32 @@
   "title": "绯色禁令：23:59",
   "authorName": "夜幕绯闻社",
   "genre": "romance",
-  "language": "zh/ja",
+  "language": "zh/en/ja",
   "tags": [
     "乙女向",
     "调查解谜",
     "禁欲共犯",
-    "中日双配"
+    "中英日三配"
   ],
-  "description": "潜入冷冽上司陆沉舟的顶层书房窃取密档，却在警报前 60 秒被他反手锁门。包含 Qwen-2.1 角色差分、磁性中文男主配音，以及原生「调查解谜」轻玩法插件：搜证组合解锁共犯真结局。",
+  "description": "潜入冷冽上司陆沉舟的顶层书房窃取密档，却在警报前 60 秒被他反手锁门。包含 Qwen-2.1 角色差分与原生「调查解谜」轻玩法插件，搜证组合解锁共犯真结局。现已升级中/英/日三语全套界面、字幕与磁性男主三语配音！",
   "plugin": "investigation-puzzle@1.1.0",
   "htmlFile": "crimson-protocol.html",
   "packageFile": "crimson-protocol.galgame",
   "coverFile": "cover.jpg",
-  "htmlBytes": 2315863,
-  "htmlSha256": "90fc32186792a18a85e53d3d9314902ded79b6a913f03d0f22688d9c213a4b95",
-  "packageBytes": 1644993,
-  "packageSha256": "9008e20981cd67efb21257debf94b40df8c347ed79b1c60d747ce781460a8add",
-  "uiPreset": "ink-noir"
+  "htmlBytes": 2705913,
+  "htmlSha256": "0307ef97c9a63992eef743d32efe5b6d55006000dfe8d376e3bbf548e7fd63ad",
+  "packageBytes": 1920080,
+  "packageSha256": "d3936aa2792a805f51ed937ebb71b1abc11392311326d63b8d9e1b2c5ed59aa3",
+  "uiPreset": "ink-noir",
+  "languages": [
+    "zh",
+    "en",
+    "ja"
+  ],
+  "voiceSlots": {
+    "zh": 3,
+    "ja": 3,
+    "en": 3,
+    "uniqueEn": 3
+  }
 }

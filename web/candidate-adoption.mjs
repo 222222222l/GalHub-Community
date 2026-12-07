@@ -1,3 +1,4 @@
+import {uiMarkup, uiText} from './ui-text.mjs';
 import {projectAssetKind} from './gallery.mjs';
 
 // The library may deduplicate identical PNGs. The edit receipt identifies both its library entry and its source.
@@ -60,16 +61,16 @@ function lastAdoption(project, selected) {
 export function openCandidateAdoption(candidateId, {context,api,openModal,onProject,redraw,refresh}, nodeSource) {
   let project = context().project;
   const candidate = imageCandidates(project).get(candidateId);
-  if (!candidate) throw Error('当前工程找不到此精修候选，请刷新素材库');
-  openModal('对比与采用', '<section id="candidate-adoption"><div class="candidate-comparison">' +
-    '<figure><figcaption>精修来源</figcaption><img data-compare-source alt="精修来源图"></figure>' +
-    '<figure><figcaption>已保存的候选</figcaption><img data-compare-candidate alt="候选图"></figure></div>' +
-    '<label class="field">采用到<select id="candidate-target"></select></label>' +
-    '<div class="candidate-current" hidden><img alt="当前目标图片"><span></span></div>' +
+  if (!candidate) throw Error(uiText('当前工程找不到此精修候选，请刷新素材库'));
+  openModal(uiText('对比与采用'), '<section id="candidate-adoption"><div class="candidate-comparison">' +
+    uiMarkup('<figure><figcaption>精修来源</figcaption><img data-compare-source alt="精修来源图"></figure>') +
+    uiMarkup('<figure><figcaption>已保存的候选</figcaption><img data-compare-candidate alt="候选图"></figure></div>') +
+    uiMarkup('<label class="field">采用到<select id="candidate-target"></select></label>') +
+    uiMarkup('<div class="candidate-current" hidden><img alt="当前目标图片"><span></span></div>') +
     '<p data-adopt-status role="status" aria-live="polite"></p><div class="form-actions">' +
-    '<button type="button" id="candidate-reload" hidden>刷新工程并重新选择</button>' +
-    '<button type="button" id="candidate-restore" hidden>撤回此次采用</button>' +
-    '<button type="button" id="candidate-apply" class="primary">采用到所选目标</button></div></section>');
+    uiMarkup('<button type="button" id="candidate-reload" hidden>刷新工程并重新选择</button>') +
+    uiMarkup('<button type="button" id="candidate-restore" hidden>撤回此次采用</button>') +
+    uiMarkup('<button type="button" id="candidate-apply" class="primary">采用到所选目标</button></div></section>'));
   const root = document.getElementById('candidate-adoption'), q = selector => root.querySelector(selector);
   const select = q('#candidate-target'), apply = q('#candidate-apply'), restore = q('#candidate-restore'), reload = q('#candidate-reload');
   const status = q('[data-adopt-status]'), current = q('.candidate-current');
@@ -78,7 +79,7 @@ export function openCandidateAdoption(candidateId, {context,api,openModal,onProj
     const label = image.previousElementSibling;
     label.textContent = caption;
     image.onload = () => {label.textContent = caption + ' · ' + image.naturalWidth + ' × ' + image.naturalHeight;};
-    image.onerror = () => {label.textContent = caption + ' · 图片读取失败';};
+    image.onerror = () => {label.textContent = caption + uiText(' · 图片读取失败');};
     image.src = assetURL(asset);
   }
   showComparison(q('[data-compare-source]'),nodeSource?.asset || candidate.asset.derivedFrom,'精修来源');
@@ -99,8 +100,8 @@ export function openCandidateAdoption(candidateId, {context,api,openModal,onProj
       const image = current.querySelector('img');
       image.hidden = !item.current;
       if (item.current) image.src = assetURL(item.current);
-      current.querySelector('span').textContent = applied ? '此目标正在使用该候选。' :
-        item.current ? '目标当前绑定的图片' : item.target.kind === 'shot' ? '此镜头没有单独绑定图片，播放时沿用舞台规则。' : '此角色目标当前为空。';
+      current.querySelector('span').textContent = applied ? uiText('此目标正在使用该候选。') :
+        item.current ? uiText('目标当前绑定的图片') : item.target.kind === 'shot' ? uiText('此镜头没有单独绑定图片，播放时沿用舞台规则。') : uiText('此角色目标当前为空。');
     }
   }
   function populate(keep) {
@@ -120,7 +121,7 @@ export function openCandidateAdoption(candidateId, {context,api,openModal,onProj
     const item = selected();
     if (action !== 'reload' && (!item || stale)) return;
     busy = true; update();
-    status.textContent = action === 'reload' ? '正在读取最新工程…' : '正在保存绑定…';
+    status.textContent = action === 'reload' ? uiText('正在读取最新工程…') : uiText('正在保存绑定…');
     try {
       const path = '/projects/' + project.id;
       const result = action === 'reload' ? await api(path) : await api(path + '/adopt-image-candidate', {
@@ -135,11 +136,11 @@ export function openCandidateAdoption(candidateId, {context,api,openModal,onProj
       populate(action === 'reload' ? null : item.target);
       const missing = !imageCandidates(project).has(candidateId);
       if (missing) {select.value = ''; stale = true;}
-      status.textContent = missing ? '候选已从工程中移除。' : action === 'reload' ? '已读取最新绑定，请核对并重新选择目标。' :
-        action === 'restore' ? '已恢复采用前的绑定。' : '已采用到 ' + item.label + '。';
+      status.textContent = missing ? uiText('候选已从工程中移除。') : action === 'reload' ? uiText('已读取最新绑定，请核对并重新选择目标。') :
+        action === 'restore' ? uiText('已恢复采用前的绑定。') : uiText('已采用到 ') + item.label + '。';
     } catch (error) {
       if (error.status === 409) stale = true;
-      status.textContent = error.message + (stale ? '。请刷新工程并重新核对目标。' : '');
+      status.textContent = error.message + (stale ? uiText('。请刷新工程并重新核对目标。') : '');
     } finally {busy = false; update();}
   }
   select.onchange = () => {status.textContent = ''; update();};

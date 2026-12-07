@@ -1,7 +1,7 @@
 import {recordPluginUse, assertPluginUnused} from './plugin-usage.mjs';
 import {createGameplayVersions} from './gameplay-versions.mjs';
 import {bundleLimit, validateBundle, pluginCategory, semver} from './plugin-bundle.mjs';
-import {publicCommunityLink} from './community.mjs';
+import {publicCommunityLink,officialCommunityOrigin} from './community.mjs';
 import {normalizePluginPresentation, readPluginPresentation} from './plugin-presentation.mjs';
 import {checkGameplay, checkGameplayRemoval} from './gameplay-modules.mjs';
 import {mkdir, readFile, readdir} from 'node:fs/promises';
@@ -129,7 +129,13 @@ export async function createPlugins(store, {legacySettings, directory = bundledD
       if (item.extension) {
         const assets = manifest.assets || [];
         assert(Array.isArray(assets) && assets.every(path => typeof path === 'string' && path.split('/').every(s => /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/.test(s))), '插件资源路径无效');
-        catalog.set(manifest.id,{manifest,source,folder,origin:item.origin});
+        let sourceChecksum;
+        if (manifest.id.startsWith('locale-') && assets.includes('messages.json')) {
+          const files = {};
+          for (const file of assets) files[file] = (await readFile(join(folder,file))).toString('base64');
+          sourceChecksum = hash(JSON.stringify({manifest,source,assets:files}));
+        }
+        catalog.set(manifest.id,{manifest,source,folder,origin:item.origin,sourceChecksum});
       } else {
         const processorWeb = manifest.format === assetProcessor ? await readWebModules(folder, manifest) : {};
         catalog.set(manifest.id, {manifest, source, ...processorWeb});
@@ -162,7 +168,7 @@ export async function createPlugins(store, {legacySettings, directory = bundledD
     installed = {};
     for (const id of catalog.keys()) if (!problems.has(id)) problems.set(id, '插件安装记录损坏，请重新安装');
   }
-  function check(manifest, thirdParty = false) {
+  function check(manifest, thirdParty = false, verifiedPackage = false) {
     const reserved={'live2d.author':'live2d-studio','studio.assistant':'studio-assistant','prompt.enhance':'prompt-enhancer'};
     assert(manifest.capabilities.every(c=>!Object.hasOwn(reserved,c?.id) || reserved[c.id]===manifest.id),'插件不能替换内建制作入口',409);
     assert(manifest.engineApiVersion === engineApiVersion, '插件与当前引擎接口版本不兼容', 409);
@@ -172,7 +178,7 @@ export async function createPlugins(store, {legacySettings, directory = bundledD
     assert(manifest.capabilities.every(c => typeof c?.id === 'string' && /^[a-z][a-z0-9.-]+$/.test(c.id)), '插件能力 ID 无效', 409);
     const ids = manifest.capabilities.map(c => c.id);
     assert(ids.length && new Set(ids).size === ids.length && manifest.capabilities.every(c =>
-      (thirdParty || manifest.format === 'gameplay/v1' || (catalog.get(manifest.id)?.folder || catalog.get(manifest.id)?.checksum) && c.id !== CROP_CAPABILITY || c.inputs?.length && c.outputs?.length && c.parameters?.type === 'object')), '插件能力描述无效', 409);
+      (thirdParty || manifest.format === 'gameplay/v1' || (verifiedPackage || catalog.get(manifest.id)?.folder || catalog.get(manifest.id)?.checksum) && c.id !== CROP_CAPABILITY || c.inputs?.length && c.outputs?.length && c.parameters?.type === 'object')), '插件能力描述无效', 409);
     for (const c of manifest.capabilities) {
       if (manifest.format === 'gameplay/v1' || c.gameplay) checkGameplay(c);
       if (manifest.format === assetProcessor) {
@@ -200,6 +206,8 @@ export async function createPlugins(store, {legacySettings, directory = bundledD
       assert(typeof processor?.run === 'function', '素材插件执行入口无效', 409);
       return {manifest: trusted.manifest, processor, web: trusted.web};
     }
+    if (bundle !== undefined && trusted?.sourceChecksum)
+      assert(hash(bundle) === trusted.sourceChecksum,'请选择与当前发行目录 SHA-256 匹配的插件包',409);
     let packed;
     if (trusted?.checksum) {
       if (trusted.bundled && bundle === undefined)
@@ -209,7 +217,7 @@ export async function createPlugins(store, {legacySettings, directory = bundledD
     }
     assert(packed || trusted?.source || trusted?.declarative, problems.get(id) || '本地发行目录中缺少插件', 409);
     if (packed || trusted.folder) {
-      check(trusted.manifest, trusted.thirdParty);
+      check(trusted.manifest, trusted.thirdParty, !!trusted.checksum);
       if (trusted.thirdParty && trusted.manifest.format === 'gameplay/v1') return {manifest:trusted.manifest, gameplayPlayer:trusted.gameplayPlayer, digest:trusted.checksum};
       const assets = new Map();
       for (const file of trusted.manifest.assets || []) assets.set(file,packed ? Buffer.from(packed.assets[file],'base64') : await readFile(join(trusted.folder,file)));
@@ -249,7 +257,7 @@ export async function createPlugins(store, {legacySettings, directory = bundledD
     // beta.2 shipped these authoring tools as core features. Restore their availability on its first upgrade.
     if (legacy && [...catalog.values()].some(pkg => pkg.bundled)) {
       for (const [id, pkg] of catalog) {
-        if (pkg.bundled) {
+        if (pkg.bundled && !id.startsWith('locale-')) {
           const {digest} = await load(id, null, {activate: false});
           installed[id] = {version:pkg.manifest.version, digest};
         } else if (pkg.manifest.format === assetProcessor) {
@@ -263,17 +271,64 @@ export async function createPlugins(store, {legacySettings, directory = bundledD
     const record = installed[id];
     assert(record && typeof record === 'object' && !Array.isArray(record), '安装记录损坏，请重新安装', 409);
     // The workspace flag is persisted beside the snapshot, outside package verification.
-    const {enabled, ...snapshot} = record;
+    const {enabled, history, ...snapshot} = record;
     assert(enabled === undefined || typeof enabled === 'boolean', '安装记录损坏，请重新安装', 409);
     return load(id, snapshot, {activate: enabled !== false});
   }
+  const shipped=new Map(catalog);
+  function storedEntry(id,record) {
+    assert(hash(record.bundle)===record.sha256,'已存版本摘要不匹配',409);
+    const official=record.market===true && !record.thirdParty && record.marketOrigin===officialCommunityOrigin;
+    assert(record.thirdParty===true || official,'插件来源无效',409);
+    assert(!record.thirdParty || !shipped.has(id),'社区插件与本地发行目录冲突',409);
+    const {manifest,gameplayPlayer}=validateBundle(record.bundle,official);
+    assert(manifest.id===id && manifest.version===record.version && !declaresAssetProcessor(manifest),'插件版本不匹配',409);
+    return {manifest,gameplayPlayer,checksum:record.sha256,thirdParty:!official,
+      origin:official?'GalHub':'社区导入',sourceUrl:record.sourceUrl};
+  }
+  // Content-addressed backups are written before the atomic registry pointer is switched.
+  async function historyWithCurrent(id,marketContext) {
+    const current=installed[id];
+    if(!current)return [];
+    const {history=[],enabled,...snapshot}=current;
+    const pkg=catalog.get(id);
+    if(!snapshot.bundle && marketContext && !pkg.thirdParty) {
+      let bundle;
+      if(pkg.bundled)bundle=await readFile(join(dirname(indexFile),'offline-plugins',pkg.filename),'utf8');
+      else if(pkg.folder){
+        const assets={};
+        for(const file of pkg.manifest.assets||[])assets[file]=(await readFile(join(pkg.folder,file))).toString('base64');
+        bundle=JSON.stringify({manifest:pkg.manifest,source:pkg.source,assets});
+      }
+      if(bundle)Object.assign(snapshot,{bundle,sha256:hash(bundle),thirdParty:false,market:true,...marketContext});
+    }
+    if(!snapshot.bundle)return history;
+    // A pre-market official file install also carries the bytes needed to restore offline.
+    if(!snapshot.thirdParty&&!snapshot.market && marketContext)
+      Object.assign(snapshot,{market:true,...marketContext,sha256:hash(snapshot.bundle)});
+    const key=hash(snapshot);
+    const dir=join(store.root,'plugins','history');
+    await mkdir(dir,{recursive:true});
+    await store.atomic(join(dir,key+'.json'),snapshot);
+    return [{key,version:snapshot.version},...history.filter(entry=>entry.key!==key)];
+  }
   for (const [id, record] of Object.entries(installed)) {
-    if (record?.thirdParty) {
+    // Older desktop builds kept only a digest for a bundled installation.
+    // Recover its original bytes before activating or archiving any other edition.
+    const bundled = shipped.get(id);
+    if (record?.digest && !record.market && !record.thirdParty && bundled &&
+        record.version !== bundled.manifest.version && packageId.test(id) && semver.test(record.version)) {
       try {
-        assert(!catalog.has(id) && hash(record.bundle) === record.sha256,'社区插件记录与目录冲突或校验失败');
-        const {manifest,gameplayPlayer} = validateBundle(record.bundle);
-        assert(manifest.id === id && manifest.version === record.version,'社区插件记录不一致');
-        catalog.set(id,{manifest,gameplayPlayer,thirdParty:true,origin:'社区导入',checksum:record.sha256,sourceUrl:record.sourceUrl});
+        const bundle = record.bundle ?? await readFile(join(dirname(indexFile),'plugin-archives',id+'-'+record.version+'.galhub-plugin'),'utf8');
+        const restored = {...record,bundle,sha256:hash(bundle),market:true,marketOrigin:officialCommunityOrigin};
+        const entry = storedEntry(id,restored);
+        await load(id,record,{entry,bundle,activate:false});
+        Object.assign(record,restored);
+      } catch(error) { problems.set(id,error.message); }
+    }
+    if (record?.thirdParty || record?.market) {
+      try {
+        catalog.set(id,storedEntry(id,record));
       } catch(error) {problems.set(id,error.message);continue;}
     }
     if (!catalog.has(id) && packageId.test(id)) catalog.set(id,{manifest:{id,name:id,version:record?.manifest?.version || record?.version || '',capabilities:[]}});
@@ -326,8 +381,57 @@ export async function createPlugins(store, {legacySettings, directory = bundledD
         }
         const sha256=hash(bundle),entry={manifest,gameplayPlayer,checksum:sha256,thirdParty:true,origin:'社区导入',sourceUrl:sourceUrl||''};
         const candidate=await load(id,null,{bundle,entry,activate:isEnabled(id)});
-        const next={...installed,[id]:{thirdParty:true,version:manifest.version,bundle,sha256,sourceUrl:entry.sourceUrl,importedAt:new Date().toISOString(),digest:candidate.digest,enabled:isEnabled(id)}};
+        const history=await historyWithCurrent(id);
+        const next={...installed,[id]:{thirdParty:true,version:manifest.version,bundle,sha256,history,sourceUrl:entry.sourceUrl,importedAt:new Date().toISOString(),digest:candidate.digest,enabled:isEnabled(id)}};
         await store.atomic(path,next);installed=next;catalog.set(id,entry);registered.set(id,candidate);problems.delete(id);
+      });
+    },
+    async switchEdition(id,{item,bundle,origin,restore,builtin,expected,guard}) {
+      return store.lock('plugin-registry',async()=>{
+        const current=installed[id], prior=catalog.get(id), enabled=isEnabled(id);
+        assert((registered.get(id)?.manifest.version ?? null)===expected,'安装状态已改变，请刷新插件管理',409);
+        await ensureIdle(id);
+        assert(!processorRuns.get(id),'插件有处理中任务',409);
+        await guard?.(prior?.manifest);
+        if(builtin){
+          const latest=shipped.get(id);
+          const target=versions.available(latest).find(entry=>entry.manifest.version===builtin);
+          assert(target && current,'此内置版本不可用',404);
+          const supported=new Set([target,...versions.compatible(target,latest)].map(e=>e.manifest.version));
+          const projects=(await store.list('projects')).filter(p=>p.mechanics?.modules?.some(m=>m.pluginId===id && !supported.has(m.version)));
+          assert(!projects.length,'请先迁移使用其他玩法版本的项目：'+projects.map(p=>p.title).join('、'),409);
+          const candidate=await load(id,target,{activate:enabled});
+          const next={...installed,[id]:enabled?target:{...target,enabled:false}};
+          await store.atomic(path,next);installed=next;registered.set(id,candidate);problems.delete(id);return;
+        }
+        let snapshot;
+        if(restore){
+          assert(/^[a-f0-9]{64}$/.test(restore)&&current?.history?.some(h=>h.key===restore),'没有此回退版本',404);
+          snapshot=await store.readJson(join(store.root,'plugins','history',restore+'.json'));
+          assert(snapshot && hash(snapshot)===restore,'版本备份损坏',409);
+        }else{
+          assert(item?.pluginId===id && item.sourceKind==='package' && Buffer.byteLength(bundle)===item.size &&
+            hash(bundle)===item.sha256,'插件文件与已发布版本不符',409);
+          assert(!item.official || origin===officialCommunityOrigin,'官方包需要来自正式插件市场',403);
+          assert(!current?.marketListing || current.marketListing===item.id && current.marketOrigin===origin,'已安装插件属于另一个市场条目',409);
+          assert(!prior || !!prior.thirdParty===!item.official,'与本机插件来源冲突',409);
+          assert(!shipped.has(id) || !!(shipped.get(id).folder||shipped.get(id).checksum),'此插件随工作台发行版更新',409);
+          snapshot={market:true,marketOrigin:origin,marketListing:item.id,edition:item.version,thirdParty:!item.official,
+            version:item.pluginVersion,bundle,sha256:item.sha256,sourceUrl:origin+item.downloadUrl};
+        }
+        const entry=storedEntry(id,snapshot);
+        if(item&&!restore)assert((entry.manifest.format||'')===(item.format||'') &&
+          JSON.stringify(entry.manifest.capabilities.map(c=>c.id).sort())===JSON.stringify([...item.capabilities].sort()),'插件清单与目录不符',409);
+        if(current && prior.manifest.format==='gameplay/v1' && prior.manifest.version!==snapshot.version)
+          await checkGameplayRemoval(store,id);
+        if(current && prior.manifest.capabilities.some(cap=>!entry.manifest.capabilities.some(next=>next.id===cap.id)))
+          await assertPluginUnused(store,prior.manifest);
+        const candidate=await load(id,null,{entry,bundle:snapshot.bundle,activate:enabled});
+        const context={marketOrigin:snapshot.marketOrigin,marketListing:snapshot.marketListing};
+        const history=await historyWithCurrent(id,context);
+        const next={...installed,[id]:{...snapshot,digest:candidate.digest,enabled,history}};
+        await store.atomic(path,next);
+        installed=next;catalog.set(id,entry);registered.set(id,candidate);problems.delete(id);
       });
     },
     installedPlugins() {
@@ -355,7 +459,7 @@ export async function createPlugins(store, {legacySettings, directory = bundledD
     list(jobs=[],canManage=false){return this.describe(jobs,canManage);},
     describe(jobs, canManage) {
       const running = [...jobs].filter(job => ['queued', 'running'].includes(job.status));
-      return {scope:'workspace', engineApiVersion, canManage, plugins: [...catalog.values()].map(({manifest,checksum,filename,origin,bundled,thirdParty=false,sourceUrl}) => {
+      return {scope:'workspace', engineApiVersion, canManage, plugins: [...catalog.values()].map(({manifest,checksum,sourceChecksum,filename,origin,bundled,thirdParty=false,sourceUrl}) => {
         const pkg = registered.get(manifest.id);
         const installedVersion = pkg?.manifest.version;
         const healthy = !!pkg;
@@ -363,8 +467,8 @@ export async function createPlugins(store, {legacySettings, directory = bundledD
         const recorded = Object.hasOwn(installed, manifest.id);
         const presentation = presentations.get(manifest.id);
         return {...structuredClone(manifest), presentation: structuredClone({...presentation, description: presentation?.description || manifest.description}),
-          origin:origin || '随发行版提供', thirdParty,sourceUrl,sha256:checksum,category:pluginCategory(manifest.capabilities), ...(checksum && !bundled && !thirdParty?{filename,checksum}:{}), installed: recorded, enabled,
-          installedVersion, updateAvailable: healthy && installedVersion !== manifest.version,
+          origin:origin || '随发行版提供', thirdParty,sourceUrl,sha256:checksum || sourceChecksum,category:pluginCategory(manifest.capabilities), ...(checksum && !bundled && !thirdParty?{filename,checksum}:{}), installed: recorded, enabled,
+          installedVersion,localVersions:versions.available(shipped.get(manifest.id)).map(e=>e.manifest.version),history:(installed[manifest.id]?.history||[]).map(({key,version})=>({key,version})),marketOrigin:installed[manifest.id]?.marketOrigin,marketListing:installed[manifest.id]?.marketListing, updateAvailable: healthy && installedVersion !== manifest.version,
           compatibilityCapabilities: (enabled ? compatible(pkg) : []).flatMap(entry =>
             capabilities(entry.manifest).map(c => ({...c, packageName: entry.manifest.name}))),
           status: healthy ? enabled ? 'ready' : 'disabled' : 'not-installed', recorded,
@@ -383,6 +487,7 @@ export async function createPlugins(store, {legacySettings, directory = bundledD
         if (install ? registered.get(id)?.manifest.version === pkg.manifest.version : !Object.hasOwn(installed, id)) return;
         assert(!install||!pkg.thirdParty,'请重新导入社区插件包',409);
         const enabled = isEnabled(id);
+        if(install && pkg.bundled && bundle===undefined)bundle=await readFile(join(dirname(indexFile),'offline-plugins',pkg.filename),'utf8');
         const candidate = install ? await load(id, pkg.folder || pkg.checksum ? null : pkg, {bundle, activate: enabled}) : null;
         if (!install) {
           if(pkg.thirdParty)await ensureIdle(id);
@@ -400,14 +505,14 @@ export async function createPlugins(store, {legacySettings, directory = bundledD
         if (candidate?.manifest.format === assetProcessor) await checkAssetProcessorProjects(store, id, candidate.manifest);
         const next = {...installed};
         if (install) {
-          const snapshot = candidate.digest ? {version:pkg.manifest.version,digest:candidate.digest,...(pkg.checksum && !pkg.bundled?{bundle}:{})} : pkg;
+          const snapshot = candidate.digest ? {version:pkg.manifest.version,digest:candidate.digest,...(pkg.checksum && bundle?{bundle}:{})} : pkg;
           next[id] = enabled ? snapshot : {...snapshot, enabled: false};
         } else delete next[id];
         await store.atomic(path, next);
         installed = next;
         if (install) registered.set(id, candidate);
         else registered.delete(id);
-        if(!install && pkg.thirdParty)catalog.delete(id);
+        if(!install && (pkg.thirdParty || !pkg.bundled && pkg.checksum)){if(shipped.has(id))catalog.set(id,shipped.get(id));else catalog.delete(id);}
         if (pkg.source || pkg.checksum || pkg.declarative) problems.delete(id);
       });
     },
@@ -424,9 +529,9 @@ export async function createPlugins(store, {legacySettings, directory = bundledD
           assert(![...pendingUses.values()].some(use => use.id === id), '插件有处理中任务，请等待完成后禁用', 409);
           await beforeDisable();
         }
-        const {enabled: previous, ...snapshot} = installed[id];
+        const {enabled: previous, history, ...snapshot} = installed[id];
         const candidate = enabled ? await load(id, snapshot) : {manifest: registered.get(id).manifest};
-        const next = {...installed, [id]: enabled ? snapshot : {...snapshot, enabled: false}};
+        const next = {...installed, [id]: {...snapshot,...(history?{history}:{}),...(enabled?{}:{enabled:false})}};
         await store.atomic(path, next);
         installed = next;
         registered.set(id, candidate);

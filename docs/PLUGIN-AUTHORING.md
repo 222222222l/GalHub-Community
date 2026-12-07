@@ -148,3 +148,17 @@ node scripts/package-plugins.mjs ./dist/plugins
 2. **提交 GitHub 开源仓库链接**：严格校验 `https://github.com/<owner>/<repo>`（可选 `releaseTag` 与开源许可），服务端不做远程抓取（零 SSRF），外链附第三方代码风险提示。
 
 每位成员最多保留 **16** 个活跃插件条目（全站 **256** 个）；支持沿用同一插件编号迭代新版本，并在 **「我的投稿」** 中统一查看作品与插件审核状态或随时撤回。
+
+### 官方工作台语言包
+
+日本語、繁體中文、한국어 分别使用 `locale-ja`、`locale-zh-tw`、`locale-ko`。每个扩展通过 `manifest.assets` 声明 UTF-8 的 `messages.json`，在 `capabilities` 中声明对应的 `studio.locale.*`。发行包、社区市场和本地安装使用同一份扩展及 SHA-256 摘要。
+
+界面以简体中文原文为键，插值使用 `{0}`、`{1}` 等位置标记。翻译时保留标记，可按目标语言语序调整顺序。语言资源只在该插件启用时由本机提供。更新语言包时同步提升清单和 package.json 的版本，并更新社区目录。
+
+## 社区译文、版本与更新提醒
+
+每次投稿保留作者原文。审核机执行 `scripts/community-review.mjs approve` 或 `plugin-approve` 时会为该版本生成简体中文、英文和日文的标题、介绍与标签。官方示例优先使用校订稿。新投稿在审核机上识别语言，用 Argos 的 CTranslate2 模型翻译。模型索引中有对应语言对时会下载并缓存模型。模型缺失、网络或识别出错时仍可发布原文，随后可用 `translate <作品ID> <版本ID>` 或 `plugin-translate <条目ID> <版本ID>` 重试。最后增加一个 JSON 文件路径可人工覆盖翻译。游戏正文、插件代码和作者署名保持原样。
+
+审核机配置由 `GALHUB_TRANSLATION_CONFIG` 指定，Windows 默认读取 `%LOCALAPPDATA%/GalHubCommunityPilot/translation.json`。其字段 `python` 和 `home` 分别是 Python 可执行文件与模型目录的绝对路径。该 Python 或 `home/python` 需要 ctranslate2、sentencepiece、langid。把 Argos 官方索引保存为 `home/models.json`。中、英、日语言对缓存在 `home/models`，首次获取模型时需要网络。
+
+发布升级时沿用社区条目、插件 ID 并提升清单版本号。打开工作台时会检查已安装的包，有更新时右上角更多菜单显示数量。插件管理器允许管理员选择公开版本，切换前保存本地副本，供离线回退。先前的安装或禁用状态会保留。GitHub 链接型条目由仓库分发。随桌面发行的原生插件通过桌面版本更新，带兼容历史的玩法可选本机版本。

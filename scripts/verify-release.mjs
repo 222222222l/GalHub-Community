@@ -1,6 +1,6 @@
 import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises';
 import {resolve,join,basename,dirname} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {pathToFileURL,fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {Script,runInNewContext} from 'node:vm';
@@ -53,7 +53,10 @@ try{
     assert.equal((await raw(web)).status,200);
   }
   assert.equal(boot.capabilities.accessControl,false);
-  assert.equal(workshop.plugins.length,18);
+  const expectedPlugins=await Promise.all(['extensions','resources/plugins'].map(async path=>
+    (await readdir(fileURLToPath(new URL('../'+path+'/',import.meta.url)),{withFileTypes:true}))
+      .filter(entry=>entry.isDirectory()).map(entry=>entry.name)));
+  assert.deepEqual(workshop.plugins.map(plugin=>plugin.id).sort(),expectedPlugins.flat().sort());
   for (const plugin of workshop.plugins) {
     assert(!plugin.error,plugin.id);
     const catalog=await api('/plugins/'+plugin.id,{version:plugin.version},'PUT');

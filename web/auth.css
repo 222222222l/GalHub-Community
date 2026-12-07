@@ -43,3 +43,14 @@ code{padding:1px 6px;border-radius:5px;background:color-mix(in oklab,var(--accen
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:680px){.grid{grid-template-columns:1fr;gap:0}header{padding:12px}.content{padding:0 12px}.card{padding:20px}.viewer-controls{flex-wrap:wrap;padding:12px}.login{margin-top:3vh}}
+
+#ui-language {
+  max-width: 8.5rem;
+  min-height: 2rem;
+  padding: .2rem .35rem;
+  border: 1px solid currentColor;
+  border-radius: .4rem;
+  background: Canvas;
+  color: CanvasText;
+  font: inherit;
+}

@@ -1,0 +1,20 @@
+{
+  "id": "locale-ja",
+  "name": "日语语言包",
+  "description": "以日语显示 GalHub Studio 操作界面。",
+  "version": "1.0.1",
+  "engineApiVersion": 1,
+  "entry": "index.mjs",
+  "platforms": [
+    "*"
+  ],
+  "capabilities": [
+    {
+      "id": "studio.locale.ja",
+      "name": "日本語"
+    }
+  ],
+  "assets": [
+    "messages.json"
+  ]
+}

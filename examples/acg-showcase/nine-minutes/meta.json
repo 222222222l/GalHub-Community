@@ -3,21 +3,32 @@
   "title": "打烊后九分钟",
   "authorName": "琥珀黑胶社",
   "genre": "visual-novel",
-  "language": "zh/ja",
+  "language": "zh/en/ja",
   "tags": [
     "姐系拉扯",
     "沉浸模式",
     "含差分语音",
-    "中日双配"
+    "中英日三配"
   ],
-  "description": "扮演深夜爵士酒馆的兼职生。暴雨停电后，白天高冷毒舌的女店长白霜摘下眼镜靠上吧台——体验多套 Qwen-2.1 像素级立绘差分、中文配音与心跳调频轻玩法，约两分钟解锁双结局。",
+  "description": "扮演深夜爵士酒馆的兼职生。暴雨停电后，白天高冷毒舌的女店长白霜摘下眼镜靠上吧台——体验多套 Qwen-2.1 像素级立绘差分、心跳调频轻玩法与约两分钟双结局。现已升级中/英/日三语全套界面、字幕与原生角色配音自由混搭！",
   "plugin": "signal-calibration@1.1.0",
   "htmlFile": "nine-minutes.html",
   "packageFile": "nine-minutes.galgame",
   "coverFile": "cover.jpg",
-  "htmlBytes": 2838281,
-  "htmlSha256": "4b8b47c565079b2a9e129045a8a8c16ab71727b0cdd11f45202b28e1b46861b5",
-  "packageBytes": 1992609,
-  "packageSha256": "e0890907e8e586486ab3aa8a1d8433f91b3fed22b8fb15abc5cea846085fe57f",
-  "uiPreset": "soft-romance"
+  "htmlBytes": 3367280,
+  "htmlSha256": "98dc36d35a6d9dfa3ca89a709592ca136f35048f65b3e0dec94a5f109221dec4",
+  "packageBytes": 2359577,
+  "packageSha256": "cb9d2ee4742461d4ebacc713f0c4a19ed17cbb48ea0226fc4ee060b14c0ae92e",
+  "uiPreset": "soft-romance",
+  "languages": [
+    "zh",
+    "en",
+    "ja"
+  ],
+  "voiceSlots": {
+    "zh": 4,
+    "ja": 4,
+    "en": 4,
+    "uniqueEn": 4
+  }
 }

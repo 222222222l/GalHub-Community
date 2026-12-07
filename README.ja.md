@@ -32,11 +32,11 @@
 
 <p align="center">
   <code>Node.js &gt;= 22</code> &nbsp;
-  <code>563 / 563 テスト合格</code> &nbsp;
+  <code>568 / 568 テスト合格</code> &nbsp;
   <code>RTX 4070 Ti 12 GB 実測</code> &nbsp;
-  <code>日中デュアルボイス</code> &nbsp;
+  <code>日中英 3 言語 UI・音声</code> &nbsp;
   <code>13 種の内蔵 UI プリセット</code> &nbsp;
-  <code>18 種の公式プラグイン</code> &nbsp;
+  <code>21 種の公式プラグイン</code> &nbsp;
   <code>単一 HTML オフライン出力</code>
 </p>
 
@@ -50,18 +50,18 @@
 
 ## &#127916; デモ動画・メイキング実録
 
-全 3 本のマスター動画は **PyTorch CUDA `float32` サブピクセル・バイキュービック補間**（`zoompan` 特有の微ブレを解消、`30 fps` `H.264 High` / `BT.709` / `-14 LUFS`）で出力。実際のスタジオ操作画面に加え、**ナレーション被りなしの中国語／日本語アニメ音声（Irodori-TTS）実機比較**を収録しています。サムネイルをクリックして視聴・ダウンロードできます：
+全 3 本のマスター動画は **PyTorch CUDA `float32` サブピクセル・バイキュービック補間**（`zoompan` 特有の微ブレを解消、`30 fps` `H.264 High` / `BT.709` / `-14 LUFS`）で出力。実際のスタジオ操作画面に加え、**中国語／英語／日本語の実機ボイス比較**、3 言語 UI 連動切替、**統合プラグイン市場（21 種）**を収録しています。サムネイルをクリックして視聴・ダウンロードできます：
 
 <table>
   <tr>
     <td align="center" width="33.3%">
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.mp4">
-        <img src="docs/social/media/video-thumb-landscape.jpg" alt="フル機能紹介デモ（1080p、03:59）" width="100%" />
+        <img src="docs/social/media/video-thumb-landscape.jpg" alt="フル機能紹介デモ（1080p、04:08）" width="100%" />
       </a>
       <br />
       <strong>フル機能ショーケース（16:9）</strong><br />
-      <sub><code>03:59</code> &middot; <code>1920&times;1080</code> &middot; <code>39.7 MB</code> &middot; <code>-14.0 LUFS</code></sub><br />
-      <sub>没入 RP &amp; <code>/meta</code> 演出、日中ボイス実機切替、世界線ノード図、12 GB VRAM＋外部 API、4 プラグイン＆8 スキン、長編事例、実稼働広場まで網羅。</sub><br />
+      <sub><code>04:08</code> &middot; <code>1920&times;1080</code> &middot; <code>40.3 MB</code> &middot; <code>-14.1 LUFS</code></sub><br />
+      <sub>没入 RP &amp; <code>/meta</code>、日中英 3 言語 UI＆音声実機比較、世界線ノード図、12 GB VRAM＋API、4 プラグイン＆8 スキン、長編事例、3 言語広場＆21 種プラグイン市場。</sub><br />
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.mp4">MP4 を開く</a> &middot;
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.mp4?raw=true">ダウンロード</a> &middot;
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.zh-CN.srt">字幕 SRT (ZH)</a>
@@ -80,12 +80,12 @@
     </td>
     <td align="center" width="33.3%">
       <a href="docs/social/GalHub-ACG-Promo-Vertical.mp4">
-        <img src="docs/social/media/video-thumb-vertical.jpg" alt="縦型ショート紹介動画（9:16、01:59）" width="100%" />
+        <img src="docs/social/media/video-thumb-vertical.jpg" alt="縦型ショート紹介動画（9:16、02:14）" width="100%" />
       </a>
       <br />
       <strong>縦型ショート PV（9:16）</strong><br />
-      <sub><code>01:59</code> &middot; <code>1080&times;1920</code> &middot; <code>23.9 MB</code> &middot; <code>-14.2 LUFS</code></sub><br />
-      <sub>YouTube Shorts / TikTok / Reels / X / Bilibili 向け。シラ＆ルシアンの導入、実機日本語ボイス、着せ替えプラグイン、スマホ版広場を紹介。</sub><br />
+      <sub><code>02:14</code> &middot; <code>1080&times;1920</code> &middot; <code>26.7 MB</code> &middot; <code>-14.3 LUFS</code></sub><br />
+      <sub>YouTube Shorts / TikTok / Reels / X / Bilibili 向け。シラ＆ルシアンの導入、3 言語 UI＋日英実機ボイス、着せ替えプラグイン、スマホ版広場＆プラグイン市場。</sub><br />
       <a href="docs/social/GalHub-ACG-Promo-Vertical.mp4">MP4 を開く</a> &middot;
       <a href="docs/social/GalHub-ACG-Promo-Vertical.mp4?raw=true">ダウンロード</a> &middot;
       <a href="docs/social/GalHub-ACG-Promo-Vertical.zh-CN.srt">字幕 SRT (ZH)</a>
@@ -114,10 +114,10 @@
 
 ---
 
-### 2. &#128483;&#65039; ネイティブ多言語テキスト＆日中デュアルボイス即時切替
-書き出した単一オフライン HTML 内で、**字幕言語と音声トラックを自由に組み合わせ可能**。**「中字中配」「中字日配」「日字日配」**のワンクリックプリセットに対応し、オフライン環境でも瞬時に切り替わります。
+### 2. &#128483;&#65039; 日・中・英 3 言語フル UI ＆ボイス即時切替
+スタジオ、コミュニティ広場＆プラグイン市場（`ZH / EN / JA`＋追加言語パック）、そして**主要 5 ショーケース作品**のオフライン HTML は、**UI・ボタン・字幕・音声トラックのフル 3 言語切替＆自由な組み合わせ**（6 プリセット：**`中字中配` / `中字日配` / `中字英配` / `日字日配` / `EN / EN` / `EN / JP`**）に完全オフラインで対応します。
 
-- プリセット HUD 使用時はキャラクター名プレートと水平に揃ったフローティング **`#lang-toggle`**（または `設定 &rarr; テキスト／音声`）から、セリフ・話者名・タイトル・場所・エンディング・選択肢・11 個の HUD ボタン表記を一括ローカライズし、該当ボイストラックを即再生。
+- **タイトル画面右上**または**メッセージ枠右上**のフローティング **`#lang-toggle`**（あるいは `設定 &rarr; テキスト／サウンド`）から、タイトル・サブタイトル（`titleVariants` / `subtitleVariants`）、6 つのタイトルボタン、セリフ、話者名、場所、エンディング、選択肢、11 個の HUD ボタン、`✦ スタイル` 着せ替え枠、セーブ／ロード、履歴、ギャラリー、クレジット（`creditsVariants`）、設定画面（即時再描画）を一括ローカライズし、対応音声（`BreezeTTS2` 中／英＋`Irodori-TTS-v4.1-Anime` 日、英語翻訳 `pi / openai/gpt-6.2-sol`）を再生します。
 - 単一言語の作品では言語切替ボタンを自動で非表示にし、画面をすっきり保ちます。
 
 <table>
@@ -127,8 +127,8 @@
       <sub><strong><code>velvet-gilt</code>＋「日 / 日配」実機切替</strong> &mdash; 言語ポップオーバー展開中。下部 11 個の HUD ボタンも日本語へ連動。</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/social/media/feat-lang-neon-zh.jpg" alt="ライト調 sugar-ribbon テーマのゲーム内画面" width="100%" />
-      <sub><strong><code>sugar-ribbon</code>（ライト調）＋「中 / 中配」</strong> &mdash; 名プレート・メッセージ枠・フローティング切替・下部 HUD をパステルで統一。</sub>
+      <img src="docs/social/media/feat-lang-potion-en.jpg" alt="英語 UI・11 ボタン HUD・6 種プリセット・英語ボイスへ即時切替した画面" width="100%" />
+      <sub><strong><code>velvet-gilt</code>＋「EN / EN」実機切替</strong> &mdash; 同一オフライン HTML で 6 種プリセット・英語 11 ボタン HUD（<code>Q.Save</code> &hellip; <code>Config</code>）・英語ボイスへ切替。</sub>
     </td>
   </tr>
 </table>
@@ -218,7 +218,7 @@
 ---
 
 ### 6. &#127760; 統合コミュニティ広場・プラグイン市場＆単一 HTML 配布
-完成作は **1 ファイルの自己完結 `.html`**（デュアルボイス短編で `2.2&ndash;10.4 MB`、再生時 API 呼び出しゼロ）として書き出し可能。デュアルテーマのコミュニティページ（**Midnight Anime Theater**／**Pearl Artbook**）で **作品広場** と **プラグイン市場**（`?tab=plugins`）を 1 ページに統合し、サムネイルドック、カテゴリ絞り込み、アカウント・いいね・お気に入り、**共有 URL を維持した新版更新**、作品／プラグイン一括投稿管理、取り下げに対応しています。
+完成作は **1 ファイルの自己完結 `.html`**（3 言語ボイス短編で `2.58&ndash;11.7 MB`、再生時 API 呼び出しゼロ）として書き出し可能。デュアルテーマのコミュニティページ（**Midnight Anime Theater**／**Pearl Artbook**）で **作品広場** と **プラグイン市場**（`?tab=plugins`）を 1 ページに統合し、サムネイルドック、カテゴリ絞り込み、アカウント・いいね・お気に入り、**共有 URL を維持した新版更新**、作品／プラグイン一括投稿管理、取り下げに対応しています。
 
 <table>
   <tr>
@@ -267,7 +267,7 @@
   </tr>
 </table>
 
-### 公式プラグイン一覧（全 `18` 種 &middot; `Engine API v1`）
+### 公式プラグイン一覧（全 `21` 種 &middot; `Engine API v1`）
 
 #### 同梱オプションプラグイン（`resources/plugins/`、`7` 種 &mdash; デスクトップ版内蔵・ワンクリック有効化）
 
@@ -281,11 +281,12 @@
 | `media-trim` | `1.0.0` | 素材処理 | `asset.media-trim` | 音声・動画の試聴トリミング（WAV / MP4 出力、*公式ビルド限定*） |
 | `native-portrait-crop` | `1.0.0` | 素材処理 | `portrait.crop` | キャラ制作画面での立ち絵・アイコン切り出し |
 
-#### 公式ダウンロード拡張（`extensions/`、`11` 種の `.galhub-plugin` を市場で配布）
+#### 公式ダウンロード拡張（`extensions/`、`14` 種の `.galhub-plugin` を市場で配布）
 
 | カテゴリ | プラグイン（`id@version` &rarr; 機能） |
 | --- | --- |
 | **制作支援（`3`）** | `studio-assistant@1.0.1`（`studio.assistant`）、`prompt-enhancer@1.0.0`（`prompt.enhance`）、`live2d-studio@1.0.0`（`live2d.author`、`face_mesh/` 同梱） |
+| **UI 言語パック（`3`）** | `locale-ja@1.0.1`（`studio.locale.ja` &middot; 日本語）、`locale-zh-tw@1.0.1`（`studio.locale.zh-tw` &middot; 繁體中文）、`locale-ko@1.0.1`（`studio.locale.ko` &middot; 한국어） |
 | **外部メディア API（`8`）** | `openai-media@1.0.0`（画像／音声）、`gemini-media@1.0.0`（画像）、`novelai@1.0.0`（画像／残高）、`elevenlabs@1.0.0`（音声／SFX／BGM）、`fal@1.0.0`（キュー）、`replicate@1.0.0`（キュー）、`runway@1.0.0`（動画）、`custom-media@1.0.0`（カスタム HTTP） |
 
 ### カスタムプラグイン制作・公開仕様
@@ -310,7 +311,7 @@
 
 - **2 種類の形式**：標準 ES モジュール拡張（`export function activate(host)` をエクスポート、オフライン構文検証）**または**宣言型ミニゲーム（`format: "gameplay/v1"`、`<= 256 KiB`・`export default function <識別子>(` 開始・`</script` 禁止の `playerSource` / `assets["player.mjs"]`）。`node scripts/package-plugins.mjs ./dist/plugins` でローカル梱包可能。
 - **2 通りの公開ルート**（`?tab=plugins` &rarr; **发布插件**）：① **`.galhub-plugin` の直接アップロード**（マニフェスト自動解析、サーバー側で SHA-256 と構文を再検証し `registry/plugins.json` へ独立保存）、② 公開 **`https://github.com/<owner>/<repo>`** リンクの登録（任意のリリースタグ／ライセンス、サーバー側 SSRF 取得なし）。同一 ID での新版更新・取り下げに対応。
-- **セキュリティ境界**：サードパーティ製プラグインは公式 18 ID、`asset-processor/v1`、予約 Capability（`studio.assistant` / `prompt.enhance` / `live2d.author` / `portrait.crop` / `asset.*`）を使用できません。スタジオへの導入（`POST /api/plugins/import`）は**管理者専用**かつ明示的な信頼チェックが必須で、`/studio?tab=plugins` からの送信時に**自動実行されることはありません**。公式パッケージは SHA-256 検証付きの `PUT /api/plugins/:id` を経由します。
+- **セキュリティ境界**：サードパーティ製プラグインは公式 21 ID、`asset-processor/v1`、予約 Capability（`studio.assistant` / `prompt.enhance` / `live2d.author` / `portrait.crop` / `asset.*`）を使用できません。スタジオへの導入（`POST /api/plugins/import`）は**管理者専用**かつ明示的な信頼チェックが必須で、`/studio?tab=plugins` からの送信時に**自動実行されることはありません**。公式パッケージは SHA-256 検証付きの `PUT /api/plugins/:id` を経由します。
 
 ---
 
@@ -330,7 +331,7 @@ npm install
 npm start          # 制作スタジオ起動（既定: http://127.0.0.1:4310）
 ```
 
-**隔離されたローカル投稿練習広場＆プラグイン市場**を起動（ショーケース作品と全 18 種の公式プラグインを事前登録、終了時に一時データを自動消去）：
+**隔離されたローカル投稿練習広場＆プラグイン市場**を起動（ショーケース作品と全 21 種の公式プラグインを事前登録、終了時に一時データを自動消去）：
 
 ```bash
 node scripts/community-practice.mjs
@@ -340,7 +341,7 @@ node scripts/community-practice.mjs
 
 ```bash
 npm run check      # オフライン契約・プロンプト検証
-npm test           # Node 標準テストランナー（563 件）
+npm test           # Node 標準テストランナー（568 件）
 ```
 
 既存プロジェクトを保護した隔離コピーで対話検証する場合：
@@ -368,11 +369,11 @@ node scripts/preview-copy.mjs 14320 .data-e2e --settings-from .data-e2e
 
 > **本リポジトリは継続開発中のコミュニティ・プレビュー版です。** 自動テスト件数をもって商用 GA 品質を保証するものではありません。日付別の詳細な検証ログは [docs/STATUS.md](docs/STATUS.md) に記録しています。
 
-- **自動テスト**：`npm run check` 合格、`npm test` **563 / 563 合格**（失敗 `0`・スキップ `0`）。
+- **自動テスト**：`npm run check` 合格、`npm test` **568 / 568 合格**（失敗 `0`・スキップ `0`）。
 - **UI／アクセシビリティ**：`auditGalgameUIDesign` **5 / 5（問題 0 件）**、軽ゲームプラグイン `v1.1.0` コントラスト監査 **70 / 70 WCAG AA 合格**（`5.42:1`&ndash;`17.4:1`）。
 - **12 GB VRAM 実録ログ**（『ポーション店閉店後』、`RTX 4070 Ti 12 GB` / `ComfyUI 0.47.0` / `pi / gemini-3.8-flash`）：画像・音声・効果音 **23 / 23 ジョブ成功**。ローカル未導入の `builtin-minimax-music3` 重みに伴う既定 BGM 4 件は `HTTP 400` として正直に記録（黙殺・代替せず、最終パッケージ化時にオリジナル `YuE2` インスト BGM を明示適用）。
 - **実録中に修正した実バグ**：言語／スタイルポップオーバー再描画時のクリックバブリング誤進行（`web/published-game.mjs`）、没入モード選択肢の顔被り（`web/immersive.css`）、プリセット 11 ボタン HUD 使用時のフローティング `#lang-toggle` 連動。
-- **軽微な既知メモ**：0 フレームの空プロジェクトへ切替直後、初回フレーム確定前のローディング裏に前プロジェクトの SVG `#bg` が一瞬残る現象あり。Cloud Run リビジョン `galhub-catalog-00013-hdk` は 8 作品を配信中（全 8 カバー `HTTP 200` JPEG 確認済み）。作者による手動最終受入はリポジトリ方針に従い保留中（pending）として記録しています。
+- **軽微な既知メモ**：0 フレームの空プロジェクトへ切替直後、初回フレーム確定前のローディング裏に前プロジェクトの SVG `#bg` が一瞬残る現象あり。Cloud Run リビジョン `galhub-catalog-00028-gin` は 8 作品（主要 5 作 `zh/en/ja` 3 言語化・EN/JA 一覧訳文同期・全 8 カバー `HTTP 200` JPEG 確認済み）および 21 種の公式プラグイン（UI 言語パック 3 種含む）を配信中。作者による手動最終受入はリポジトリ方針に従い保留中（pending）として記録しています。
 
 ---
 

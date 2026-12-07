@@ -139,7 +139,7 @@ export function permitted(role,path,method){
   if(method==='POST'&&/^\/api\/projects\/[a-zA-Z0-9_-]+\/webgal-(?:inspect|apply|preview|close|restore|build|build-cancel)$/.test(path))return true;
   if(/^\/api\/studio-agent\/(?:info|chats(?:\/[a-zA-Z0-9_-]+(?:\/(?:messages|cancel|tool))?)?)$/.test(path))return method==='GET'||method==='POST';
   if(method==='GET'){
-    if(['/api/community/studio','/api/models/qwen-image','/api/models/simple-immersive','/api/plugins','/api/gameplay-player.mjs','/api/script-skill','/api/bootstrap','/api/assets','/api/media-edit/capabilities','/api/jobs','/api/fonts','/api/live2d/health'].includes(path))return true;
+    if(['/api/plugins/market-updates','/api/community/studio','/api/models/qwen-image','/api/models/simple-immersive','/api/plugins','/api/gameplay-player.mjs','/api/script-skill','/api/bootstrap','/api/assets','/api/media-edit/capabilities','/api/jobs','/api/fonts','/api/live2d/health'].includes(path))return true;
     if(/^\/api\/plugins\/[a-z0-9-]+\/web\/[a-zA-Z0-9_-]+\.mjs$/.test(path))return true;
     if(/^\/api\/projects\/[a-zA-Z0-9_-]+(?:\/(?:backup|export|export-package|export-original|script-export))?$/.test(path))return true;
     if(/^\/api\/workflows\/[a-zA-Z0-9_-]+\/references$/.test(path))return true;

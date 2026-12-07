@@ -32,11 +32,11 @@
 
 <p align="center">
   <code>Node.js &gt;= 22</code> &nbsp;
-  <code>563 / 563 自动测试通过</code> &nbsp;
+  <code>568 / 568 自动测试通过</code> &nbsp;
   <code>RTX 4070 Ti 12GB 实测</code> &nbsp;
-  <code>中日双语双配</code> &nbsp;
+  <code>中英日三语界面与配音</code> &nbsp;
   <code>13 套内置 UI 预设</code> &nbsp;
-  <code>18 款官方插件</code> &nbsp;
+  <code>21 款官方插件</code> &nbsp;
   <code>单文件离线 HTML</code>
 </p>
 
@@ -50,18 +50,18 @@
 
 ## &#127916; 宣传片与全流程实录
 
-三部成片均采用 **PyTorch CUDA `float32` 亚像素双三次重采样**（彻底消除 `zoompan` 缩放抖动，`30 fps` `H.264 High` / `BT.709` / `-14 LUFS`），全片使用真实 C 端工作台录屏，并包含**无旁白遮挡的中文 / 日语动画声优实机音轨对比**。点击封面即可在线预览或下载：
+三部成片均采用 **PyTorch CUDA `float32` 亚像素双三次重采样**（彻底消除 `zoompan` 缩放抖动，`30 fps` `H.264 High` / `BT.709` / `-14 LUFS`），全片使用真实 C 端工作台录屏，包含**无旁白遮挡的中 / 英 / 日三语角色实机原声对比**、游戏内全套三语界面切换以及**统一社区插件市场（21 款官方插件）**实录。点击封面即可在线预览或下载：
 
 <table>
   <tr>
     <td align="center" width="33.3%">
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.mp4">
-        <img src="docs/social/media/video-thumb-landscape.jpg" alt="横屏完整功能演示（1080p，03:59）" width="100%" />
+        <img src="docs/social/media/video-thumb-landscape.jpg" alt="横屏完整功能演示（1080p，04:08）" width="100%" />
       </a>
       <br />
       <strong>横屏完整功能演示（16:9）</strong><br />
-      <sub><code>03:59</code> &middot; <code>1920&times;1080</code> &middot; <code>39.7 MB</code> &middot; <code>-14.0 LUFS</code></sub><br />
-      <sub>沉浸模式 &amp; <code>/meta</code>、实机中日双配对比、节点世界线、12G 显存 + 第三方 API、4 款插件 + 8 套皮肤、长程标杆与真实线上广场。</sub><br />
+      <sub><code>04:08</code> &middot; <code>1920&times;1080</code> &middot; <code>40.3 MB</code> &middot; <code>-14.1 LUFS</code></sub><br />
+      <sub>沉浸模式 &amp; <code>/meta</code>、实机中英日三语全套 UI 与原声对比、节点世界线、12G 显存 + API、4 插件 + 8 皮肤、长程标杆与三语统一广场 / 21 款插件市场。</sub><br />
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.mp4">查看 MP4</a> &middot;
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.mp4?raw=true">直接下载</a> &middot;
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.zh-CN.srt">中文字幕 SRT</a>
@@ -80,12 +80,12 @@
     </td>
     <td align="center" width="33.3%">
       <a href="docs/social/GalHub-ACG-Promo-Vertical.mp4">
-        <img src="docs/social/media/video-thumb-vertical.jpg" alt="竖屏社交平台宣传短片（9:16，01:59）" width="100%" />
+        <img src="docs/social/media/video-thumb-vertical.jpg" alt="竖屏社交平台宣传短片（9:16，02:14）" width="100%" />
       </a>
       <br />
       <strong>竖屏社交宣传短片（9:16）</strong><br />
-      <sub><code>01:59</code> &middot; <code>1080&times;1920</code> &middot; <code>23.9 MB</code> &middot; <code>-14.2 LUFS</code></sub><br />
-      <sub>适配 B 站 / 小红书 / 抖音 / YouTube Shorts &mdash; 白霜与陆沉舟开场拉扯、实机日语 CV、轻玩法换肤与手机端广场。</sub><br />
+      <sub><code>02:14</code> &middot; <code>1080&times;1920</code> &middot; <code>26.7 MB</code> &middot; <code>-14.3 LUFS</code></sub><br />
+      <sub>适配 B 站 / 小红书 / 抖音 / YouTube Shorts &mdash; 白霜与陆沉舟开场拉扯、实机三语 UI + 日/英 CV 原声、轻玩法换肤与手机端广场 / 插件市场。</sub><br />
       <a href="docs/social/GalHub-ACG-Promo-Vertical.mp4">查看 MP4</a> &middot;
       <a href="docs/social/GalHub-ACG-Promo-Vertical.mp4?raw=true">直接下载</a> &middot;
       <a href="docs/social/GalHub-ACG-Promo-Vertical.zh-CN.srt">中文字幕 SRT</a>
@@ -114,21 +114,21 @@
 
 ---
 
-### 2. &#128483;&#65039; 原生多语言字幕 &amp; 中日双配音轨实时混搭
-导出的单文件离线 HTML 原生内置 **字幕与配音音轨独立切换**，支持 **`中字中配`** / **`中字日配`** / **`日字日配`** 一键预设，断网照常秒切。
+### 2. &#128483;&#65039; 全套中 / 英 / 日三语界面、字幕与配音实时混搭
+工作台、社区广场与插件市场（支持 `简中 / English / 日本語` 及可安装多语言包），以及**前 5 部示范作品离线 HTML** 均原生支持**全套界面、字幕与声优音轨独立切换**，内置 6 组一键混搭预设（**`中字中配`** / **`中字日配`** / **`中字英配`** / **`日字日配`** / **`EN / EN`** / **`EN / JP`**），断网照常秒切。
 
-- 点击对白框右上角浮动 **`#lang-toggle`** 芯片（与左侧角色名牌同基线对齐）或进入 `设置 &rarr; 阅读 / 声音`，立即同步切换对白、说话人名、标题、地点、结局、选项与全部 11 枚预设 HUD 按钮文案，并即时重播对应声优音轨。
+- 点击**标题页右上角**或**对白框右上角**浮动 **`#lang-toggle`** 芯片（与左侧名牌同基线对齐），或进入 `设置 &rarr; 阅读 / 声音`，立即同步切换**全套 UI 与内容**：标题/副标题（`titleVariants` / `subtitleVariants`）、6 枚标题按钮、对白、人名、地点、结局、选项、11 枚底栏 HUD 按钮、玩法 `✦ 风格` 换肤浮层、存档/读档、回想、鉴赏、制作名单（`creditsVariants`）与实时重绘的设置面板，并即时重播对应声优音轨（中文/英语 `BreezeTTS2` + 日语 `Irodori-TTS-v4.1-Anime`；英语脚本由本机 `pi / openai/gpt-6.2-sol` 完成本地化）。
 - 单语作品自动隐藏语言入口，界面零冗余。
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/social/media/feat-lang-potion-ja.jpg" alt="《魔药店打烊后》实时切换日字日配与日语预设 HUD" width="100%" />
-      <sub><strong><code>velvet-gilt</code> + 实时「日 / 日配」</strong> &mdash; 语言浮层展开，全套 11 枚鎏金底栏按钮自动本地化为日语。</sub>
+      <img src="docs/social/media/feat-lang-potion-en.jpg" alt="《魔药店打烊后》实时切换英语全套界面、11 键底栏与 6 组混搭预设" width="100%" />
+      <sub><strong><code>velvet-gilt</code> + 实时「EN / EN」</strong> &mdash; 6 组混搭语言浮层展开，全套 11 枚鎏金底栏按钮（<code>Q.Save</code> &hellip; <code>Config</code> &hellip; <code>Full</code>）与对白同步切为英语。</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/social/media/feat-lang-neon-zh.jpg" alt="《霓虹夜班》亮调奶霜丝带主题与浮动语言芯片" width="100%" />
-      <sub><strong><code>sugar-ribbon</code>（亮调）+「中 / 中配」</strong> &mdash; 草莓奶霜胶囊名牌、对白框、浮动切换键与底栏风格完全统一。</sub>
+      <img src="docs/social/media/feat-lang-potion-ja.jpg" alt="《魔药店打烊后》实时切换日字日配与日语预设 HUD" width="100%" />
+      <sub><strong><code>velvet-gilt</code> + 实时「日 / 日配」</strong> &mdash; 同一离线 HTML 一键切至日语字幕、<code>Irodori-TTS</code> 配音与日语底栏按钮。</sub>
     </td>
   </tr>
 </table>
@@ -218,7 +218,7 @@
 ---
 
 ### 6. &#127760; 统一双主题作品广场、插件市场 &amp; 单文件离线分发
-完成作品一键导出为**单个自包含 `.html` 文件**（双配短篇 `2.2&ndash;10.4 MB`，回放零模型调用，手机/断网均可直接打开收藏）。社区页面在同一入口下整合了 **「作品广场」** 与 **「插件市场」**（`?tab=plugins`），提供**暗夜剧场**与**晴昼画册**一键切换、Hero 缩略图坞、分类筛选、个人账号、点赞收藏、**保留原分享链接的新版投稿**、作品与插件统一投稿管理与随时撤回。
+完成作品一键导出为**单个自包含 `.html` 文件**（三语配音短篇 `2.58&ndash;11.7 MB`，回放零模型调用，手机/断网均可直接打开收藏）。社区页面在同一入口下整合了 **「作品广场」** 与 **「插件市场」**（`?tab=plugins`），提供**暗夜剧场**与**晴昼画册**一键切换、Hero 缩略图坞、分类筛选、个人账号、点赞收藏、**保留原分享链接的新版投稿**、作品与插件统一投稿管理与随时撤回。
 
 <table>
   <tr>
@@ -267,7 +267,7 @@
   </tr>
 </table>
 
-### 官方插件全景（共 `18` 款 &middot; `Engine API v1`）
+### 官方插件全景（共 `21` 款 &middot; `Engine API v1`）
 
 #### 内置可选插件（`resources/plugins/`，共 `7` 款 &mdash; 随桌面版内置，工作台一键启停）
 
@@ -281,11 +281,12 @@
 | `media-trim` | `1.0.0` | 素材处理 | `asset.media-trim` | 音视频试听预览并截取 WAV / MP4（*仅限官方发行包*） |
 | `native-portrait-crop` | `1.0.0` | 素材处理 | `portrait.crop` | 角色制作面板内原生框选裁切立绘与头像区域 |
 
-#### 官方可选扩展包（`extensions/`，共 `11` 款 `.galhub-plugin`，可在插件市场直接下载）
+#### 官方可选扩展包（`extensions/`，共 `14` 款 `.galhub-plugin`，可在插件市场直接下载）
 
 | 分类 | 包含插件（`id@version` &rarr; 能力） |
 | --- | --- |
 | **创作增强（`3`）** | `studio-assistant@1.0.1`（`studio.assistant` 制作助手）、`prompt-enhancer@1.0.0`（`prompt.enhance` 提示词润色）、`live2d-studio@1.0.0`（`live2d.author` Live2D 动态立绘制作，含 `face_mesh/` 资源） |
+| **界面语言包（`3`）** | `locale-ja@1.0.1`（`studio.locale.ja` &middot; 日本語）、`locale-zh-tw@1.0.1`（`studio.locale.zh-tw` &middot; 繁體中文）、`locale-ko@1.0.1`（`studio.locale.ko` &middot; 한국어） |
 | **媒体接口（`8`）** | `openai-media@1.0.0`（图像与语音）、`gemini-media@1.0.0`（生图）、`novelai@1.0.0`（生图与额度）、`elevenlabs@1.0.0`（语音 / 音效 / 音乐）、`fal@1.0.0`（队列）、`replicate@1.0.0`（队列）、`runway@1.0.0`（视频）、`custom-media@1.0.0`（自定义 HTTP 接口） |
 
 ### 自定义插件制作与发布规范
@@ -310,7 +311,7 @@
 
 - **支持两种形态**：标准 ES 模块扩展（导出 `export function activate(host)`，离线语法检查）**或**声明式轻玩法包（`format: "gameplay/v1"`，提供 `<= 256 KiB`、`export default function <标识符>(` 开头且不含 `</script` 的 `playerSource` 或 `assets["player.mjs"]`）。官方扩展目录可通过 `node scripts/package-plugins.mjs ./dist/plugins` 一键打包。
 - **双模式社区发布**（`?tab=plugins` &rarr; **发布插件**）：① 直接上传 **`.galhub-plugin` 插件包**（自动解析清单与 SHA-256，服务端二次校验并独立存于 `registry/plugins.json`）；② 提交 **`https://github.com/<owner>/<repo>`** 开源仓库链接（可选发行 Tag 与许可证，服务端零远程抓取 / 零 SSRF）。支持同 ID 迭代新版并在「我的投稿」中随时撤回。
-- **安全与权限边界**：第三方插件禁止冒用 18 个官方插件 ID、`asset-processor/v1` 或保留能力（`studio.assistant` / `prompt.enhance` / `live2d.author` / `portrait.crop` / `asset.*`）。工作台导入接口 `POST /api/plugins/import` **仅限管理员**且必须勾选显式信任确认；从 `/studio?tab=plugins` 发送安装包**绝不静默自动执行**。官方扩展自动走 `PUT /api/plugins/:id` 校验官方 SHA-256。
+- **安全与权限边界**：第三方插件禁止冒用 21 个官方插件 ID、`asset-processor/v1` 或保留能力（`studio.assistant` / `prompt.enhance` / `live2d.author` / `portrait.crop` / `asset.*`）。工作台导入接口 `POST /api/plugins/import` **仅限管理员**且必须勾选显式信任确认；从 `/studio?tab=plugins` 发送安装包**绝不静默自动执行**。官方扩展自动走 `PUT /api/plugins/:id` 校验官方 SHA-256。
 
 ---
 
@@ -330,7 +331,7 @@ npm install
 npm start          # 启动本地创作工作台（默认 http://127.0.0.1:4310）
 ```
 
-启动**本机隔离社区练习场与插件市场**（自动预置示范作品与全部 18 款官方可选插件，控制台打印模拟邮箱验证码，关闭窗口自动清理临时数据）：
+启动**本机隔离社区练习场与插件市场**（自动预置示范作品与全部 21 款官方可选插件，控制台打印模拟邮箱验证码，关闭窗口自动清理临时数据）：
 
 ```bash
 node scripts/community-practice.mjs
@@ -340,7 +341,7 @@ node scripts/community-practice.mjs
 
 ```bash
 npm run check      # 静态与提示词离线契约检查
-npm test           # Node 原生全量测试（563 项）
+npm test           # Node 原生全量测试（568 项）
 ```
 
 在不影响正式数据的隔离副本中进行交互验收：
@@ -368,11 +369,11 @@ node scripts/preview-copy.mjs 14320 .data-e2e --settings-from .data-e2e
 
 > **本项目为持续开发的社区预览版**，不将单次联调或自动测试通过数等同于商业生产就绪。完整按日期记录见 [docs/STATUS.md](docs/STATUS.md)。
 
-- **自动化测试**：`npm run check` 通过；`npm test` **563 / 563 通过**（`0` 失败、`0` 跳过）。
+- **自动化测试**：`npm run check` 通过；`npm test` **568 / 568 通过**（`0` 失败、`0` 跳过）。
 - **界面与对比度**：5 作 `auditGalgameUIDesign` **5 / 5（0 问题）**；`v1.1.0` 轻玩法插件跨亮暗背景 Chromium 审计 **70 / 70 项 WCAG AA 通过**（`5.42:1`&ndash;`17.4:1`）。
 - **12G 显存实录证据**（《魔药店打烊后》，`RTX 4070 Ti 12GB` / `ComfyUI 0.47.0` / `pi / gemini-3.8-flash`）：**23 / 23** 项画面、语音与音效任务全部就绪；因本机未安装 `builtin-minimax-music3` 权重，4 次默认配乐任务如实返回 `HTTP 400 failed`（未静默替换，终版打包时显式导入原创 `YuE2` 纯器乐 BGM）。
 - **实录中即时修复的真实缺陷**：语言/风格浮层 DOM 重建导致的点击冒泡误推进（`web/published-game.mjs`）、沉浸模式选项条遮挡双女主眼部（`web/immersive.css`）、以及预设 11 键 HUD 下浮动 `#lang-toggle` 联动。
-- **已知轻微现象**：切换到 0 镜头空工程进入沉浸模式时，首幕落盘前的加载遮罩下会短暂保留上一工程的 SVG `#bg`；线上修订 `galhub-catalog-00013-hdk` 托管 8 部作品（8/8 封面 `HTTP 200` 有效 JPEG），人工验收状态按仓规记录为待验收。
+- **已知轻微现象**：切换到 0 镜头空工程进入沉浸模式时，首幕落盘前的加载遮罩下会短暂保留上一工程的 SVG `#bg`；线上修订 `galhub-catalog-00028-gin` 托管 8 部作品（前 5 部为 `zh/en/ja` 三语并同步 EN/JA 目录译文，8/8 封面 `HTTP 200` 有效 JPEG）与 21 款官方插件（含 3 套界面语言包），人工验收状态按仓规记录为待验收。
 
 ---
 

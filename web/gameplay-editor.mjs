@@ -1,3 +1,4 @@
+import {uiMarkup, uiText} from './ui-text.mjs';
 import {createGameplayFields} from './gameplay-tables.mjs';
 import {GAMEPLAY_PANEL_PRESETS,GAMEPLAY_PANEL_ORNAMENTS,resolveGameplayPreset} from './ui-config.mjs';
 // This section loads the workspace catalog each time the State pane opens.
@@ -12,7 +13,7 @@ export async function mountGameplayEditor(host, {context, api, save, openModal, 
   const shotOptions=selected=>shots.map((s,i)=>'<option value="'+i+'"'+(i===selected?' selected':'')+'>'+esc(s.label)+'</option>').join('');
   let catalog;
   try { catalog=await api('/plugins'); }
-  catch(error){if(host.isConnected)host.textContent='读取工作区插件失败 · '+error.message;return;}
+  catch(error){if(host.isConnected)host.textContent=uiText('读取工作区插件失败 · ')+error.message;return;}
   if(!host.isConnected || context().project.id!==p.id)return;
   const ready = catalog.plugins.filter(pkg => pkg.status === 'ready');
   const installed = ready.filter(pkg => !pkg.updateAvailable).flatMap(pkg => pkg.capabilities.filter(c => c.ready && c.gameplay));
@@ -22,14 +23,14 @@ export async function mountGameplayEditor(host, {context, api, save, openModal, 
     const c=lookup(m);
     return '<article class="mechanics-rule"><div><b>'+esc(c?.name || ('需要安装 '+m.pluginId+' v'+m.version))+
       '</b><p>'+esc(shotName(m))+'</p><small>'+esc(m.exits.map(exit=>exit.ending || shotName(exit.target)).join(' / '))+'</small></div><div>'+
-      (c?'<button data-module-edit="'+i+'">编辑绑定</button> ':'')+'<button data-module-remove="'+i+'">移除绑定</button></div></article>';
+      (c?'<button data-module-edit="'+i+uiMarkup('">编辑绑定</button> '):'')+'<button data-module-remove="'+i+uiMarkup('">移除绑定</button></div></article>');
   }).join('');
-  host.innerHTML='<div class="section-heading"><h3>玩法模块</h3></div>'+rows+
-    ready.filter(pkg => pkg.updateAvailable && pkg.capabilities.some(c=>c.gameplay)).map(pkg => '<p class="form-note">在工坊更新'+esc(pkg.name)+'后即可创建新版绑定。</p>').join('')+
+  host.innerHTML=uiMarkup('<div class="section-heading"><h3>玩法模块</h3></div>')+rows+
+    ready.filter(pkg => pkg.updateAvailable && pkg.capabilities.some(c=>c.gameplay)).map(pkg => uiMarkup('<p class="form-note">在工坊更新')+esc(pkg.name)+uiMarkup('后即可创建新版绑定。</p>')).join('')+
     (installed.length?installed.map((c,i)=>'<button data-module-add="'+i+'"'+(!shots.length?' disabled':'')+'>绑定'+esc(c.name)+'</button>').join(' ')+
-      (!shots.length?'<p class="form-note">先创建一个原生镜头。</p>':''):'<p class="form-note">请在工坊的插件管理中安装玩法插件，安装后可在各工程绑定。</p>');
+      (!shots.length?uiMarkup('<p class="form-note">先创建一个原生镜头。</p>'):''):uiMarkup('<p class="form-note">请在工坊的插件管理中安装玩法插件，安装后可在各工程绑定。</p>'));
   function config(){
-    if(context().project.id!==p.id || context().project.revision!==p.revision)throw Error('工程已更新，请重新打开绑定');
+    if(context().project.id!==p.id || context().project.revision!==p.revision)throw Error(uiText('工程已更新，请重新打开绑定'));
     const next=structuredClone(p.mechanics || {enabled:true,stats:[],changes:[],triggers:[]});
     next.modules ??= [];
     return next;
@@ -40,11 +41,11 @@ export async function mountGameplayEditor(host, {context, api, save, openModal, 
     const fields = createGameplayFields(g.parameters,instance?.params,esc);
     const dynamicIndex = g.parameters.findIndex(p => p.id === g.outcomesParam);
     const outcomes = () => dynamicIndex < 0 ? g.outcomes : fields.read(dynamicIndex,false);
-    openModal(c.name+' · 镜头绑定',
-      '<label class="field">绑定镜头<select id="module-shot">'+shotOptions(instance?shotIndex(instance):defaultShot)+'</select></label>'+
+    openModal(c.name+uiText(' · 镜头绑定'),
+      uiMarkup('<label class="field">绑定镜头<select id="module-shot">')+shotOptions(instance?shotIndex(instance):defaultShot)+'</select></label>'+
       fields.html+
-      (g.runtime==='actions/v1'?'':'<button id="module-try">试玩当前配置</button><div id="module-trial"></div>')+
-      '<div id="module-exits"></div><div class="form-actions"><button id="module-save" class="primary">保存绑定</button></div>');
+      (g.runtime==='actions/v1'?'':uiMarkup('<button id="module-try">试玩当前配置</button><div id="module-trial"></div>'))+
+      uiMarkup('<div id="module-exits"></div><div class="form-actions"><button id="module-save" class="primary">保存绑定</button></div>'));
     const element=id=>document.getElementById(id);
     const readParams=fields.params;
     const routeDrafts=new WeakMap();
@@ -65,10 +66,10 @@ export async function mountGameplayEditor(host, {context, api, save, openModal, 
         const name=draft ? (draft.oldName===draft.name ? o.name : draft.name) : previous?.ending ?? o.name;
         const target=draft?.target ?? shotIndex(previous?.target);
         return '<div data-exit-index="'+i+'" data-exit-id="'+esc(o.id)+'" data-exit-name="'+esc(o.name)+'">'+
-          '<label class="field">'+esc(o.name || o.id)+'后<select id="module-route-'+i+'"><option value="ending">达成结局</option>'+
-          '<option value="shot"'+(route==='shot'?' selected':'')+'>进入镜头</option></select></label>'+
-          '<label class="field">结局名称<input id="module-ending-'+i+'" value="'+esc(name)+'"></label>'+
-          '<label class="field">目标镜头<select id="module-target-'+i+'">'+shotOptions(target)+'</select></label></div>';
+          '<label class="field">'+esc(o.name || o.id)+uiMarkup('后<select id="module-route-')+i+uiMarkup('"><option value="ending">达成结局</option>')+
+          '<option value="shot"'+(route==='shot'?' selected':'')+uiMarkup('>进入镜头</option></select></label>')+
+          uiMarkup('<label class="field">结局名称<input id="module-ending-')+i+'" value="'+esc(name)+'"></label>'+
+          uiMarkup('<label class="field">目标镜头<select id="module-target-')+i+'">'+shotOptions(target)+'</select></label></div>';
       }).join('');
       outcomes().forEach((o,i)=>{
         const route=element('module-route-'+i);
@@ -93,7 +94,7 @@ export async function mountGameplayEditor(host, {context, api, save, openModal, 
       function draw(){
         root.replaceChildren();
         const bar=document.createElement('div');bar.className='gp-trial-bar';
-        bar.innerHTML='<span>预览皮肤</span><select data-trial-theme>'+GAMEPLAY_PANEL_PRESETS.filter(x=>x.id!=='auto').map(x=>'<option value="'+x.id+'"'+(x.id===previewTheme?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select><span>雕饰</span><select data-trial-orn>'+GAMEPLAY_PANEL_ORNAMENTS.map(x=>'<option value="'+x.id+'"'+(x.id===previewOrnament?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>';
+        bar.innerHTML=uiMarkup('<span>预览皮肤</span><select data-trial-theme>')+GAMEPLAY_PANEL_PRESETS.filter(x=>x.id!=='auto').map(x=>'<option value="'+x.id+'"'+(x.id===previewTheme?' selected':'')+'>'+esc(x.name)+'</option>').join('')+uiMarkup('</select><span>雕饰</span><select data-trial-orn>')+GAMEPLAY_PANEL_ORNAMENTS.map(x=>'<option value="'+x.id+'"'+(x.id===previewOrnament?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>';
         const stage=document.createElement('div');
         stage.dataset.gpTheme=previewTheme;stage.dataset.gpOrnament=previewOrnament;
         stage.style.setProperty('--gp-opacity',String(gp.opacity??0.94));
@@ -106,7 +107,7 @@ export async function mountGameplayEditor(host, {context, api, save, openModal, 
           const result=player.act(state,command);
           if(!result)return;
           state=result.state;
-          if(result.outcome)stage.textContent='试玩结果 · '+(outcomes().find(o=>o.id===result.outcome)?.name || result.outcome);
+          if(result.outcome)stage.textContent=uiText('试玩结果 · ')+(outcomes().find(o=>o.id===result.outcome)?.name || result.outcome);
           else draw();
         });
       }

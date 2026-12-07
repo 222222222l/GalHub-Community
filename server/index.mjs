@@ -1,4 +1,5 @@
 import {createPlugins, MEDIA_TRIM_CAPABILITY} from './plugins.mjs';
+import {installedReleases} from './market-versions.mjs';
 import {createCommunityReader,communityEndpoint} from './community.mjs';
 import {createCommunityPublisher,pilotApi} from './community-publish.mjs';
 import {streamAsset} from './asset-stream.mjs';
@@ -170,6 +171,22 @@ export async function createApp({ dataDir = process.env.GAL_STUDIO_DATA_DIR || j
       // Skin and static brand marks hold only presentation assets and are shared with login and viewer pages.
       const authFiles={'/login':['login.html','text/html'],'/login.mjs':['login.mjs','text/javascript'],'/auth.css':['auth.css','text/css'],'/skin-boot.js':['skin-boot.js','text/javascript'],'/skins.mjs':['skins.mjs','text/javascript'],'/favicon.svg':['favicon.svg','image/svg+xml'],'/brand-icon.png':['brand-icon.png','image/png'],'/brand-emblem.png':['brand-emblem.png','image/png'],'/brand-logo.png':['brand-logo.png','image/png']};
       Object.assign(authFiles,{'/community':['community.html','text/html'],'/community.css':['community.css','text/css'],'/community.mjs':['community.mjs','text/javascript'],'/community-account.mjs':['community-account.mjs','text/javascript'],'/community-password.mjs':['community-password.mjs','text/javascript'],'/community-upload.mjs':['community-upload.mjs','text/javascript'],'/community-plugin-upload.mjs':['community-plugin-upload.mjs','text/javascript']});
+      const languagePacks = {ja:'locale-ja','zh-TW':'locale-zh-tw',ko:'locale-ko'};
+      if (method === 'GET' && path === '/ui-languages') {
+        return send(res,Object.keys(languagePacks).filter(code => plugins.asset(languagePacks[code],'messages.json')));
+      }
+      const languageRoute = /^\/ui-languages\/(ja|zh-TW|ko)\.json$/.exec(path);
+      if (method === 'GET' && languageRoute) {
+        const bytes = plugins.asset(languagePacks[languageRoute[1]],'messages.json');
+        assert(bytes,'语言包未启用',404);
+        res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff'});
+        return res.end(bytes);
+      }
+      Object.assign(authFiles,{
+        '/ui-text.mjs':['ui-text.mjs','text/javascript'], '/ui-locale.mjs':['ui-locale.mjs','text/javascript'],
+        '/studio-en.json':['studio-en.json','application/json'], '/community-en.json':['community-en.json','application/json'],
+        '/community-ja.json':['community-ja.json','application/json']
+      });
       const coverRoute=path.match(/^\/api\/community\/covers\/([a-f0-9]{32})\/([a-f0-9]{32})$/);
       if(method==='GET'&&coverRoute){const bytes=await community.cover(coverRoute[1],coverRoute[2]);assert(bytes,'没有公开封面',404);res.writeHead(200,{'Content-Type':'image/jpeg'});return res.end(bytes);}
       if(method==='GET'&&path==='/api/community/games')return send(res,await community.list({query:url.searchParams.get('q'),genre:url.searchParams.get('genre'),sort:url.searchParams.get('sort'),limit:Number(url.searchParams.get('limit')||24),cursor:url.searchParams.get('cursor')}));
@@ -223,7 +240,42 @@ export async function createApp({ dataDir = process.env.GAL_STUDIO_DATA_DIR || j
         return res.end('export default '+source);
       }
       const pluginCatalog = () => plugins.describe(queue.jobs.values(), user.role === 'admin');
-      if(path==='/api/plugins/import'&&method==='POST'){assert(user.role==='admin','需要管理员权限',403);await plugins.importCommunityBundle(await jsonBody(req,32*1024*1024));return send(res,pluginCatalog());}
+      const marketOrigin=studioCommunityUrl?.origin;
+      const marketUpdates=async()=>installedReleases(pluginCatalog().plugins,await community.feed(),marketOrigin===pilotApi,marketOrigin);
+      if(path==='/api/plugins/market-updates' && method==='GET')return send(res,{updates:await marketUpdates()});
+      if(path==='/api/plugins/market-version' && method==='POST'){
+        assert(user.role==='admin','需要管理员权限',403);
+        const body=await jsonBody(req,70*1024*1024),id=body.pluginId;
+        assert(typeof id==='string' && /^[a-z0-9-]{2,48}$/.test(id) && body.confirmed===true,'请确认所选插件版本');
+        let item,bundle;
+        if(!body.restore&&!body.builtin){
+          item=await community.edition(body.listing,body.edition);
+          assert(item && item.pluginId===id && item.sourceKind==='package' && item.sha256===body.sha256,'市场版本已改变，请刷新',409);
+          const old=pluginCatalog().plugins.find(p=>p.id===id&&p.installed);
+          if(old?.thirdParty&&!old.marketListing){
+            const bound=(await marketUpdates()).find(row=>row.pluginId===id);
+            assert(bound?.listing===item.id,'无法确认与已安装版本为同一发布者',409);
+          }
+          if(body.bundle===undefined){
+            const download=await community.downloadPlugin(item.id,item.version);
+            assert(download,'插件已撤回',409);
+            bundle=new TextDecoder('utf-8',{fatal:true}).decode(download.bytes);
+          }else bundle=body.bundle;
+          assert(typeof bundle==='string'&&Buffer.byteLength(bundle)<=32*1024*1024,'无效插件包');
+        }
+        await plugins.switchEdition(id,{item,bundle,origin:marketOrigin,builtin:body.builtin,restore:body.restore,expected:body.expected,
+          guard:async manifest=>{
+            const protocols=new Set(manifest?.capabilities.map(c=>c.id.replace(/^media\./,'')));
+            const active=[...queue.jobs.values()].some(j=>['queued','running'].includes(j.status) &&
+              (j.plugin?.id===id || id==='prompt-enhancer'&&j.enhancePrompt || id==='live2d-studio'&&j.target==='live2d' ||
+               j.apiProfile?.protocol && protocols.has(j.apiProfile.protocol)));
+            assert(!active,'请等待使用该插件的任务结束',409);
+            if(id==='studio-assistant'&&assistant)assert(!(await assistant).activeCount(),'制作助手有活动任务',409);
+          }});
+        if(id==='studio-assistant')assistant=undefined;
+        return send(res,pluginCatalog());
+      }
+      if(path==='/api/plugins/import' &&method==='POST'){assert(user.role==='admin','需要管理员权限',403);await plugins.importCommunityBundle(await jsonBody(req,32*1024*1024));return send(res,pluginCatalog());}
       if (path === '/api/plugins' && method === 'GET') return send(res, pluginCatalog());
       const pluginEnabledRoute = path.match(/^\/api\/plugins\/([a-z0-9-]+)\/enabled$/);
       if (pluginEnabledRoute && method === 'PUT') {
@@ -247,7 +299,7 @@ export async function createApp({ dataDir = process.env.GAL_STUDIO_DATA_DIR || j
       const pluginRoute = path.match(/^\/api\/plugins\/([a-z0-9-]+)$/);
       if (pluginRoute && ['PUT', 'DELETE'].includes(method)) {
         const descriptor=pluginCatalog().plugins.find(p=>p.id===pluginRoute[1]);
-        const importFile=method==='PUT' && !!descriptor?.checksum;
+        const importFile=method==='PUT' && !descriptor?.thirdParty && !!descriptor?.sha256;
         const body = await jsonBody(req, importFile ? 32*1024*1024 : 1024);
         assert(body && typeof body === 'object' && !Array.isArray(body) && Object.keys(body).every(k => k === 'version' || importFile && k === 'bundle'), '仅接受目录中的插件和版本');
         await plugins.change(pluginRoute[1], method === 'PUT', body.version, body.bundle, async()=>{

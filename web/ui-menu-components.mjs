@@ -1,3 +1,4 @@
+import {uiText} from './ui-text.mjs';
 // Component identities are shared by the authoring canvas and the functional player.
 export const SETTINGS_FIELDS={
  reading:[['textEffect','文字出现效果','select'],['textSpeed','文字速度','range'],['autoSeconds','自动阅读等待','range'],['skipMode','快进范围','select'],['continueAutoAfterChoice','选择分支后继续自动','checkbox'],['continueSkipAfterChoice','选择分支后继续快进','checkbox'],['keepVoiceOnAdvance','保留上一句语音','checkbox']],
@@ -18,8 +19,8 @@ export function replaceUIAssets(config,targets,asset,{target='asset'}={}){
 export function arrangeUIElements(elements,command,{columns=3,gap=2}={}){
  if(!elements.length)return;
  const left=Math.min(...elements.map(e=>e.x)),top=Math.min(...elements.map(e=>e.y)),right=Math.max(...elements.map(e=>e.x+e.width)),bottom=Math.max(...elements.map(e=>e.y+e.height));
- if(command==='grid'){const rows=Math.ceil(elements.length/columns),w=(80-gap*(columns-1))/columns,h=(62-gap*(rows-1))/rows;if(w<=0||h<=0)throw Error('间距过大');elements.forEach((e,i)=>Object.assign(e,{x:10+i%columns*(w+gap),y:25+Math.floor(i/columns)*(h+gap),width:w,height:h}));return;}
- if(command==='distribute-x'||command==='distribute-y'){if(elements.length<3)return;const horizontal=command==='distribute-x',key=horizontal?'x':'y',size=horizontal?'width':'height',sorted=[...elements].sort((a,b)=>a[key]-b[key]),start=horizontal?left:top,end=horizontal?right:bottom,spacing=(end-start-elements.reduce((n,e)=>n+e[size],0))/(elements.length-1);if(spacing<0)throw Error('选区空间不足以无重叠均分，请扩大分布范围或缩小组件');let cursor=start;for(const e of sorted){e[key]=cursor;cursor+=e[size]+spacing;}return;}
+ if(command==='grid'){const rows=Math.ceil(elements.length/columns),w=(80-gap*(columns-1))/columns,h=(62-gap*(rows-1))/rows;if(w<=0||h<=0)throw Error(uiText('间距过大'));elements.forEach((e,i)=>Object.assign(e,{x:10+i%columns*(w+gap),y:25+Math.floor(i/columns)*(h+gap),width:w,height:h}));return;}
+ if(command==='distribute-x'||command==='distribute-y'){if(elements.length<3)return;const horizontal=command==='distribute-x',key=horizontal?'x':'y',size=horizontal?'width':'height',sorted=[...elements].sort((a,b)=>a[key]-b[key]),start=horizontal?left:top,end=horizontal?right:bottom,spacing=(end-start-elements.reduce((n,e)=>n+e[size],0))/(elements.length-1);if(spacing<0)throw Error(uiText('选区空间不足以无重叠均分，请扩大分布范围或缩小组件'));let cursor=start;for(const e of sorted){e[key]=cursor;cursor+=e[size]+spacing;}return;}
  for(const e of elements){if(command==='left')e.x=left;if(command==='right')e.x=right-e.width;if(command==='top')e.y=top;if(command==='bottom')e.y=bottom-e.height;if(command==='center-x')e.x=(left+right-e.width)/2;if(command==='center-y')e.y=(top+bottom-e.height)/2;}
 }
 export function menuComponentElements(screen,{slots=6}={}){

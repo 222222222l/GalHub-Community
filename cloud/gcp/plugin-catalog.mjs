@@ -1,3 +1,4 @@
+import {listingTranslations} from './listing-translations.mjs';
 import {randomUUID} from 'node:crypto';
 import {digest} from './catalog.mjs';
 import {Fault,requireValue} from './storage.mjs';
@@ -53,14 +54,46 @@ export function createPluginCatalog(storage){
       }catch(error){await storage.remove(key,meta.generation);throw new Fault(400,error.message);}
       return update(entries=>{const current=itemOf(entries,id,version,owner);requireValue(current.status==='uploading'||current.status==='pending',409,'投稿状态已改变');Object.assign(current,{generation:meta.generation,status:'pending',format:manifest.format||'',updatedAt:new Date().toISOString()});return view(current);});
     },
-    async change(id,version,action,owner){return update(entries=>{const item=itemOf(entries,id,version,owner);requireValue(action==='withdraw'||!owner&&action==='approve'&&item.status==='pending',409,'投稿状态无效');item.status=action==='approve'?'published':'withdrawn';item.updatedAt=new Date().toISOString();const entry=entries[id];entry.published=action==='approve'?version:Object.values(entry.versions).filter(row=>row.status==='published').sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))[0]?.version;return view(item);});},
+    async change(id,version,action,owner){return update(entries=>{const item=itemOf(entries,id,version,owner);requireValue(action==='withdraw'||!owner&&action==='approve'&&item.status==='pending',409,'投稿状态无效');if(action==='approve' && item.sourceKind==='package')requireValue(!Object.values(entries[id].versions).some(other=>other.status==='published'&&other.pluginVersion===item.pluginVersion&&other.sha256!==item.sha256),409,'相同版本号已经发布，请更新插件版本号');item.status=action==='approve'?'published':'withdrawn';item.updatedAt=new Date().toISOString();const entry=entries[id];entry.published=action==='approve'?version:Object.values(entry.versions).filter(row=>row.status==='published').sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))[0]?.version;return view(item);});},
+    async reviewMetadata(id,version){return view(itemOf(await read(),id,version));},
+    async translate(id,version,input) {
+      const translations=listingTranslations(input);
+      return update(entries=>{
+        const item=itemOf(entries,id,version);
+        requireValue(['pending','published'].includes(item.status),409,'此版本未送审');
+        item.translations=translations;
+        return view(item);
+      });
+    },
+    async feed() {
+      return Object.values(await read()).filter(entry=>entry.published).map(entry=>{
+        const item=entry.versions[entry.published];
+        const editions=Object.values(entry.versions).filter(e=>e.status==='published'&&e.sourceKind==='package')
+          .map(({version,pluginVersion,sha256})=>({version,pluginVersion,sha256}));
+        return {id:item.id,pluginId:item.pluginId,official:item.official,sourceKind:item.sourceKind,editions};
+      });
+    },
+    async editions(id) {
+      const entry=(await read())[id];
+      requireValue(entry,404,'插件不存在');
+      const editions=Object.values(entry.versions).filter(item=>item.status==='published');
+      requireValue(editions.length,404,'插件未公开');
+      return {editions:editions.map(view)};
+    },
+    async countDownload(id,version) {
+      return update(entries=>{
+        const entry=entries[id];
+        if(entry?.versions[version]?.status!=='published')return;
+        entry.downloads=(entry.downloads||0)+1;
+      });
+    },
     async byOwner(owner){return {items:Object.values(await read()).filter(entry=>entry.owner===owner).flatMap(entry=>Object.values(entry.versions).map(view)).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||'')||a.id.localeCompare(b.id))};},
     async pending(){return {items:(await all()).filter(item=>item.status==='pending').map(view)};},
     async download(id,version,review=false){const entries=await read(),item=itemOf(entries,id,version||entries[id]?.published);requireValue(item.sourceKind==='package'&&(item.status==='published'||review&&item.status==='pending'),404,'插件文件未公开');return {...item,key:pluginKey(id,item.version)};},
     async browse(params=new URLSearchParams()){
       const q=(params.get('q')||'').trim().toLowerCase(),sort=params.get('sort'),flag=params.get('official');
-      const items=Object.values(await read()).map(entry=>entry.versions[entry.published]).filter(item=>item&&item.status==='published'&&(!params.get('category')||params.get('category')===item.category)&&(!params.get('source')||params.get('source')===item.sourceKind)&&(!flag||item.official===['1','true'].includes(flag))&&[item.title,item.pluginId,item.description,item.authorName,...item.tags,...item.capabilities].join(' ').toLowerCase().includes(q));
-      items.sort((a,b)=>(sort==='official'?Number(b.official)-Number(a.official):0)||(sort==='name'?a.title.localeCompare(b.title,'zh-CN'):sort==='oldest'?a.updatedAt.localeCompare(b.updatedAt):b.updatedAt.localeCompare(a.updatedAt))||a.id.localeCompare(b.id));
+      const items=Object.values(await read()).map(entry=>entry.published && {...entry.versions[entry.published],downloads:entry.downloads||0}).filter(item=>item&&item.status==='published'&&(!params.get('category')||params.get('category')===item.category)&&(!params.get('source')||params.get('source')===item.sourceKind)&&(!flag||item.official===['1','true'].includes(flag))&&[item.title,item.pluginId,item.description,item.authorName,...item.tags,...item.capabilities].join(' ').toLowerCase().includes(q));
+      items.sort((a,b)=>(sort==='downloads'?b.downloads-a.downloads:0)||(sort==='official'?Number(b.official)-Number(a.official):0)||(sort==='name'?a.title.localeCompare(b.title,'zh-CN'):sort==='oldest'?a.updatedAt.localeCompare(b.updatedAt):b.updatedAt.localeCompare(a.updatedAt))||a.id.localeCompare(b.id));
       const cursor=params.get('cursor'),start=cursor?items.findIndex(row=>row.id===cursor)+1:0,limit=Math.min(48,Math.max(1,Math.floor(Number(params.get('limit')||24))||24)),page=items.slice(start,start+limit);
       return {plugins:page.map(view),nextCursor:start+limit<items.length?page.at(-1).id:null};
     }

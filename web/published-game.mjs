@@ -12,12 +12,17 @@ export function runPublishedGame(resolveStage,actorStyle,dialogueStyle,typograph
   const dynamicButton=document.createElement('button');dynamicButton.id='dynamic-portraits';dynamicButton.title='切换当前舞台的动态模型与静态立绘';(document.querySelector('footer nav .game-options')||document.querySelector('footer nav')).append(dynamicButton);
   const controls=document.querySelector('footer nav'),controlsLayout=mountPlaybackControlsLayout(host,controls);
   const detectLang=s=>/[\u3040-\u30ff]/u.test(s||'')?'ja':/[\u3400-\u9fff]/u.test(s||'')?'zh':'en';
-  const textLangSet=new Set(),voiceLangSet=new Set();let primaryLang='';
+  const textLangSet=new Set(),voiceLangSet=new Set();let explicitPrimary='',hasHan=false,hasKana=false;
+  const scanScript=s=>{if(/[\u3040-\u30ff]/u.test(s||''))hasKana=true;if(/[\u3400-\u9fff]/u.test(s||''))hasHan=true;};
+  scanScript(data.title);
   for(const s of data.sessions||[])for(const f of s.frames||[]){
+    scanScript(f.scene?.location);scanScript(f.scene?.ending);
+    for(const ch of f.scene?.choices||[])scanScript(typeof ch==='string'?ch:ch?.label);
     for(const [idx,l] of (f.scene?.lines||[]).entries()){
       const td=f.texts?.[idx];
+      if(td?.sourceLanguage&&!explicitPrimary)explicitPrimary=td.sourceLanguage;
+      scanScript(l.text);
       const sl=td?.sourceLanguage||detectLang(l.text);
-      if(!primaryLang)primaryLang=sl;
       textLangSet.add(sl);
       for(const [k,val] of Object.entries(td?.variants||{}))if(val&&String(val).trim())textLangSet.add(k);
     }
@@ -27,15 +32,15 @@ export function runPublishedGame(resolveStage,actorStyle,dialogueStyle,typograph
       for(const [k,ve] of Object.entries(v?.variants||{}))if(ve?.asset&&data.assets[ve.asset.filename])voiceLangSet.add(k);
     }
   }
-  primaryLang=primaryLang||'zh';
+  const primaryLang=explicitPrimary||(hasKana?'ja':hasHan?'zh':(textLangSet.size>1&&textLangSet.has('en')?'en':'zh'));
   const langOrder=['zh','ja','en'];
   const availTextLangs=langOrder.filter(k=>textLangSet.has(k));
   const availVoiceLangs=langOrder.filter(k=>voiceLangSet.has(k));
   const hasMultiLang=availTextLangs.length>1||availVoiceLangs.length>1;
   const UI_I18N={
-    zh:{prev:'← 上一句',next:'下一句 →',autoOn:'自动：开',autoOff:'自动：关',skipOn:'快进：开',skipOff:'快进',history:'回想',save:'快存',quickload:'快读',slotsSave:'存档',load:'读档',settings:'设置',soundOn:'声音：开',soundOff:'声音：关',hide:'隐藏',fullOn:'退出全屏',fullOff:'全屏',title:'标题',tNew:'开始游戏',tCont:'继续游戏',tLoad:'读取存档',tSet:'设置',tGal:'鉴赏',tCred:'制作名单',narrator:'旁白',player:'你',ending:'结局 · ',choose:'请选择后续路线；未编排的分支会标明。',endLine:'已到当前编排末尾',unauthored:' · 尚未编排',cont:'继续当前已编排路线',langShort:'中',voiceShort:'中配'},
-    ja:{prev:'← 前へ',next:'次へ →',autoOn:'オート：ON',autoOff:'オート：OFF',skipOn:'スキップ：ON',skipOff:'スキップ',history:'履歴',save:'Q.セーブ',quickload:'Q.ロード',slotsSave:'セーブ',load:'ロード',settings:'設定',soundOn:'音声：ON',soundOff:'音声：OFF',hide:'非表示',fullOn:'解除',fullOff:'全画面',title:'タイトル',tNew:'はじめから',tCont:'つづきから',tLoad:'ロード',tSet:'設定',tGal:'ギャラリー',tCred:'クレジット',narrator:'ナレーション',player:'あなた',ending:'END · ',choose:'ルートを選択してください。',endLine:'現在の編排の末尾です',unauthored:' · 未実装',cont:'現在のルートを続ける',langShort:'日',voiceShort:'日配'},
-    en:{prev:'← Prev',next:'Next →',autoOn:'Auto: ON',autoOff:'Auto: OFF',skipOn:'Skip: ON',skipOff:'Skip',history:'Log',save:'Q.Save',quickload:'Q.Load',slotsSave:'Save',load:'Load',settings:'Settings',soundOn:'Sound: ON',soundOff:'Sound: OFF',hide:'Hide',fullOn:'Exit Full',fullOff:'Full',title:'Title',tNew:'New Game',tCont:'Continue',tLoad:'Load',tSet:'Settings',tGal:'Gallery',tCred:'Credits',narrator:'Narrator',player:'You',ending:'END · ',choose:'Choose a branch to continue.',endLine:'End of authored route',unauthored:' · Unauthored',cont:'Continue route',langShort:'EN',voiceShort:'EN'}
+    zh:{prev:'← 上一句',next:'下一句 →',autoOn:'自动：开',autoOff:'自动：关',skipOn:'快进：开',skipOff:'快进',history:'回想',save:'快存',quickload:'快读',slotsSave:'存档',load:'读档',settings:'设置',soundOn:'声音：开',soundOff:'声音：关',hide:'隐藏',fullOn:'退出全屏',fullOff:'全屏',title:'标题',dynOn:'动态：开',dynOff:'动态：关',dynTitle:'切换当前舞台的动态模型与静态立绘',tNew:'开始游戏',tCont:'继续游戏',tLoad:'读取存档',tSet:'设置',tGal:'鉴赏',tCred:'制作名单',backTitle:'返回标题',narrator:'旁白',player:'你',ending:'结局 · ',choose:'请选择后续路线；未编排的分支会标明。',endLine:'已到当前编排末尾',unauthored:' · 尚未编排',cont:'继续当前已编排路线',langShort:'中',voiceShort:'中配',langTitle:'切换界面、字幕与配音语言（支持自由混搭）',popTitle:'多语言 · 界面与声优',subLabel:'界面与字幕语言',voiceLabel:'配音音轨（可自由混搭）',presetLabel:'一键预设',close:'关闭',saveTip:'覆盖同一个快速存档槽',shotTip:(a,b)=>`镜头 ${a} / ${b} · 对白进度`,gpToggle:'✦ 风格',gpTip:'自定义玩法面板风格与位置',gpTitle:'自定义界面风格',gpClose:'收起',gpSkinLabel:'Galgame 质感皮肤（亮 / 暗）',gpLayoutLabel:'面板位置（避让立绘）',gpLayouts:[['left','靠左'],['center','居中'],['right','靠右'],['compact','紧凑']],gpOrnLabel:'边框雕饰',gpOrns:[['auto','默认'],['double-frame','双线'],['corner-gems','菱徽'],['pop-offset','波普']],gpOpacity:'不透明度 · ',gpReset:'恢复作者默认风格',gpSkins:{'velvet-gilt':'丝绒鎏金','noir-dossier':'绯夜档案','sugar-ribbon':'奶霜丝带','soda-pop':'汽水波普','astral-tactical':'星轨战术','ivory-editorial':'象牙画报','glass-mist':'琉璃雾幕','uncanny-abyss':'朱砂怪谈'}},
+    ja:{prev:'← 前へ',next:'次へ →',autoOn:'オート：ON',autoOff:'オート：OFF',skipOn:'スキップ：ON',skipOff:'スキップ',history:'履歴',save:'Q.セーブ',quickload:'Q.ロード',slotsSave:'セーブ',load:'ロード',settings:'設定',soundOn:'音声：ON',soundOff:'音声：OFF',hide:'非表示',fullOn:'解除',fullOff:'全画面',title:'タイトル',dynOn:'動的：ON',dynOff:'動的：OFF',dynTitle:'動的モデルと静止立ち絵を切替',tNew:'はじめから',tCont:'つづきから',tLoad:'ロード',tSet:'設定',tGal:'ギャラリー',tCred:'クレジット',backTitle:'タイトルへ',narrator:'ナレーション',player:'あなた',ending:'END · ',choose:'ルートを選択してください。',endLine:'現在のルートの末尾です',unauthored:' · 未実装',cont:'現在のルートを続ける',langShort:'日',voiceShort:'日配',langTitle:'UI・字幕・ボイス言語を切替',popTitle:'言語・UI・音声切替',subLabel:'UI・字幕テキスト',voiceLabel:'ボイス音声（組み合わせ自由）',presetLabel:'クイック切替',close:'閉じる',saveTip:'同じクイックセーブ枠に上書き保存',shotTip:(a,b)=>`シーン ${a} / ${b} · セリフ進行`,gpToggle:'✦ スタイル',gpTip:'ミニゲーム枠のスタイルと位置を変更',gpTitle:'UI スタイル設定',gpClose:'閉じる',gpSkinLabel:'ギャルゲー質感スキン（明 / 暗）',gpLayoutLabel:'パネル位置（立ち絵回避）',gpLayouts:[['left','左'],['center','中央'],['right','右'],['compact','小型']],gpOrnLabel:'枠の装飾',gpOrns:[['auto','既定'],['double-frame','二重線'],['corner-gems','菱飾'],['pop-offset','ポップ']],gpOpacity:'不透明度 · ',gpReset:'作者の既定に戻す',gpSkins:{'velvet-gilt':'ベルベット金装','noir-dossier':'緋夜ファイル','sugar-ribbon':'シュガーリボン','soda-pop':'ソーダポップ','astral-tactical':'星軌タクティカル','ivory-editorial':'アイボリー画報','glass-mist':'ガラスミスト','uncanny-abyss':'朱砂怪談'}},
+    en:{prev:'← Prev',next:'Next →',autoOn:'Auto: ON',autoOff:'Auto: OFF',skipOn:'Skip: ON',skipOff:'Skip',history:'Log',save:'Q.Save',quickload:'Q.Load',slotsSave:'Save',load:'Load',settings:'Config',soundOn:'Sound: ON',soundOff:'Sound: OFF',hide:'Hide',fullOn:'Exit Full',fullOff:'Full',title:'Title',dynOn:'Live: ON',dynOff:'Live: OFF',dynTitle:'Toggle dynamic portrait vs static sprite',tNew:'New Game',tCont:'Continue',tLoad:'Load',tSet:'Settings',tGal:'Gallery',tCred:'Credits',backTitle:'Back to Title',narrator:'Narrator',player:'You',ending:'END · ',choose:'Choose a branch to continue.',endLine:'End of authored route',unauthored:' · Unauthored',cont:'Continue route',langShort:'EN',voiceShort:'EN',langTitle:'Switch UI, subtitle & voice language (mix & match)',popTitle:'Language · UI & Voice',subLabel:'UI & Subtitles',voiceLabel:'Voice Track (Mix & Match)',presetLabel:'Quick Presets',close:'Close',saveTip:'Overwrite the single quick-save slot',shotTip:(a,b)=>`Shot ${a} / ${b} · Line progress`,gpToggle:'✦ Style',gpTip:'Customize gameplay panel skin & placement',gpTitle:'Panel Style',gpClose:'Done',gpSkinLabel:'Visual Novel Skins (Light / Dark)',gpLayoutLabel:'Placement (Avoid Sprites)',gpLayouts:[['left','Left'],['center','Center'],['right','Right'],['compact','Compact']],gpOrnLabel:'Frame Ornament',gpOrns:[['auto','Auto'],['double-frame','Double'],['corner-gems','Gems'],['pop-offset','Pop']],gpOpacity:'Opacity · ',gpReset:'Reset Author Default',gpSkins:{'velvet-gilt':'Velvet Gilt','noir-dossier':'Noir Dossier','sugar-ribbon':'Sugar Ribbon','soda-pop':'Soda Pop','astral-tactical':'Astral Tactical','ivory-editorial':'Ivory Editorial','glass-mist':'Glass Mist','uncanny-abyss':'Uncanny Abyss'}}
   };
   const activeTextLang=()=>preferences.language&&availTextLangs.includes(preferences.language)?preferences.language:primaryLang;
   const activeVoiceLang=()=>{
@@ -58,21 +63,22 @@ export function runPublishedGame(resolveStage,actorStyle,dialogueStyle,typograph
   function syncLangPopover(){
     if(!hasMultiLang)return;
     const tl=activeTextLang(),vl=activeVoiceLang(),tr=UI_I18N[tl]||UI_I18N.zh,vr=UI_I18N[vl]||UI_I18N.zh;
-    langButton.textContent=availVoiceLangs.length>1?(tr.langShort+' / '+vr.voiceShort):('语言：'+(tl==='ja'?'日本語':tl==='en'?'EN':'中文'));
+    langButton.textContent=availVoiceLangs.length>1?(tr.langShort+' / '+vr.voiceShort):(tl==='ja'?'日本語':tl==='en'?'EN':'中文');
+    langButton.title=tr.langTitle;
     langButton.setAttribute('aria-expanded',String(langPopOpen));
-    langPopover.hidden=!langPopOpen||uiScreen!=='ingame';
+    langPopover.hidden=!langPopOpen||(uiScreen!=='ingame'&&uiScreen!=='title');
     if(langPopover.hidden)return;
     applyGameplayTheme(langPopover);
     langPopover.replaceChildren();
     const head=document.createElement('div');head.className='gp-pop-head';
-    const ht=document.createElement('span');ht.textContent=tl==='ja'?'言語・音声切替':'多语言 · 声优音轨';
-    const x=document.createElement('button');x.type='button';x.className='gp-pop-close';x.textContent='×';x.setAttribute('aria-label','关闭');
+    const ht=document.createElement('span');ht.textContent=tr.popTitle;
+    const x=document.createElement('button');x.type='button';x.className='gp-pop-close';x.textContent='×';x.setAttribute('aria-label',tr.close);
     x.onclick=e=>{e?.stopPropagation?.();langPopOpen=false;syncLangPopover();};
     head.append(ht,x);langPopover.append(head);
     const LNAMES={zh:'简体中文',ja:'日本語',en:'English'};
     const VNAMES={zh:'中文 CV',ja:'日本語 CV',en:'EN Voice'};
     if(availTextLangs.length>1){
-      const lb=document.createElement('span');lb.className='gp-pop-label';lb.textContent=tl==='ja'?'テキスト言語':'字幕文本';
+      const lb=document.createElement('span');lb.className='gp-pop-label';lb.textContent=tr.subLabel;
       const row=document.createElement('div');row.className='gal-lang-row';
       for(const k of availTextLangs){
         const b=document.createElement('button');b.type='button';b.dataset.pickTextLang=k;b.textContent=LNAMES[k]||k;b.setAttribute('aria-pressed',String(tl===k));
@@ -82,7 +88,7 @@ export function runPublishedGame(resolveStage,actorStyle,dialogueStyle,typograph
       langPopover.append(lb,row);
     }
     if(availVoiceLangs.length>1){
-      const lb=document.createElement('span');lb.className='gp-pop-label';lb.textContent=tl==='ja'?'ボイス音声':'配音音轨（可混搭中字日配）';
+      const lb=document.createElement('span');lb.className='gp-pop-label';lb.textContent=tr.voiceLabel;
       const row=document.createElement('div');row.className='gal-lang-row';
       for(const k of availVoiceLangs){
         const b=document.createElement('button');b.type='button';b.dataset.pickVoiceLang=k;b.textContent=VNAMES[k]||k;b.setAttribute('aria-pressed',String(vl===k));
@@ -91,10 +97,17 @@ export function runPublishedGame(resolveStage,actorStyle,dialogueStyle,typograph
       }
       langPopover.append(lb,row);
     }
-    if(availTextLangs.includes('zh')&&availTextLangs.includes('ja')&&availVoiceLangs.includes('zh')&&availVoiceLangs.includes('ja')){
-      const lb=document.createElement('span');lb.className='gp-pop-label';lb.textContent=tl==='ja'?'クイック切替':'一键预设';
+    const pairs=[];
+    if(availTextLangs.includes('zh')&&availVoiceLangs.includes('zh'))pairs.push(['zh','zh','中字中配']);
+    if(availTextLangs.includes('zh')&&availVoiceLangs.includes('ja'))pairs.push(['zh','ja','中字日配']);
+    if(availTextLangs.includes('zh')&&availVoiceLangs.includes('en'))pairs.push(['zh','en','中字英配']);
+    if(availTextLangs.includes('ja')&&availVoiceLangs.includes('ja'))pairs.push(['ja','ja','日字日配']);
+    if(availTextLangs.includes('en')&&availVoiceLangs.includes('en'))pairs.push(['en','en','EN / EN']);
+    if(availTextLangs.includes('en')&&availVoiceLangs.includes('ja'))pairs.push(['en','ja','EN / JP']);
+    if(pairs.length>=2){
+      const lb=document.createElement('span');lb.className='gp-pop-label';lb.textContent=tr.presetLabel;
       const row=document.createElement('div');row.className='gal-lang-row gal-lang-presets';
-      for(const [t,v,label] of [['zh','zh','中字中配'],['zh','ja','中字日配'],['ja','ja','日字日配']]){
+      for(const [t,v,label] of pairs){
         const b=document.createElement('button');b.type='button';b.dataset.pickLangPair=t+'-'+v;b.textContent=label;b.setAttribute('aria-pressed',String(tl===t&&vl===v));
         b.onclick=e=>{e?.stopPropagation?.();actions.updatePreferences?.({language:t,voiceLanguage:v});};
         row.append(b);
@@ -119,7 +132,7 @@ export function runPublishedGame(resolveStage,actorStyle,dialogueStyle,typograph
     actions.stop();audioLayers.stop();voicePlayer.stop();$('music').pause();$('effect').pause();
     const panel=document.createElement('div');panel.id='episode-exit';panel.className='ui-runtime-overlay';panel.style.cssText='position:absolute;inset:20%;z-index:99;background:var(--ui-panel,#fffdf3);color:var(--ui-text,#43584b);padding:5%;text-align:center;display:grid;place-content:center;gap:20px';
     const label=document.createElement('h2');label.textContent=data.episode.exit.label;
-    const back=document.createElement('button');back.textContent='返回标题';back.onclick=()=>{panel.remove();actions.action('title');};panel.append(label,back);host.append(panel);
+    const back=document.createElement('button');back.textContent=(UI_I18N[activeTextLang()]||UI_I18N.zh).backTitle;back.onclick=()=>{panel.remove();actions.action('title');};panel.append(label,back);host.append(panel);
   }
   const validPosition=p=>p&&Number.isInteger(p.index)&&Number.isInteger(p.line)&&!!data.sessions.find(s=>s.id===(p.sessionId||sessionId))?.frames[p.index]?.scene.lines[p.line];
   const gameplay=createGameplayRuntime?.(data.mechanics.modules,data.gameplayDefinitions,gameplayPlayers);
@@ -181,12 +194,15 @@ export function runPublishedGame(resolveStage,actorStyle,dialogueStyle,typograph
     if(preferences.dialogueOpacity!==undefined)active.dialogueOpacity*=preferences.dialogueOpacity;
     const effectSceneKey=sessionId+'/'+f.id;stageEffects?.prepare(effectSceneKey);
     const tl=activeTextLang(),vl=activeVoiceLang(),tr=UI_I18N[tl]||UI_I18N.zh,displayText=localizedLineText(f,line),displaySpeaker=localizedSpeaker(f,line);
+    if(typeof document!=='undefined'&&document.documentElement)document.documentElement.lang=tl==='ja'?'ja':tl==='en'?'en':'zh-CN';
+    if(host.dataset)host.dataset.gameLang=tl;
     $('title').textContent=localizedTitle(f,line);$('location').textContent=localizedLocation(f,line);$('speaker').textContent=displaySpeaker;$('text').textContent=displayText;
-    if(hasMultiLang){$('prev').textContent=tr.prev;$('next').textContent=tr.next;$('history').textContent=tr.history;$('save').textContent=tr.save;$('quickload').textContent=tr.quickload;$('slots-save').textContent=tr.slotsSave;$('load').textContent=tr.load;$('settings').textContent=tr.settings;$('hide').textContent=tr.hide;$('title-screen').textContent=tr.title;}
+    fallback.textContent=tr.tNew;
+    if(hasMultiLang){$('prev').textContent=tr.prev;$('next').textContent=tr.next;$('history').textContent=tr.history;$('save').textContent=tr.save;$('save').title=tr.saveTip;$('quickload').textContent=tr.quickload;$('slots-save').textContent=tr.slotsSave;$('load').textContent=tr.load;$('settings').textContent=tr.settings;$('hide').textContent=tr.hide;$('title-screen').textContent=tr.title;}
     document.querySelector('article').style.cssText=dialogueStyle(active.dialogueOpacity,active.backgroundColor,active.panel,active.uiScale);$('text').style.cssText=active.typography?typographyStyle(active.typography,false,active.uiScale):'';$('speaker').style.cssText=active.typography?typographyStyle(active.typography,true,active.uiScale):'';
 
     const background=active.background&&data.assets[active.background.filename];$('bg').hidden=!background;if(background&&$('bg').getAttribute('src')!==background)$('bg').src=background;
-    dynamicButton.hidden=uiScreen!=='ingame'||!active.actors.some(a=>dynamicModelForActor(data.live2dModels,a));dynamicButton.textContent=dynamicEnabled?'动态：开':'动态：关';dynamicButton.setAttribute('aria-pressed',String(dynamicEnabled));
+    dynamicButton.hidden=uiScreen!=='ingame'||!active.actors.some(a=>dynamicModelForActor(data.live2dModels,a));dynamicButton.textContent=dynamicEnabled?tr.dynOn:tr.dynOff;dynamicButton.title=tr.dynTitle;dynamicButton.setAttribute('aria-pressed',String(dynamicEnabled));
     portraitStage.render(active.actors,{models:data.live2dModels,enabled:dynamicEnabled&&uiScreen==='ingame',speaker:l.speaker});
     stageEffects?.sync({key:effectSceneKey,effects:(f.effects||[]).filter(e=>!preferences.quickTransitions||e.kind!=='transition'),actors:active.actors,enabled:uiScreen==='ingame'});
     const master=preferences.masterVolume??1;
@@ -204,7 +220,7 @@ export function runPublishedGame(resolveStage,actorStyle,dialogueStyle,typograph
     hud.hidden=uiScreen!=='ingame'||data.mechanics?.enabled===false||!(data.mechanics?.stats||[]).some(s=>s.visible!==false);hud.style.display=hud.hidden?'none':'grid';hud.replaceChildren();for(const stat of data.mechanics?.stats||[])if(stat.visible!==false){const item=document.createElement('span');item.textContent=stat.name+' · '+mechanics.values()[stat.key];hud.append(item);}
     const endLabel=mechanics.ending()||f.scene.ending;
     $('route').textContent=mechanics.ending()?tr.ending+localizedEnding(f,line,mechanics.ending()):moduleView()?moduleView().name:atEnd?(f.scene.ending?tr.ending+localizedEnding(f,line,endLabel):options().length?tr.choose:sequential()?'':f.placeholder?'':data.episode?data.episode.exit.label:tr.endLine):'';
-    $('progress').textContent=((f.authorShot?.offset||0)+line+1)+' / '+(f.authorShot?.length||f.scene.lines.length);$('progress').title='镜头 '+((f.authorShot?.index??index)+1)+' / '+(f.authorShot?.count||list.length)+' · 对白进度';
+    $('progress').textContent=((f.authorShot?.offset||0)+line+1)+' / '+(f.authorShot?.length||f.scene.lines.length);$('progress').title=tr.shotTip((f.authorShot?.index??index)+1,f.authorShot?.count||list.length);
     $('prev').disabled=index===0&&line===0&&!canRewind();$('next').disabled=!!mechanics.ending()||!!moduleView()||(atEnd&&(!sequential()||!!f.scene.ending));
     $('auto').disabled=$('next').disabled;if($('next').disabled&&!options().length)actions.stop();
     host.classList.toggle('ui-title-screen',uiScreen==='title');host.classList.toggle('ui-dialogue-hidden',hideDialogue);
@@ -213,26 +229,36 @@ export function runPublishedGame(resolveStage,actorStyle,dialogueStyle,typograph
     const customActions=new Set(config.enabled?config.screens.ingame.elements.filter(e=>e.visible&&e.action&&e.action!=='dialogue').map(e=>e.action):[]);
     for(const [id,action] of [['auto','auto'],['save','quicksave'],['quickload','quickload'],['slots-save','save'],['load','load'],['skip','skip'],['history','history'],['settings','settings'],['hide','hide'],['title-screen','title'],['fullscreen','fullscreen']])if($(id))$(id).hidden=customActions.has(action);
     controls.hidden=uiScreen!=='ingame'||['quicksave','quickload','save','load','auto','skip','history','settings','hide','title','fullscreen'].every(a=>customActions.has(a));
-    mountGameUI(ui,config,{screen:uiScreen,onAction:actions.action,assetUrl:a=>data.assets[a.filename],dialogue:{speaker:displaySpeaker,text:displayText},dialogueStyle:active,typographyStyle});
-    if(hasMultiLang){
-      const hudLabels=uiScreen==='title'
-        ?{new:tr.tNew,continue:tr.tCont,load:tr.tLoad,settings:tr.tSet,gallery:tr.tGal,credits:tr.tCred}
-        :{quicksave:tr.save,quickload:tr.quickload,save:tr.slotsSave,load:tr.load,auto:tr.autoOff.replace(/[:：].*/,''),skip:tr.skipOff,history:tr.history,settings:tr.settings,hide:tr.hide,title:tr.title,fullscreen:document.fullscreenElement?tr.fullOn:tr.fullOff};
-      for(const btn of ui.querySelectorAll('button[data-action]')){
-        const lbl=hudLabels[btn.dataset.action],sp=btn.querySelector('span');
-        if(lbl&&sp)sp.textContent=lbl;
-      }
-      if(uiScreen==='title'&&tl!==primaryLang){
-        const dt=ui.querySelector('[data-ui-element="design-title"] span');
-        const tv=frames()[0]?.texts?.[0]?.titleVariants?.[tl];
-        if(dt&&tv&&tv.trim())dt.textContent=tv;
+    let uiConfig=config;
+    const hudLabels=hasMultiLang?(uiScreen==='title'
+      ?{new:tr.tNew,continue:tr.tCont,load:tr.tLoad,settings:tr.tSet,gallery:tr.tGal,credits:tr.tCred}
+      :{quicksave:tr.save,quickload:tr.quickload,save:tr.slotsSave,load:tr.load,auto:tr.autoOff.replace(/[:：].*/,''),skip:tr.skipOff,history:tr.history,settings:tr.settings,hide:tr.hide,title:tr.title,fullscreen:document.fullscreenElement?tr.fullOn:tr.fullOff}):null;
+    if(hasMultiLang&&config?.screens?.[uiScreen]?.elements){
+      const tv=uiScreen==='title'&&tl!==primaryLang?(config.title?.titleVariants?.[tl]||frames()[0]?.texts?.[0]?.titleVariants?.[tl]):'';
+      const sv=uiScreen==='title'&&tl!==primaryLang?(config.title?.subtitleVariants?.[tl]||''):'';
+      const mapped=config.screens[uiScreen].elements.map(el=>{
+        if(uiScreen==='title'&&el.id==='design-title'&&tv&&tv.trim())return {...el,label:tv};
+        if(uiScreen==='title'&&el.id==='design-subtitle'&&sv&&sv.trim())return {...el,label:sv};
+        if(el.kind==='button'&&el.action&&hudLabels?.[el.action])return {...el,label:hudLabels[el.action]};
+        return el;
+      });
+      uiConfig={...config,title:uiScreen==='title'?{...config.title,...(tv&&tv.trim()?{text:tv}:{}),...(sv&&sv.trim()?{subtitle:sv}:{})}:config.title,screens:{...config.screens,[uiScreen]:{...config.screens[uiScreen],elements:mapped}}};
+    }
+    mountGameUI(ui,uiConfig,{screen:uiScreen,onAction:actions.action,assetUrl:a=>data.assets[a.filename],dialogue:{speaker:displaySpeaker,text:displayText},dialogueStyle:active,typographyStyle});
+    if(hudLabels){
+      for(const btn of ui.querySelectorAll('button')){
+        const lbl=hudLabels[btn.dataset?.action];
+        if(lbl)btn.setAttribute('aria-label',lbl);
       }
     }
-    const floatingLang=hasMultiLang&&uiScreen==='ingame'&&controls.hidden;
+    const titleLang=hasMultiLang&&uiScreen==='title';
+    const floatingLang=hasMultiLang&&((uiScreen==='ingame'&&controls.hidden)||titleLang);
     if(floatingLang&&langButton.parentNode!==host){langButton.className='gal-lang-floating ui-themed-button';host.append(langButton);}
     else if(!floatingLang&&langButton.parentNode!==optionBar){langButton.className='';optionBar.append(langButton);}
-    langPopover.classList.toggle('is-floating',floatingLang);
-    langButton.hidden=!hasMultiLang||uiScreen!=='ingame'||(floatingLang&&hideDialogue);
+    langButton.classList?.toggle('is-title-corner',titleLang);
+    langPopover.classList.toggle('is-floating',floatingLang&&!titleLang);
+    langPopover.classList.toggle('is-title-corner',titleLang);
+    langButton.hidden=!hasMultiLang||(uiScreen!=='ingame'&&uiScreen!=='title')||(uiScreen==='ingame'&&floatingLang&&hideDialogue);
     syncLangPopover();
     syncPlayback(actions.playback());
     controlsLayout.update(active);
@@ -284,59 +310,59 @@ export function runPublishedGame(resolveStage,actorStyle,dialogueStyle,typograph
   }
   function mountStyleSwitcher(wrap){
     if(typeof document.createElement!=='function')return;
-    const s=effectiveGameplay();
+    const s=effectiveGameplay(),tr=UI_I18N[activeTextLang()]||UI_I18N.zh;
     const toggle=document.createElement('button');
     toggle.type='button';toggle.className='gp-style-toggle';toggle.dataset.gpStyleToggle='';
-    toggle.textContent='✦ 风格';toggle.title='自定义玩法面板风格与位置';
+    toggle.textContent=tr.gpToggle;toggle.title=tr.gpTip;
     toggle.setAttribute('aria-expanded',String(gpPopoverOpen));
     const pop=document.createElement('div');
     pop.className='gp-style-popover';pop.dataset.gpStylePopover='';pop.hidden=!gpPopoverOpen;
     pop.addEventListener?.('click',e=>e.stopPropagation());
-    pop.setAttribute('role','region');pop.setAttribute('aria-label','自定义玩法界面风格');
+    pop.setAttribute('role','region');pop.setAttribute('aria-label',tr.gpTitle);
     const head=document.createElement('div');head.className='gp-pop-head';
-    const ht=document.createElement('span');ht.textContent='自定义界面风格';
-    const closeBtn=document.createElement('button');closeBtn.type='button';closeBtn.className='gp-pop-reset';closeBtn.style.flex='none';closeBtn.textContent='收起';
+    const ht=document.createElement('span');ht.textContent=tr.gpTitle;
+    const closeBtn=document.createElement('button');closeBtn.type='button';closeBtn.className='gp-pop-reset';closeBtn.style.flex='none';closeBtn.textContent=tr.gpClose;
     closeBtn.onclick=()=>{gpPopoverOpen=false;pop.hidden=true;toggle.setAttribute('aria-expanded','false');};
     head.append(ht,closeBtn);pop.append(head);
-    const l1=document.createElement('span');l1.className='gp-pop-label';l1.textContent='Galgame 质感皮肤（亮 / 暗）';
+    const l1=document.createElement('span');l1.className='gp-pop-label';l1.textContent=tr.gpSkinLabel;
     const sw=document.createElement('div');sw.className='gp-swatches';
     for(const [id,label,bg,ac] of GP_THEMES){
       const b=document.createElement('button');b.type='button';b.className='gp-swatch';b.dataset.gpPickPreset=id;
       b.setAttribute('aria-pressed',String(s.preset===id));
       const dot=document.createElement('i');dot.style.background='linear-gradient(135deg,'+bg+' 50%,'+ac+' 50%)';
-      const txt=document.createElement('span');txt.textContent=label;
+      const txt=document.createElement('span');txt.textContent=tr.gpSkins?.[id]||label;
       b.append(dot,txt);
       b.onclick=()=>actions.updatePreferences?.({gameplayPreset:id});
       sw.append(b);
     }
     const g1=document.createElement('div');g1.append(l1,sw);pop.append(g1);
-    const l2=document.createElement('span');l2.className='gp-pop-label';l2.textContent='面板位置（避让立绘）';
+    const l2=document.createElement('span');l2.className='gp-pop-label';l2.textContent=tr.gpLayoutLabel;
     const seg=document.createElement('div');seg.className='gp-seg';
-    for(const [id,label] of [['left','靠左'],['center','居中'],['right','靠右'],['compact','紧凑']]){
+    for(const [id,label] of tr.gpLayouts){
       const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.gpPickLayout=id;
       b.setAttribute('aria-pressed',String(s.layout===id));
       b.onclick=()=>actions.updatePreferences?.({gameplayLayout:id});
       seg.append(b);
     }
     const g2=document.createElement('div');g2.append(l2,seg);pop.append(g2);
-    const l3=document.createElement('span');l3.className='gp-pop-label';l3.textContent='边框雕饰';
+    const l3=document.createElement('span');l3.className='gp-pop-label';l3.textContent=tr.gpOrnLabel;
     const oseg=document.createElement('div');oseg.className='gp-seg';
-    for(const [id,label] of [['auto','默认'],['double-frame','双线'],['corner-gems','菱徽'],['pop-offset','波普']]){
+    for(const [id,label] of tr.gpOrns){
       const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.gpPickOrnament=id;
       b.setAttribute('aria-pressed',String(s.ornament===id));
       b.onclick=()=>actions.updatePreferences?.({gameplayOrnament:id});
       oseg.append(b);
     }
     const g3=document.createElement('div');g3.append(l3,oseg);pop.append(g3);
-    const l4=document.createElement('span');l4.className='gp-pop-label';l4.textContent='不透明度 · '+Math.round(s.opacity*100)+'%';
+    const l4=document.createElement('span');l4.className='gp-pop-label';l4.textContent=tr.gpOpacity+Math.round(s.opacity*100)+'%';
     const rngWrap=document.createElement('div');rngWrap.className='gp-range';
-    const rng=document.createElement('input');rng.type='range';rng.min='0.65';rng.max='1';rng.step='0.01';rng.value=String(s.opacity);rng.setAttribute('aria-label','玩法面板不透明度');
-    rng.oninput=()=>{const v=Number(rng.value);l4.textContent='不透明度 · '+Math.round(v*100)+'%';choices.style.setProperty('--gp-opacity',String(v));};
+    const rng=document.createElement('input');rng.type='range';rng.min='0.65';rng.max='1';rng.step='0.01';rng.value=String(s.opacity);rng.setAttribute('aria-label',tr.gpOpacity);
+    rng.oninput=()=>{const v=Number(rng.value);l4.textContent=tr.gpOpacity+Math.round(v*100)+'%';choices.style.setProperty('--gp-opacity',String(v));};
     rng.onchange=()=>actions.updatePreferences?.({gameplayOpacity:Number(rng.value)});
     rngWrap.append(rng);
     const g4=document.createElement('div');g4.append(l4,rngWrap);pop.append(g4);
     const foot=document.createElement('div');foot.className='gp-pop-foot';
-    const reset=document.createElement('button');reset.type='button';reset.className='gp-pop-reset';reset.textContent='恢复作者默认风格';
+    const reset=document.createElement('button');reset.type='button';reset.className='gp-pop-reset';reset.textContent=tr.gpReset;
     reset.onclick=()=>actions.updatePreferences?.({gameplayPreset:'',gameplayLayout:'',gameplayOrnament:'',gameplayOpacity:0});
     foot.append(reset);pop.append(foot);
     toggle.onclick=e=>{e.stopPropagation();gpPopoverOpen=!gpPopoverOpen;pop.hidden=!gpPopoverOpen;toggle.setAttribute('aria-expanded',String(gpPopoverOpen));};
@@ -381,7 +407,20 @@ export function runPublishedGame(resolveStage,actorStyle,dialogueStyle,typograph
   }
   const gallery=data.gallery||[];
   const storageId=data.projectId+(data.episode?'-'+data.episode.versionId:'');
-  const actions=createGameUIActions({host,config,key:'gal-'+(data.preview?'preview':'published')+'-'+storageId+'-'+initialSession,progressKey:'gal-'+(data.preview?'preview':'published')+'-'+storageId,getFrames:frames,validPosition,characters:data.characters,languages:availTextLangs,voiceLanguages:availVoiceLangs,getPosition:position,initialPosition:{sessionId:initialSession,index:0,line:0},seek,next,canAdvance:()=>!voicePlayer.busy()&&!reveal?.busy(),onScreen:screen=>{host.querySelector('#episode-exit')?.remove();uiScreen=screen;hideDialogue=false;langPopOpen=false;render();},onHide:()=>{hideDialogue=!hideDialogue;render();},onPreferences:p=>{preferences=p;render();},onPlayback:syncPlayback,getEnding:()=>mechanics.ending(),gallery,renderMenu:(root,menu)=>mountGameUI(root,config,{screen:menu.screen,menu,onAction:()=>menu.close(),assetUrl:a=>data.assets[a.filename],typographyStyle}),assetUrl:a=>data.assets[a.filename]});
+  const charNameInLang=(c,lang)=>{
+    for(const s of data.sessions||[])for(const f of s.frames||[])for(const [i,ln] of (f.scene?.lines||[]).entries()){
+      if(ln.speaker===c.id&&f.texts?.[i]?.speakerVariants?.[lang]?.trim())return f.texts[i].speakerVariants[lang];
+    }
+    return c.name;
+  };
+  const formatHistory=(item)=>{
+    const s=data.sessions.find(x=>x.id===(item.position?.sessionId||sessionId));
+    const f=s?.frames.find(x=>x.id===item.frameId)||s?.frames[item.position?.index];
+    const idx=item.lineIndex??item.position?.line;
+    if(f&&Number.isInteger(idx)&&f.scene?.lines?.[idx])return {speaker:localizedSpeaker(f,idx),text:localizedLineText(f,idx)};
+    return null;
+  };
+  const actions=createGameUIActions({host,config,key:'gal-'+(data.preview?'preview':'published')+'-'+storageId+'-'+initialSession,progressKey:'gal-'+(data.preview?'preview':'published')+'-'+storageId,getFrames:frames,validPosition,characters:data.characters,languages:availTextLangs,voiceLanguages:availVoiceLangs,primaryLanguage:primaryLang,formatHistory,formatCharacter:charNameInLang,formatEnding:(raw,f,idx)=>localizedEnding(f,idx,raw),getPosition:position,initialPosition:{sessionId:initialSession,index:0,line:0},seek,next,canAdvance:()=>!voicePlayer.busy()&&!reveal?.busy(),onScreen:screen=>{host.querySelector('#episode-exit')?.remove();uiScreen=screen;hideDialogue=false;langPopOpen=false;render();},onHide:()=>{hideDialogue=!hideDialogue;render();},onPreferences:p=>{preferences=p;render();},onPlayback:syncPlayback,getEnding:()=>mechanics.ending(),gallery,renderMenu:(root,menu)=>mountGameUI(root,config,{screen:menu.screen,menu,onAction:()=>menu.close(),assetUrl:a=>data.assets[a.filename],typographyStyle}),assetUrl:a=>data.assets[a.filename]});
   if(data.episode?.status==='draft'){const note=document.createElement('small');note.id='episode-draft';note.textContent='测试冻结 · '+data.episode.warnings.map(w=>w.message).join('；');note.style.cssText='position:absolute;top:0;left:0;right:0;z-index:98;background:#382d13e6;color:#fff;padding:8px;pointer-events:none';host.append(note);}
   function syncPlayback(mode){
     const tr=UI_I18N[activeTextLang()]||UI_I18N.zh;
@@ -392,6 +431,7 @@ export function runPublishedGame(resolveStage,actorStyle,dialogueStyle,typograph
   }
   document.addEventListener('fullscreenchange',()=>syncPlayback(actions.playback()));
   preferences=actions.preferences();
+  try{const ql=typeof location!=='undefined'?new URLSearchParams(location.search).get('lang'):'';if(ql&&availTextLangs.includes(ql)&&!preferences.language)actions.updatePreferences?.({language:ql,...(availVoiceLangs.includes(ql)?{voiceLanguage:ql}:{})});}catch{}
   fallback.onclick=()=>actions.action('new');$('next').onclick=()=>{actions.stop();next();};
   $('prev').onclick=()=>{actions.stop();if(line>0)line--;
     else if(canRewind()){const {from}=routeTrail.pop();({sessionId,index,line}=from);mechanics.restore(from.mechanicsState);}

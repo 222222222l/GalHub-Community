@@ -1,3 +1,4 @@
+import {uiMarkup, uiText} from './ui-text.mjs';
 import {createStoryRouting,storyNodeStyle} from './story-routing.mjs';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 // Share narrative identity, not per-worldline staging or generated media.
@@ -138,14 +139,14 @@ export function storyGraphHTML(project,current,positions={},options={}){
     const muted=structural?' structure':!activeNodes.has(a.id)?' quiet':'';
     return '<path data-graph-from="'+esc(a.id)+'" data-graph-to="'+esc(b.id)+'" data-wire-source="'+esc(sourcePort)+'" data-from-offset="'+(start.y-a.y)+'" data-to-offset="'+(end.y-b.y)+'" class="graph-wire '+type+' graph-'+e.type+muted+'" d="'+wirePath(start,end)+'"/>';
   }).join('');
-  const status={manual:'手工连线',recorded:'已生成',equivalent:'自动复用',pending:'待编排',unlinked:'已断开',unavailable:'目标失效'};
-  return '<div class="story-graph-scroll" tabindex="0" aria-label="分镜节点图。滚轮缩放，拖空白处平移，拖同色端口连线。方向键平移，Home 查看全图"><div class="story-graph-canvas"><svg width="'+graph.width+'" height="'+graph.height+'" aria-hidden="true">'+lines+'<path class="graph-wire-draft" hidden/></svg>'+graph.nodes.map(n=>{
+  const status={manual:'手工连线',recorded:'已生成',equivalent:'自动复用',pending:uiText('待编排'),unlinked:'已断开',unavailable:'目标失效'};
+  return uiMarkup('<div class="story-graph-scroll" tabindex="0" aria-label="分镜节点图。滚轮缩放，拖空白处平移，拖同色端口连线。方向键平移，Home 查看全图"><div class="story-graph-canvas"><svg width="')+graph.width+'" height="'+graph.height+'" aria-hidden="true">'+lines+'<path class="graph-wire-draft" hidden/></svg>'+graph.nodes.map(n=>{
     const member=routeMember(n,current.sessionId);
     const active=n.root?n.sessionId===current.sessionId&&!project.sessions.find(s=>s.id===n.sessionId)?.frames.length:n.members.some(m=>m.sessionId===current.sessionId&&m.index===current.index);
     const target=n.root?n.id:member.sessionId+'/'+member.turnId;
     const ref=!n.root&&!n.groupId?{sessionId:member.sessionId,turnId:member.turnId}:null;
     const tags=[n.start?'起始':null,n.ports?.length?'分支':null,n.ending?'结局':null,n.members.length>1?'共享':null].filter(Boolean);
-    const title=n.root?(n.shared?'共享前 '+n.shared+' 个镜头 · 切换世界线':'切换世界线'):n.location;
+    const title=n.root?(n.shared?'共享前 '+n.shared+' 个镜头 · 切换世界线':uiText('切换世界线')):n.location;
     const type=n.root?' graph-root'+(n.sessionId===current.sessionId?' route-current':''):n.groupId?' graph-group':n.ending?' graph-ending':n.start?' graph-start':n.ports?.length?' graph-decision':'';
     const color=n.appearance?.color,note=n.appearance?.note,height=nodeHeight(n);
     const inputs=ref?Object.entries(sockets).map(([type,offset])=>socketHTML({id:n.id+'/in-'+type,ref,type,offset,direction:'input',label:(type==='choice'?'选项':'后续')+'输入 · '+n.title,connected:true})).join(''):'';
@@ -158,7 +159,7 @@ export function storyGraphHTML(project,current,positions={},options={}){
     }).join('')||'';
     const outputs=n.ports?.map(port=>socketHTML({id:port.id,ref:port.from,choice:port.choice,type:'choice',offset:port.offset,direction:'output',
       label:port.choice.label+' · '+status[port.kind]+(port.title?' → '+port.title:port.kind==='pending'?' · 拖到空白处生成分支':''),connected:!!port.title,canCreate:port.kind==='pending'})).join('')||'';
-    return '<div data-graph-node="'+esc(n.id)+'" data-node-height="'+height+'"'+(n.groupId?' data-graph-group="'+esc(n.groupId)+'" data-group-session="'+esc(n.sessionId)+'"':'')+' data-graph-targets="'+esc(JSON.stringify(n.root?[]:n.groupId?n.members.filter(m=>m.sessionId===n.sessionId):[member]))+'" class="story-graph-node'+(active?' current':'')+type+'" style="left:'+n.x+'px;top:'+n.y+'px;height:'+height+'px'+(color&&/^#[a-f0-9]{6}$/i.test(color)?';--graph-node-color:'+color:'')+'"><div class="graph-card-head"><button class="graph-card-main" data-graph-seek="'+esc(target)+'" aria-current="'+active+'"><small>'+(n.root?'世界线':n.groupId?n.turnIds.length+' 个镜头':[String(member.index+1).padStart(2,'0'),...tags].join(' · '))+'</small><strong>'+esc(n.title)+'</strong><span>'+esc(title)+'</span>'+(note?'<span class="graph-note" title="'+esc(note)+'">'+esc(note)+'</span>':'')+'</button><button class="graph-node-menu" data-graph-manage="'+esc(target)+'" aria-label="管理 '+(n.groupId?'镜头组 ':'')+esc(n.title)+'">⋯</button></div>'+labels+inputs+outgoing+outputs+'</div>';
+    return '<div data-graph-node="'+esc(n.id)+'" data-node-height="'+height+'"'+(n.groupId?' data-graph-group="'+esc(n.groupId)+'" data-group-session="'+esc(n.sessionId)+'"':'')+' data-graph-targets="'+esc(JSON.stringify(n.root?[]:n.groupId?n.members.filter(m=>m.sessionId===n.sessionId):[member]))+'" class="story-graph-node'+(active?' current':'')+type+'" style="left:'+n.x+'px;top:'+n.y+'px;height:'+height+'px'+(color&&/^#[a-f0-9]{6}$/i.test(color)?';--graph-node-color:'+color:'')+'"><div class="graph-card-head"><button class="graph-card-main" data-graph-seek="'+esc(target)+'" aria-current="'+active+'"><small>'+(n.root?uiText('世界线'):n.groupId?n.turnIds.length+' 个镜头':[String(member.index+1).padStart(2,'0'),...tags].join(' · '))+'</small><strong>'+esc(n.title)+'</strong><span>'+esc(title)+'</span>'+(note?'<span class="graph-note" title="'+esc(note)+'">'+esc(note)+'</span>':'')+'</button><button class="graph-node-menu" data-graph-manage="'+esc(target)+'" aria-label="管理 '+(n.groupId?'镜头组 ':'')+esc(n.title)+'">⋯</button></div>'+labels+inputs+outgoing+outputs+'</div>';
   }).join('')+'</div></div>';
 }
 export function graphCamera(value={}){

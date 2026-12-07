@@ -5,116 +5,171 @@
       "title": "魔药店打烊后：请负责喝下这瓶真话水",
       "authorName": "琥珀星露工坊",
       "genre": "visual-novel",
-      "language": "zh/ja",
+      "language": "zh/en/ja",
       "tags": [
         "沉浸全流程",
         "奇幻轻喜剧",
         "魔药浸湿差分",
         "双女主CG",
-        "中日双配"
+        "中英日三配"
       ],
-      "description": "仿《精灵幻想》全流程在 C 端发布版中从零实时录制！零预设角色直接进入沉浸模式，RTX 4070 Ti 12GB 本地稳跑 23 项任务：傲娇精灵店长「芙蕾雅」× 腹黑魅魔学徒「莉莉丝」自动建角抠图、像素锁定脸红与 /meta「魔药浸湿」完整透明差分、两张双人同框 16:9 结局 CG、Stable Audio 3 音效、YuE2 原创配乐，并支持中字中配 / 中字日配 / 日字日配实时切换！",
-      "plugin": "immersive-live+dual-voice",
+      "description": "仿《精灵幻想》全流程在 C 端发布版中从零实时录制！零预设角色直接进入沉浸模式，RTX 4070 Ti 12GB 本地稳跑 23 项任务：傲娇精灵店长「芙蕾雅」× 腹黑魅魔学徒「莉莉丝」自动建角抠图、像素锁定脸红与 /meta「魔药浸湿」完整透明差分、两张双人同框 16:9 结局 CG、Stable Audio 3 音效与 YuE2 原创配乐。现已升级中/英/日三语全套界面、字幕与原生角色配音实时混搭！",
+      "plugin": "immersive-live+trilingual-voice",
       "htmlFile": "potion-after-hours.html",
       "packageFile": "potion-after-hours.galgame",
       "coverFile": "cover.jpg",
-      "htmlBytes": 10872246,
-      "htmlSha256": "83522eb37198f86aaf33eba74fec18653b281a047ac1d74e6edbe70deca94b11",
-      "packageBytes": 32177034,
-      "packageSha256": "1a14c77f9ad6646ae9ada4c18ea5d427a192ed397702e42a76f7c2bbbd00173e",
-      "uiPreset": "velvet-gilt"
+      "htmlBytes": 12272471,
+      "htmlSha256": "1f24fd5c9d018f7b756f84841e00af95f5c50e1d36483b9847611e405520c8bc",
+      "packageBytes": 33127460,
+      "packageSha256": "07332ca747dbd4a72d75c2dbd2c9f15af5d76e1f58551347a29f0faffe47a8af",
+      "uiPreset": "velvet-gilt",
+      "languages": [
+        "zh",
+        "en",
+        "ja"
+      ],
+      "voiceSlots": {
+        "zh": 11,
+        "ja": 11,
+        "en": 11,
+        "uniqueEn": 9
+      }
     },
     {
       "id": "nine-minutes",
       "title": "打烊后九分钟",
       "authorName": "琥珀黑胶社",
       "genre": "visual-novel",
-      "language": "zh/ja",
+      "language": "zh/en/ja",
       "tags": [
         "姐系拉扯",
         "沉浸模式",
         "含差分语音",
-        "中日双配"
+        "中英日三配"
       ],
-      "description": "扮演深夜爵士酒馆的兼职生。暴雨停电后，白天高冷毒舌的女店长白霜摘下眼镜靠上吧台——体验多套 Qwen-2.1 像素级立绘差分、中文配音与心跳调频轻玩法，约两分钟解锁双结局。",
+      "description": "扮演深夜爵士酒馆的兼职生。暴雨停电后，白天高冷毒舌的女店长白霜摘下眼镜靠上吧台——体验多套 Qwen-2.1 像素级立绘差分、心跳调频轻玩法与约两分钟双结局。现已升级中/英/日三语全套界面、字幕与原生角色配音自由混搭！",
       "plugin": "signal-calibration@1.1.0",
       "htmlFile": "nine-minutes.html",
       "packageFile": "nine-minutes.galgame",
       "coverFile": "cover.jpg",
-      "htmlBytes": 2838281,
-      "htmlSha256": "4b8b47c565079b2a9e129045a8a8c16ab71727b0cdd11f45202b28e1b46861b5",
-      "packageBytes": 1992609,
-      "packageSha256": "e0890907e8e586486ab3aa8a1d8433f91b3fed22b8fb15abc5cea846085fe57f",
-      "uiPreset": "soft-romance"
+      "htmlBytes": 3367280,
+      "htmlSha256": "98dc36d35a6d9dfa3ca89a709592ca136f35048f65b3e0dec94a5f109221dec4",
+      "packageBytes": 2359577,
+      "packageSha256": "cb9d2ee4742461d4ebacc713f0c4a19ed17cbb48ea0226fc4ee060b14c0ae92e",
+      "uiPreset": "soft-romance",
+      "languages": [
+        "zh",
+        "en",
+        "ja"
+      ],
+      "voiceSlots": {
+        "zh": 4,
+        "ja": 4,
+        "en": 4,
+        "uniqueEn": 4
+      }
     },
     {
       "id": "crimson-protocol",
       "title": "绯色禁令：23:59",
       "authorName": "夜幕绯闻社",
       "genre": "romance",
-      "language": "zh/ja",
+      "language": "zh/en/ja",
       "tags": [
         "乙女向",
         "调查解谜",
         "禁欲共犯",
-        "中日双配"
+        "中英日三配"
       ],
-      "description": "潜入冷冽上司陆沉舟的顶层书房窃取密档，却在警报前 60 秒被他反手锁门。包含 Qwen-2.1 角色差分、磁性中文男主配音，以及原生「调查解谜」轻玩法插件：搜证组合解锁共犯真结局。",
+      "description": "潜入冷冽上司陆沉舟的顶层书房窃取密档，却在警报前 60 秒被他反手锁门。包含 Qwen-2.1 角色差分与原生「调查解谜」轻玩法插件，搜证组合解锁共犯真结局。现已升级中/英/日三语全套界面、字幕与磁性男主三语配音！",
       "plugin": "investigation-puzzle@1.1.0",
       "htmlFile": "crimson-protocol.html",
       "packageFile": "crimson-protocol.galgame",
       "coverFile": "cover.jpg",
-      "htmlBytes": 2315863,
-      "htmlSha256": "90fc32186792a18a85e53d3d9314902ded79b6a913f03d0f22688d9c213a4b95",
-      "packageBytes": 1644993,
-      "packageSha256": "9008e20981cd67efb21257debf94b40df8c347ed79b1c60d747ce781460a8add",
-      "uiPreset": "ink-noir"
+      "htmlBytes": 2705913,
+      "htmlSha256": "0307ef97c9a63992eef743d32efe5b6d55006000dfe8d376e3bbf548e7fd63ad",
+      "packageBytes": 1920080,
+      "packageSha256": "d3936aa2792a805f51ed937ebb71b1abc11392311326d63b8d9e1b2c5ed59aa3",
+      "uiPreset": "ink-noir",
+      "languages": [
+        "zh",
+        "en",
+        "ja"
+      ],
+      "voiceSlots": {
+        "zh": 3,
+        "ja": 3,
+        "en": 3,
+        "uniqueEn": 3
+      }
     },
     {
       "id": "neon-shift",
       "title": "霓虹夜班：心动营业中",
       "authorName": "草莓汽水工坊",
       "genre": "rpg",
-      "language": "zh/ja",
+      "language": "zh/en/ja",
       "tags": [
         "轻策略SLG",
         "元气甜酷",
         "多结局",
-        "中日双配"
+        "中英日三配"
       ],
-      "description": "和粉发兔耳看板娘星野蜜一起打理深夜赛博甜品屋！接入原生「轻策略调度」v1.1 插件，三晚合理调配体力、人气与默契度，冲刺天台日出约会真结局。",
+      "description": "和粉发兔耳看板娘星野蜜一起打理深夜赛博甜品屋！接入原生「轻策略调度」v1.1 插件，三晚合理调配体力、人气与默契度，冲刺天台日出约会真结局。现已升级中/英/日三语全套界面、字幕与原生角色配音！",
       "plugin": "light-slg@1.1.0",
       "htmlFile": "neon-shift.html",
       "packageFile": "neon-shift.galgame",
       "coverFile": "cover.jpg",
-      "htmlBytes": 2883882,
-      "htmlSha256": "4978bc60e0754450662315333695da0dee3e65d630b5d3a006ffeb6347fef427",
-      "packageBytes": 2079489,
-      "packageSha256": "a04156dcac4e41ee3201dffb498bbb6fae6841c808f3b72941daf51a3f61d6da",
-      "uiPreset": "sugar-ribbon"
+      "htmlBytes": 3369545,
+      "htmlSha256": "b1992d1ea9baf923e1160b5362da0e1a84a03106e51de25f9907a1e6c785d052",
+      "packageBytes": 2407317,
+      "packageSha256": "030f045fb8696580bcad5f88eee62516d882018621cdeb389b080541a7f191ff",
+      "uiPreset": "sugar-ribbon",
+      "languages": [
+        "zh",
+        "en",
+        "ja"
+      ],
+      "voiceSlots": {
+        "zh": 4,
+        "ja": 4,
+        "en": 4,
+        "uniqueEn": 4
+      }
     },
     {
       "id": "starrail-holdout",
       "title": "星轨防线：零点誓约",
       "authorName": "深蓝轨道组",
       "genre": "interactive-film",
-      "language": "zh/ja",
+      "language": "zh/en/ja",
       "tags": [
         "回合制对抗",
         "科幻御姐",
         "三结局",
-        "中日双配"
+        "中英日三配"
       ],
-      "description": "与星舰指挥官绯夜并肩坚守轨道前哨！内置原生「回合制对抗」v1.1 插件，自由分配双人小队行动点（斩击 / 护盾 / 紧急修复），击退突袭解锁金色轨道日出誓约结局。",
+      "description": "与星舰指挥官绯夜并肩坚守轨道前哨！内置原生「回合制对抗」v1.1 插件，自由分配双人小队行动点（斩击 / 护盾 / 紧急修复），击退突袭解锁金色轨道日出誓约结局。现已升级中/英/日三语全套界面、字幕与原生角色配音！",
       "plugin": "turn-holdout@1.1.0",
       "htmlFile": "starrail-holdout.html",
       "packageFile": "starrail-holdout.galgame",
       "coverFile": "cover.jpg",
-      "htmlBytes": 2629774,
-      "htmlSha256": "e61ecd7bf66fb3afe730891c5d938265f77b7cd7aadf277c78c0e52f793403c1",
-      "packageBytes": 1951324,
-      "packageSha256": "6d5d2ebecfc56ad61e1a11ad3fed305e45f9289c74ed03a9b1373ff0fa1a56f7",
-      "uiPreset": "graphite-slate"
+      "htmlBytes": 3017418,
+      "htmlSha256": "e484e6bbf3519ada9038ec3484168d52ff71a88466e3843048d234e5066eae5d",
+      "packageBytes": 2200850,
+      "packageSha256": "4233e8c1a7e9e497a55c060abcc6430e0937f2daf0e8b5ba60b34452fc416594",
+      "uiPreset": "graphite-slate",
+      "languages": [
+        "zh",
+        "en",
+        "ja"
+      ],
+      "voiceSlots": {
+        "zh": 4,
+        "ja": 4,
+        "en": 4,
+        "uniqueEn": 4
+      }
     }
   ]
 }

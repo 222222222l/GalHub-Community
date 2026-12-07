@@ -1,3 +1,4 @@
+import {uiMarkup, uiText} from './ui-text.mjs';
 const textPending=new Set(['queued','generating','validating']);
 const jobPending=new Set(['queued','running']);
 const jobIssue=new Set(['failed','cancelled','interrupted','missing']);
@@ -79,7 +80,7 @@ export function createGraphBranchAuthoring({host,context,api,beforeRestructure,r
     try{
       await beforeRestructure?.();
       const current=context().project;
-      if(current?.id!==value.projectId)throw Error('作品已切换');
+      if(current?.id!==value.projectId)throw Error(uiText('作品已切换'));
       const graphBranch={choiceLabel:value.choice.label,direction,...(modelId?{modelId}:{})};
       if(!value.payload||value.receipt||value.payload.graphBranch.direction!==direction||value.payload.graphBranch.modelId!==graphBranch.modelId){
         value.payload={revision:current.revision,executionMode:value.executionMode,requestId:crypto.randomUUID(),
@@ -106,13 +107,13 @@ export function createGraphBranchAuthoring({host,context,api,beforeRestructure,r
   function open(value=task){
     if(!value)return;
     const r=value.receipt,readOnly=!!(value.submitting||active(r)||r?.status==='committed');
-    openModal('生成分支镜头',
+    openModal(uiText('生成分支镜头'),
       '<p id="graph-branch-choice" class="form-note"></p>'+
-      '<form id="graph-branch-form">'+(readOnly?'':'<label class="field">镜头内容与要求<textarea id="graph-branch-direction" rows="5" maxlength="6000" placeholder="例如：到达农场，先以远景交代环境，保留角色现有立绘，加入风声与轻快纯音乐。"></textarea></label>'+
-      '<label class="field">文字模型<select id="graph-branch-model"><option value="">跟随工作台默认</option></select></label><p id="graph-branch-model-note" class="form-note"></p>')+
+      '<form id="graph-branch-form">'+(readOnly?'':uiMarkup('<label class="field">镜头内容与要求<textarea id="graph-branch-direction" rows="5" maxlength="6000" placeholder="例如：到达农场，先以远景交代环境，保留角色现有立绘，加入风声与轻快纯音乐。"></textarea></label>')+
+      uiMarkup('<label class="field">文字模型<select id="graph-branch-model"><option value="">跟随工作台默认</option></select></label><p id="graph-branch-model-note" class="form-note"></p>'))+
       '<p id="graph-branch-status" role="status"></p><p id="graph-branch-warning" class="form-note" hidden></p>'+
-      (readOnly?'':'<button id="graph-branch-submit" class="primary" type="submit">生成并连接</button>')+'</form>');
-    byId('graph-branch-choice').textContent='从「'+value.choice.label+'」继续 · '+(value.executionMode==='simple'?'简易沉浸':'普通沉浸')+'媒体流程'+(r?.model?' · '+r.model:'');
+      (readOnly?'':uiMarkup('<button id="graph-branch-submit" class="primary" type="submit">生成并连接</button>'))+'</form>');
+    byId('graph-branch-choice').textContent=uiText('从「')+value.choice.label+uiText('」继续 · ')+(value.executionMode==='simple'?uiText('简易沉浸'):uiText('普通沉浸'))+uiText('媒体流程')+(r?.model?' · '+r.model:'');
     byId('graph-branch-status').dataset.project=value.projectId;
     if(!readOnly){
       const form=byId('graph-branch-form'),field=byId('graph-branch-direction'),select=byId('graph-branch-model'),note=byId('graph-branch-model-note');
@@ -123,7 +124,7 @@ export function createGraphBranchAuthoring({host,context,api,beforeRestructure,r
       form.onsubmit=e=>{e.preventDefault();submit(value,field.value.trim(),select.value);};
       api(route(value.projectId)+'?models='+value.executionMode).then(data=>{
         if(!form.isConnected||value!==task)return;
-        if(data.defaultLabel)select.options[0].textContent='跟随工作台默认 · '+data.defaultLabel;
+        if(data.defaultLabel)select.options[0].textContent=uiText('跟随工作台默认 · ')+data.defaultLabel;
         for(const item of data.models)select.add(new Option(item.label,item.id));
         if(value.modelId&&data.models.some(item=>item.id===value.modelId))select.value=value.modelId;
       }).catch(error=>{if(form.isConnected)note.textContent=error.message;});
