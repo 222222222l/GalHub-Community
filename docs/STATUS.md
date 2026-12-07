@@ -1,5 +1,30 @@
 # 实施状态
 
+## 2026-12-07 统一社区插件市场、工作台插件管理升级与三语 README 插件规范（待人工验收）
+
+审阅分支 `review/community-acg-showcase`（接续 `0c253678`）。**人工验收状态：待验收**（遵循 2026-11-27 暂缓合并策略，未合并至 `origin/main`；`origin/main` 与本地 `main` 均核对为 `02c7ebf7` 无新增上游提交）。
+
+- **分工与独立审阅（2026-11-26 生产契约）**：
+  - **Phase 1（Codex `gpt-6.2-astra`）**：实现独立云端插件注册表 `registry/plugins.json`（`cloud/gcp/plugin-catalog.mjs`、`cloud/gcp/storage.mjs`、`cloud/gcp/server.mjs`、`cloud/gcp/Dockerfile`）、共享 fail-closed 校验模块（`server/plugin-bundle.mjs`）、工作台管理员专属导入接口 `POST /api/plugins/import` 与社区代理（`server/plugins.mjs`、`server/community.mjs`、`server/index.mjs`）、18 款官方插件打包/演练/审核 CLI（`scripts/package-plugins.mjs`、`scripts/community-practice.mjs`、`scripts/community-review.mjs`）、基础前端接线及 7 项新增测试（`test/community-plugins.test.mjs`、`test/plugin-import.test.mjs`）。
+  - **独立代码审阅与缺陷修复（协调者）**：逐行审阅全部 diff 并修复 7 处细节隐患——① `server/plugin-bundle.mjs` 拦截 `manifest.json`/`.galhub-meta.json` 保留资源路径并对齐 `gameplay/v1` 导出正则；② `cloud/gcp/plugin-catalog.mjs` 改用 `Object.hasOwn`、`finish()` 核验 `format`、`byOwner()` 按 `updatedAt` 降序及中文 `zh-CN` 排序；③ `cloud/gcp/server.mjs` 对 `finishPluginUpload`/`withdrawPlugin` 补充 32 位十六进制 ID 400 校验；④ `server/index.mjs` 将 `/community-plugin-upload.mjs` 静态注册进 `authFiles`；⑤ `scripts/package-plugins.mjs` 读取内置插件说明并补全 `native-portrait-crop` 中文简介；⑥ `scripts/community-review.mjs` 上传 `PUT` 增加 `180s` 超时保护；⑦ `web/app.mjs` 顶栏 `studio-community-button` 补齐 `onPluginImport` 回调；⑧ 修复 `scripts/community-practice.mjs` 中 `/studio` 路由 `frame-ancestors` 策略（允许 `127.0.0.1` / `localhost` 嵌入）；⑨ 修复 Chromium 1255 ES2024 `/v` 正则模式下 `pluginId` `pattern` 未转义 `-` 的控制台报错。
+- **Phase 2 前端审美与交互精修**（`web/community.html`、`web/community.css`、`web/community.mjs`、`web/community-account.mjs`、`web/community-plugin-upload.mjs`、`web/plugin-manager.mjs`、`web/dedicated-workspace.css`）：
+  - `/community` 与 `/studio` 合并为 **「作品广场 | 插件市场」** 统一入口（同步 `?tab=plugins`、支持键盘 `←/→` 切换与 `/` 上下文聚焦搜索），完整保留暗夜剧场 / 晴昼画册双主题、WCAG AA 对比度（实测最低 `5.54:1`）及既有作品广场 DOM 契约。
+  - 插件市场支持官方 SHA-256 `.galhub-plugin` 包下载、内置可选标识、社区用户 **上传 `.galhub-plugin` 包（≤ 32 MiB，自动解析清单与 SHA-256）** 与 **提交 GitHub 仓库链接（零服务端 SSRF，外链强制 `noopener noreferrer`）** 双模式投稿、统一「我的投稿」审阅/撤回/同 ID 新版迭代。
+  - 工作台「插件管理」升级为全皮肤变量化双列网格（通过 `test/chrome-tokens.test.mjs`，零硬编码 hex），带分类/安装状态实时计数、即时搜索、本地/社区 `.galhub-plugin` 导入确认抽屉与一键直达 `/studio?tab=plugins`；从 iframe 点击「发送到工作台」**绝不静默安装**，默认保持 `#plugin-import-trust` 未勾选且 `#plugin-import-submit` 禁用，官方包走既有 SHA-256 校验 `PUT /api/plugins/:id`。
+- **Phase 3 三语 README 与插件规范**（`docs/PLUGIN-AUTHORING.md`、`README.md`、`README.zh-CN.md`、`README.ja.md`、`docs/social/media/feat-plugin-market.jpg`、`docs/social/media/feat-studio-plugins.jpg`）：
+  - 移除逐一罗列 01–08 作品的两张长表（保留线上广场与 `examples/` 引导，及《回车之前的心跳草稿》非官方/非商业同人署名 ZipZipPipe / 上善无形），新增 18 款内置/可选插件全景与自定义插件制作/安全/发布规范。
+- **线上 Cloud Run 部署与官方插件上架**（GCP `cliff-api-514602` / `us-central1`）：
+  - Cloud Build `3d80e293-08bf-473b-a7d9-203edb471de4` 构建 `us-central1-docker.pkg.dev/cliff-api-514602/galhub-pilot/community@sha256:1b5eb418955c866585c94bf37e9c81383a9537c7d47879493ab6e5998e50485d`，修订 **`galhub-catalog-00016-dln`** 承接 **100%** 线上流量。
+  - 幂等上架并审核通过全部 **18 款官方插件**（`11` 个 `.galhub-plugin` 包 + `7` 个 `builtin` 内置条目，待审队列清空），既有 **8 部线上作品**（`registry/catalog.json`）零改动完好；实测在线下载 `live2d-studio-1.0.0.galhub-plugin`（`14,115,469` 字节）HTTP `200`、SHA-256 精确一致、`Content-Security-Policy: sandbox; default-src 'none'`。
+- **验证证据**：
+  - `npm run check`：`offline contracts: pass`。
+  - `npm test`：**`563 / 563` 通过**（`0` 失败、`0` 跳过、`16.47s`）。
+  - 静态巡检：4 份文档 **`139` 条链接 / `69` 张图片 `0` 断链**、`0` 外链 CDN、`0` 密钥模式、`git diff --check` 通过。
+  - Chromium 1255 完整 E2E：**`TOTAL_BROWSER_ERRORS=0`**，深/浅色 `1280×720` 与 `390×844` 均 `0` 横向溢出、WCAG 最低对比度 `5.54:1`，账号注册 → `.galhub-plugin` 上传 → GitHub 提交 → 审批下载校验 → `/studio?tab=plugins` iframe 回传显式确认 → 安装/禁用/卸载全链路通过。
+- **已知备注 / 遗留差异**：
+  - 连续高频写入同一 GCS 注册表对象 `registry/plugins.json`（如一次性批量上架 18 个插件）可能触发 GCS 单对象约 1 次/秒写入速率限制；当前可通过 `plugin-seed-official` 幂等重试完成，后续如高频批量写入可在 `cloud/gcp/storage.mjs` 增加 `429/503` 退避重试。
+  - 端口 `4310` 当前由无关进程 `QQ`（PID `11468`）占用，遵循进程归属校验规则未干预；待作者确认人工验收后再决定是否合并至主分支。
+
 ## 2026-12-07 开始界面套用 5 套内置 Galgame UI 设计预设、三语发布仓 README 与热更新线上 5 作（待人工验收）
 
 审阅分支 `review/community-acg-showcase`（接续 `94daad2`、`167d520`）。**人工验收状态：待验收**（`GalHub-Community` `main` 按作者 2026-12-07 显式指令以快照方式同步）。

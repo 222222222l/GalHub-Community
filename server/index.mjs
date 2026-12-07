@@ -169,10 +169,13 @@ export async function createApp({ dataDir = process.env.GAL_STUDIO_DATA_DIR || j
       res.setHeader('Cache-Control','no-store');res.setHeader('Vary','Cookie');
       // Skin and static brand marks hold only presentation assets and are shared with login and viewer pages.
       const authFiles={'/login':['login.html','text/html'],'/login.mjs':['login.mjs','text/javascript'],'/auth.css':['auth.css','text/css'],'/skin-boot.js':['skin-boot.js','text/javascript'],'/skins.mjs':['skins.mjs','text/javascript'],'/favicon.svg':['favicon.svg','image/svg+xml'],'/brand-icon.png':['brand-icon.png','image/png'],'/brand-emblem.png':['brand-emblem.png','image/png'],'/brand-logo.png':['brand-logo.png','image/png']};
-      Object.assign(authFiles,{'/community':['community.html','text/html'],'/community.css':['community.css','text/css'],'/community.mjs':['community.mjs','text/javascript'],'/community-account.mjs':['community-account.mjs','text/javascript'],'/community-password.mjs':['community-password.mjs','text/javascript'],'/community-upload.mjs':['community-upload.mjs','text/javascript']});
+      Object.assign(authFiles,{'/community':['community.html','text/html'],'/community.css':['community.css','text/css'],'/community.mjs':['community.mjs','text/javascript'],'/community-account.mjs':['community-account.mjs','text/javascript'],'/community-password.mjs':['community-password.mjs','text/javascript'],'/community-upload.mjs':['community-upload.mjs','text/javascript'],'/community-plugin-upload.mjs':['community-plugin-upload.mjs','text/javascript']});
       const coverRoute=path.match(/^\/api\/community\/covers\/([a-f0-9]{32})\/([a-f0-9]{32})$/);
       if(method==='GET'&&coverRoute){const bytes=await community.cover(coverRoute[1],coverRoute[2]);assert(bytes,'没有公开封面',404);res.writeHead(200,{'Content-Type':'image/jpeg'});return res.end(bytes);}
       if(method==='GET'&&path==='/api/community/games')return send(res,await community.list({query:url.searchParams.get('q'),genre:url.searchParams.get('genre'),sort:url.searchParams.get('sort'),limit:Number(url.searchParams.get('limit')||24),cursor:url.searchParams.get('cursor')}));
+      if(method==='GET'&&path==='/api/community/plugins')return send(res,await community.listPlugins(url.searchParams));
+      const pluginDownload=path.match(/^\/api\/community\/plugins\/([a-f0-9]{32})\/([a-f0-9]{32})\/download$/);
+      if(method==='GET'&&pluginDownload){const item=await community.downloadPlugin(...pluginDownload.slice(1));assert(item,'插件未公开',404);res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Disposition':`attachment; filename="${item.filename}"`,'X-Content-Type-Options':'nosniff','Content-Security-Policy':"sandbox; default-src 'none'"});return res.end(item.bytes);}
       if(method==='GET'&&authFiles[path]){const [file,mime]=authFiles[path];res.writeHead(200,{'Content-Type':mime==='image/png'?mime:mime+'; charset=utf-8'});return res.end(await readFile(join(appRoot,'web',file)));}
       if(path==='/api/auth/login'&&method==='POST'){
         assert(!req.headers['sec-fetch-site']||['same-origin','none'].includes(req.headers['sec-fetch-site']),'不允许跨来源登录',403);
@@ -220,6 +223,7 @@ export async function createApp({ dataDir = process.env.GAL_STUDIO_DATA_DIR || j
         return res.end('export default '+source);
       }
       const pluginCatalog = () => plugins.describe(queue.jobs.values(), user.role === 'admin');
+      if(path==='/api/plugins/import'&&method==='POST'){assert(user.role==='admin','需要管理员权限',403);await plugins.importCommunityBundle(await jsonBody(req,32*1024*1024));return send(res,pluginCatalog());}
       if (path === '/api/plugins' && method === 'GET') return send(res, pluginCatalog());
       const pluginEnabledRoute = path.match(/^\/api\/plugins\/([a-z0-9-]+)\/enabled$/);
       if (pluginEnabledRoute && method === 'PUT') {

@@ -17,11 +17,11 @@
 </p>
 
 <p align="center">
-  <a href="https://galhub-catalog-601687902275.us-central1.run.app/community"><strong>&#127760; オンライン作品広場（8 作品を今すぐ試遊）</strong></a>
+  <a href="https://galhub-catalog-601687902275.us-central1.run.app/community"><strong>&#127760; オンライン広場＆プラグイン市場</strong></a>
   &nbsp;&bull;&nbsp;
   <a href="#videos"><strong>&#127916; 紹介・実録動画</strong></a>
   &nbsp;&bull;&nbsp;
-  <a href="#catalog"><strong>&#127918; ワンクリック試遊</strong></a>
+  <a href="#plugins"><strong>&#129513; プラグイン＆開発仕様</strong></a>
   &nbsp;&bull;&nbsp;
   <a href="#quick-start"><strong>&#128640; クイックスタート</strong></a>
   &nbsp;&bull;&nbsp;
@@ -32,17 +32,17 @@
 
 <p align="center">
   <code>Node.js &gt;= 22</code> &nbsp;
-  <code>556 / 556 テスト合格</code> &nbsp;
+  <code>563 / 563 テスト合格</code> &nbsp;
   <code>RTX 4070 Ti 12 GB 実測</code> &nbsp;
   <code>日中デュアルボイス</code> &nbsp;
   <code>13 種の内蔵 UI プリセット</code> &nbsp;
-  <code>4 種のミニゲームプラグイン</code> &nbsp;
+  <code>18 種の公式プラグイン</code> &nbsp;
   <code>単一 HTML オフライン出力</code>
 </p>
 
 ---
 
-> **インストール不要・GPU 不要で今すぐ体験：** **[オンライン作品広場](https://galhub-catalog-601687902275.us-central1.run.app/community)** を開けば、厳選 **8 作品** を PC／スマホのブラウザでそのまま試遊できます。リポジトリ内 [`examples/acg-showcase/`](examples/acg-showcase/) の `.html` をダブルクリックすれば完全オフラインでも動作します。
+> **インストール不要・GPU 不要で今すぐ体験：** 統合された **[オンライン作品広場＆プラグイン市場](https://galhub-catalog-601687902275.us-central1.run.app/community)**（[プラグイン市場へ &nearr;](https://galhub-catalog-601687902275.us-central1.run.app/community?tab=plugins)）で作品のブラウザ試遊や拡張パッケージの入手が可能。リポジトリ内 [`examples/acg-showcase/`](examples/acg-showcase/) の `.html` を開けば完全オフラインでも試遊できます（基本教材: [`examples/fog-radio/`](examples/fog-radio/)）。
 
 ---
 
@@ -210,15 +210,15 @@
     </td>
     <td width="50%" align="center">
       <img src="docs/social/media/feat-heart-draft.jpg" alt="『Enter を押す前の鼓動ドラフト』非公式同人長編事例" width="100%" />
-      <sub><strong>長編制作の実例</strong> &mdash; 『回车之前的心跳草稿』（非公式・非商用ファン作品／3 ルート・28 枠・日本語 96 ボイス）。</sub>
+      <sub><strong>長編制作の実例</strong> &mdash; 『回车之前的心跳草稿』（非公式・非商用ファン作品／3 ルート・28 枠・日本語 96 ボイス。タイトル画面に ZipZipPipe、上善无形、立ち絵調整および元ライセンス表記を保持）。</sub>
     </td>
   </tr>
 </table>
 
 ---
 
-### 6. &#127760; デュアルテーマ作品広場＆単一 HTML オフライン配布
-完成作は **1 ファイルの自己完結 `.html`**（デュアルボイス短編で `2.2&ndash;10.4 MB`、再生時 API 呼び出しゼロ）として書き出し可能。刷新された投稿広場は **Midnight Anime Theater（ダーク）**／**Pearl Artbook（ライト）** のワンクリック切替、サムネイルドック、カテゴリ絞り込み、アカウント・いいね・お気に入り、**共有 URL を維持したままの新版更新**、取り下げに対応しています。
+### 6. &#127760; 統合コミュニティ広場・プラグイン市場＆単一 HTML 配布
+完成作は **1 ファイルの自己完結 `.html`**（デュアルボイス短編で `2.2&ndash;10.4 MB`、再生時 API 呼び出しゼロ）として書き出し可能。デュアルテーマのコミュニティページ（**Midnight Anime Theater**／**Pearl Artbook**）で **作品広場** と **プラグイン市場**（`?tab=plugins`）を 1 ページに統合し、サムネイルドック、カテゴリ絞り込み、アカウント・いいね・お気に入り、**共有 URL を維持した新版更新**、作品／プラグイン一括投稿管理、取り下げに対応しています。
 
 <table>
   <tr>
@@ -248,31 +248,69 @@
 
 ---
 
-<a id="catalog"></a>
+<a id="plugins"></a>
 
-## &#127918; 試遊できるショーケース作品
+## &#129513; 内蔵・公式プラグイン＆カスタムプラグイン開発仕様
 
-### 新規制作・日中デュアルボイス 5 作品（リポジトリ同梱＋オンライン公開中）
+> 公開中の全ショーケース作品は **[オンライン作品広場](https://galhub-catalog-601687902275.us-central1.run.app/community)** からそのまま試遊できます（オフライン `.html` と再編集用 `.galgame` は [`examples/acg-showcase/`](examples/acg-showcase/) および [`examples/fog-radio/`](examples/fog-radio/) に収録）。同じページ上部の **[プラグイン市場](https://galhub-catalog-601687902275.us-central1.run.app/community?tab=plugins)** タブへ切り替えると、公式 `.galhub-plugin` の入手、カスタムプラグインのアップロード、GitHub リポジトリの投稿が行えます。
 
-全作品 [`examples/acg-showcase/`](examples/acg-showcase/) に**単一オフライン `.html`** と**再編集可能な `.galgame` パッケージ**を同梱。すべて日中字幕・音声のリアルタイム切替と個別 UI プリセットを備えています：
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/social/media/feat-plugin-market.jpg" alt="統合コミュニティ・プラグイン市場（公式パッケージ・内蔵モジュール・コミュニティ投稿・GitHub リンク対応）" width="100%" />
+      <sub><strong>統合プラグイン市場</strong> &mdash; 公式 SHA-256 パッケージ、内蔵バッジ、コミュニティ投稿 <code>.galhub-plugin</code>、GitHub 公開リポジトリを一覧表示。</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/social/media/feat-studio-plugins.jpg" alt="刷新されたスタジオのプラグイン管理画面（2 カラム表示・カテゴリ絞り込み・市場連携）" width="100%" />
+      <sub><strong>スタジオ・プラグイン管理</strong> &mdash; スキン連動の 2 カラム表示、カテゴリ／導入状態フィルタ、<code>/studio?tab=plugins</code> 連携、管理者による明示的な確認インポート。</sub>
+    </td>
+  </tr>
+</table>
 
-| # | タイトル | ジャンル・概要 | 音声 | UI プリセット＆プラグイン | オフライン／編集用 | オンライン試遊 |
-| :-: | --- | --- | --- | --- | --- | :-: |
-| 01 | **ポーション店閉店後：真実の薬、飲んでよね** <br /><sub>《魔药店打烊后：请负责喝下这瓶真话水》</sub> | 異世界ラブコメ &middot; **事前キャラ設定ゼロ**全工程実録（ツンデレエルフ店長フレイヤ &times; 小悪魔サキュバス見習いリリス、2 結末） | `zh/ja` <br /><sub>中 9 + 日 9</sub> | `velvet-gilt` <br /><sub>`/meta` RGBA 濡れ差分</sub> | [HTML (`10.37 MB`)](examples/acg-showcase/potion-after-hours/potion-after-hours.html) <br />[`.galgame` (`30.69 MB`)](examples/acg-showcase/potion-after-hours/potion-after-hours.galgame) | [**試遊する &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/1c1abcf41b0683a34776d04e24ad6d60) |
-| 02 | **閉店後の九分間** <br /><sub>《打烊后九分钟》</sub> | 豪雨・停電のレコードバー &middot; クールなお姉さん店長シラとのギャップ萌え恋愛（2 結末） | `zh/ja` <br /><sub>中 4 + 日 4</sub> | `soft-romance` <br /><sub>`signal-calibration@1.1`</sub> | [HTML (`2.71 MB`)](examples/acg-showcase/nine-minutes/nine-minutes.html) <br />[`.galgame` (`1.90 MB`)](examples/acg-showcase/nine-minutes/nine-minutes.galgame) | [**試遊する &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/e9410b9977a290c74c386beb35217c93) |
-| 03 | **緋色の禁令：23:59** <br /><sub>《绯色禁令：23:59》</sub> | 乙女サスペンス &middot; 最上階書斎での 60 秒間捜査と冷徹な上司ルシアンとの共犯結末 | `zh/ja` <br /><sub>中 3 + 日 3</sub> | `ink-noir` <br /><sub>`investigation-puzzle@1.1`</sub> | [HTML (`2.21 MB`)](examples/acg-showcase/crimson-protocol/crimson-protocol.html) <br />[`.galgame` (`1.57 MB`)](examples/acg-showcase/crimson-protocol/crimson-protocol.galgame) | [**試遊する &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/d27907f05c985dfd8c7d5fb297cc434a) |
-| 04 | **ネオン夜勤：ときめき営業中** <br /><sub>《霓虹夜班：心动营业中》</sub> | ナラティブ RPG &middot; うさ耳看板娘・星野ミミと 3 夜のサイバースイーツ店シフト経営 | `zh/ja` <br /><sub>中 4 + 日 4</sub> | `sugar-ribbon`（明） <br /><sub>`light-slg@1.1`</sub> | [HTML (`2.75 MB`)](examples/acg-showcase/neon-shift/neon-shift.html) <br />[`.galgame` (`1.98 MB`)](examples/acg-showcase/neon-shift/neon-shift.galgame) | [**試遊する &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/40d7cd3153a1bbf7691f0b609c0be718) |
-| 05 | **星軌防衛線：零時の誓い** <br /><sub>《星轨防线：零点誓约》</sub> | SF インタラクティブ作品 &middot; 司令官アカヤと 3 ターン AP 制の軌道艦橋防衛戦 | `zh/ja` <br /><sub>中 4 + 日 4</sub> | `graphite-slate` <br /><sub>`turn-holdout@1.1`</sub> | [HTML (`2.51 MB`)](examples/acg-showcase/starrail-holdout/starrail-holdout.html) <br />[`.galgame` (`1.86 MB`)](examples/acg-showcase/starrail-holdout/starrail-holdout.galgame) | [**試遊する &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/d41070e397b3b695c3f40c517373fc58) |
+### 公式プラグイン一覧（全 `18` 種 &middot; `Engine API v1`）
 
-### 広場に継続公開中の高完成度作品
+#### 同梱オプションプラグイン（`resources/plugins/`、`7` 種 &mdash; デスクトップ版内蔵・ワンクリック有効化）
 
-| # | タイトル | 概要・クレジット | サイズ | オンライン試遊 |
-| :-: | --- | --- | :-: | :-: |
-| 06 | **回车之前的心跳草稿** <sub>（Enter を押す前の鼓動ドラフト）</sub> | 長編ベンチマーク：3 ルート・28 枠・日本語 96 ボイス。**非公式・非商用ファン作品**（タイトル画面に ZipZipPipe、上善无形、立ち絵調整および元ライセンス表記を保持）。 | `29.14 MB` | [**試遊する &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/24679d372810c91fe8da450cb07b79c7) |
-| 07 | **壶中问道** <sub>（壺中問道）</sub> | キャラ一貫性シネマティック短編 &middot; 6 シーン・中国語 12 ボイス・2 結末 | `21.74 MB` | [**試遊する &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/1a2d76b81103f6d0a67843763d612b04) |
-| 08 | **今晚不用看时间** <sub>（今夜は時計を見なくていい）</sub> | 『賢者の贈り物』現代翻案 &middot; 6 シーン・中国語 14 ボイス | `23.75 MB` | [**試遊する &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/b500e91139619ce0341e80d0f8041cb0) |
+| プラグイン ID | 版 | カテゴリ | Capability | 概要 |
+| --- | :-: | --- | --- | --- |
+| `signal-calibration` | `1.1.0` | ミニゲーム | `gameplay.calibration` | 進行・アクション調律（`gameplay/v1`＋8 スキン） |
+| `investigation-puzzle` | `1.1.0` | ミニゲーム | `gameplay.investigation` | 見取り図ホットスポット調査＆証拠合成（`gameplay/v1`＋8 スキン） |
+| `light-slg` | `1.1.0` | ミニゲーム | `gameplay.light-slg` | 複数ターンの資源／シフト経営（`gameplay/v1`＋8 スキン） |
+| `turn-holdout` | `1.1.0` | ミニゲーム | `gameplay.holdout` | AP 配分のターン制防衛バトル（`gameplay/v1`＋8 スキン） |
+| `image-refinery` | `1.0.0` | 素材処理 | `asset.image-edit` | 切り抜き／自動選択／投げ縄 PNG 補正（*公式ビルド限定*） |
+| `media-trim` | `1.0.0` | 素材処理 | `asset.media-trim` | 音声・動画の試聴トリミング（WAV / MP4 出力、*公式ビルド限定*） |
+| `native-portrait-crop` | `1.0.0` | 素材処理 | `portrait.crop` | キャラ制作画面での立ち絵・アイコン切り出し |
 
-> **基本チュートリアル教材：** [`examples/fog-radio/`](examples/fog-radio/)（『霧頻来信 / Fog Radio』）に Apache-2.0 の最小 2 結末サンプル・JSON 脚本・固定 ComfyUI ワークフロー（`dawn.api.json`）を収録。
+#### 公式ダウンロード拡張（`extensions/`、`11` 種の `.galhub-plugin` を市場で配布）
+
+| カテゴリ | プラグイン（`id@version` &rarr; 機能） |
+| --- | --- |
+| **制作支援（`3`）** | `studio-assistant@1.0.1`（`studio.assistant`）、`prompt-enhancer@1.0.0`（`prompt.enhance`）、`live2d-studio@1.0.0`（`live2d.author`、`face_mesh/` 同梱） |
+| **外部メディア API（`8`）** | `openai-media@1.0.0`（画像／音声）、`gemini-media@1.0.0`（画像）、`novelai@1.0.0`（画像／残高）、`elevenlabs@1.0.0`（音声／SFX／BGM）、`fal@1.0.0`（キュー）、`replicate@1.0.0`（キュー）、`runway@1.0.0`（動画）、`custom-media@1.0.0`（カスタム HTTP） |
+
+### カスタムプラグイン制作・公開仕様
+
+詳細仕様は **[`docs/PLUGIN-AUTHORING.md`](docs/PLUGIN-AUTHORING.md)**（EN / ZH）を参照してください。`.galhub-plugin` は **UTF-8 JSON**（最大 `32 MiB`、ファイル名 `<id>-<version>.galhub-plugin`）です：
+
+```json
+{
+  "manifest": {
+    "id": "my-custom-plugin",
+    "name": "My Custom Plugin",
+    "version": "1.0.0",
+    "engineApiVersion": 1,
+    "description": "プラグインの機能概要。",
+    "platforms": ["*"],
+    "capabilities": [{ "id": "authoring.my-custom", "name": "カスタム機能" }]
+  },
+  "source": "export function activate(host) {\n  return {};\n}\n",
+  "assets": {}
+}
+```
+
+- **2 種類の形式**：標準 ES モジュール拡張（`export function activate(host)` をエクスポート、オフライン構文検証）**または**宣言型ミニゲーム（`format: "gameplay/v1"`、`<= 256 KiB`・`export default function <識別子>(` 開始・`</script` 禁止の `playerSource` / `assets["player.mjs"]`）。`node scripts/package-plugins.mjs ./dist/plugins` でローカル梱包可能。
+- **2 通りの公開ルート**（`?tab=plugins` &rarr; **发布插件**）：① **`.galhub-plugin` の直接アップロード**（マニフェスト自動解析、サーバー側で SHA-256 と構文を再検証し `registry/plugins.json` へ独立保存）、② 公開 **`https://github.com/<owner>/<repo>`** リンクの登録（任意のリリースタグ／ライセンス、サーバー側 SSRF 取得なし）。同一 ID での新版更新・取り下げに対応。
+- **セキュリティ境界**：サードパーティ製プラグインは公式 18 ID、`asset-processor/v1`、予約 Capability（`studio.assistant` / `prompt.enhance` / `live2d.author` / `portrait.crop` / `asset.*`）を使用できません。スタジオへの導入（`POST /api/plugins/import`）は**管理者専用**かつ明示的な信頼チェックが必須で、`/studio?tab=plugins` からの送信時に**自動実行されることはありません**。公式パッケージは SHA-256 検証付きの `PUT /api/plugins/:id` を経由します。
 
 ---
 
@@ -292,7 +330,7 @@ npm install
 npm start          # 制作スタジオ起動（既定: http://127.0.0.1:4310）
 ```
 
-**隔離されたローカル投稿練習広場**を起動（デュアルボイス 5 作品＋『霧頻来信』を事前登録、終了時に一時データを自動消去）：
+**隔離されたローカル投稿練習広場＆プラグイン市場**を起動（ショーケース作品と全 18 種の公式プラグインを事前登録、終了時に一時データを自動消去）：
 
 ```bash
 node scripts/community-practice.mjs
@@ -302,7 +340,7 @@ node scripts/community-practice.mjs
 
 ```bash
 npm run check      # オフライン契約・プロンプト検証
-npm test           # Node 標準テストランナー（556 件）
+npm test           # Node 標準テストランナー（563 件）
 ```
 
 既存プロジェクトを保護した隔離コピーで対話検証する場合：
@@ -330,7 +368,7 @@ node scripts/preview-copy.mjs 14320 .data-e2e --settings-from .data-e2e
 
 > **本リポジトリは継続開発中のコミュニティ・プレビュー版です。** 自動テスト件数をもって商用 GA 品質を保証するものではありません。日付別の詳細な検証ログは [docs/STATUS.md](docs/STATUS.md) に記録しています。
 
-- **自動テスト**：`npm run check` 合格、`npm test` **556 / 556 合格**（失敗 `0`・スキップ `0`、`14.98 秒`）。
+- **自動テスト**：`npm run check` 合格、`npm test` **563 / 563 合格**（失敗 `0`・スキップ `0`）。
 - **UI／アクセシビリティ**：`auditGalgameUIDesign` **5 / 5（問題 0 件）**、軽ゲームプラグイン `v1.1.0` コントラスト監査 **70 / 70 WCAG AA 合格**（`5.42:1`&ndash;`17.4:1`）。
 - **12 GB VRAM 実録ログ**（『ポーション店閉店後』、`RTX 4070 Ti 12 GB` / `ComfyUI 0.47.0` / `pi / gemini-3.8-flash`）：画像・音声・効果音 **23 / 23 ジョブ成功**。ローカル未導入の `builtin-minimax-music3` 重みに伴う既定 BGM 4 件は `HTTP 400` として正直に記録（黙殺・代替せず、最終パッケージ化時にオリジナル `YuE2` インスト BGM を明示適用）。
 - **実録中に修正した実バグ**：言語／スタイルポップオーバー再描画時のクリックバブリング誤進行（`web/published-game.mjs`）、没入モード選択肢の顔被り（`web/immersive.css`）、プリセット 11 ボタン HUD 使用時のフローティング `#lang-toggle` 連動。

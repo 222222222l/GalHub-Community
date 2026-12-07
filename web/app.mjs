@@ -190,7 +190,7 @@ window.addEventListener('workshop-plugins-changed', event => {
   void pluginBootstrapRefresh.catch(error => toast('工坊入口更新失败：'+error.message,true));
 });
 function managePlugins(options = {}) {
-  return openPluginManager({api,openModal,...options,panelEntries:pluginPanelEntries,onPromptSetting:rememberPromptEnhancerSetting,onWorkshop:S.project && S.boot?.access?.role === 'admin' ? () => {
+  return openPluginManager({api,openModal,...options,onOpenMarket:()=>openStudioCommunity({tab:'plugins',onPluginImport:pendingImport=>managePlugins({...options,pendingImport})}),panelEntries:pluginPanelEntries,onPromptSetting:rememberPromptEnhancerSetting,onWorkshop:S.project && S.boot?.access?.role === 'admin' ? () => {
     closeModal();
     if (S.mode === 'live') document.querySelector('[data-mode="create"]')?.click();
     if (S.pane !== 'workflows') document.querySelector('.rail [data-pane="workflows"]')?.click();
@@ -1022,7 +1022,7 @@ on('sound-button', () => { if(S.mode==='replay'){runtimeActions(normalizeGameUI(
 on('fullscreen-button', () => document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen());
 on('quicksave-button', () => { localStorage.setItem('gal-save-' + S.project.id, JSON.stringify({ sessionId: S.sessionId, index: S.index, line: S.line })); renderSaveStatus();toast($('quicksave-button').dataset.unsaved==='true'?'播放位置已保存；工程仍有未保存更改，请点击“一键保存所有改动”。':'播放位置已保存'); });
 on('quickload-button', () => { stopAutoplay(); const value = JSON.parse(localStorage.getItem('gal-save-' + S.project.id) || 'null'); if (!value || !S.project.sessions.find(s => s.id === value.sessionId)?.frames[value.index]?.scene.lines[value.line]) throw new Error('没有有效的保存位置'); S.sessionId = value.sessionId; S.index = value.index; S.line = value.line; S.mode = 'replay'; render(); });
-on('studio-community-button',()=>openStudioCommunity());
+on('studio-community-button',()=>openStudioCommunity({onPluginImport:pendingImport=>managePlugins({pendingImport})}));
 on('export-button', async () => {
   if(!S.project)throw Error('工程正在加载，请稍后再导出');
   if(editingContent().target==='source')return textWorkspace.webgal.publish();

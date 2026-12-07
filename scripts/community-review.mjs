@@ -1,6 +1,8 @@
 import {readFile,stat,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
+import {collectOfficialPluginSpecs} from './package-plugins.mjs';
+import {bundleLimit} from '../server/plugin-bundle.mjs';
 import {communityEndpoint} from '../server/community.mjs';
 import {pilotApi,uploadGame} from '../server/community-publish.mjs';
 
@@ -19,6 +21,38 @@ async function main(){
     const response=await fetch(new URL(path,base),{method,body,headers:{...headers,'X-GalHub-Invite':invite},redirect:'error',signal:AbortSignal.timeout(105000)});
     if(!response.ok)throw Error((await response.json().catch(()=>({}))).error||'请求失败（HTTP '+response.status+'）');
     return response;
+  }
+  const pluginReview='/v1/plugin-review';
+  async function stagePlugin(spec,bytes){
+    const author=process.env.GALHUB_COMMUNITY_AUTHOR_KEY||config.author;
+    if(!author)throw Error('缺少作者凭据');
+    const data=bytes?{...spec,size:bytes.length,sha256:sha(bytes)}:spec;
+    const submission=await(await call('/v1/plugin-editions',{method:'POST',invite:author,headers:{'X-GalHub-Reviewer':reviewer,'Content-Type':'application/json'},body:JSON.stringify(data)})).json();
+    if(!bytes)return submission;
+    const put=await fetch(submission.uploadUrl,{method:'PUT',headers:{'Content-Type':'application/octet-stream'},redirect:'error',body:bytes,signal:AbortSignal.timeout(180000)});
+    if(!put.ok)throw Error('插件上传失败（HTTP '+put.status+'）');
+    return (await call(`/v1/plugin-submissions/${submission.id}/${submission.version}/finish`,{method:'POST',invite:author})).json();
+  }
+  if(action==='plugin-list'){console.table((await(await call(pluginReview)).json()).items.map(({id,version,pluginId,pluginVersion,title})=>({id,version,pluginId,pluginVersion,title})));return;}
+  if(action==='plugin-stage'){
+    const spec=JSON.parse(await readFile(id,'utf8'));let bytes;
+    if(spec.sourceKind==='package'){if(!version||(await stat(version)).size>bundleLimit)throw Error('请选择不超过 32 MiB 的插件包');bytes=await readFile(version);}
+    const item=await stagePlugin(spec,bytes);console.log(item.id,item.version,item.status);return;
+  }
+  if(action==='plugin-seed-official'){
+    const known=new Map();let cursor='';do{const page=await(await call('/v1/plugins?official=1&limit=48&cursor='+encodeURIComponent(cursor))).json();for(const item of page.plugins)known.set(item.pluginId,item);cursor=page.nextCursor;}while(cursor);
+    for(const {bundle,...spec} of await collectOfficialPluginSpecs()){
+      const existing=known.get(spec.pluginId);if(!process.argv.includes('--force')&&existing?.pluginVersion===spec.pluginVersion&&existing.sourceKind===spec.sourceKind&&(!bundle||existing.sha256===spec.sha256))continue;
+      const item=await stagePlugin({...spec,pluginEntryId:existing?.id},bundle);
+      if(process.argv.includes('--approve'))await call(`${pluginReview}/${item.id}/${item.version}/approve`,{method:'POST'});
+      console.log(spec.pluginId,item.id,item.version);
+    }return;
+  }
+  if(['plugin-approve','plugin-withdraw','plugin-download'].includes(action)){
+    if(![id,version].every(value=>/^[a-f0-9]{32}$/.test(value)))throw Error('插件及版本编号无效');
+    const download=action==='plugin-download';if(download&&!file)throw Error('缺少输出路径');
+    const response=await call(`${pluginReview}/${id}/${version}/${action.slice(7)}`,{method:download?'GET':'POST'});
+    if(download)await writeFile(file,Buffer.from(await response.arrayBuffer()),{flag:'wx'});else console.log((await response.json()).status);return;
   }
   if(action==='list'){
     const {items}=await(await call('/v1/review')).json();

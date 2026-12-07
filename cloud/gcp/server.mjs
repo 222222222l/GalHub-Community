@@ -5,6 +5,7 @@ import {accountService} from './accounts.mjs';
 import {mailTransport} from './email.mjs';
 import {readFile} from 'node:fs/promises';
 import {createCatalog,digest} from './catalog.mjs';
+import {createPluginCatalog} from './plugin-catalog.mjs';
 import {googleStorage,Fault,requireValue} from './storage.mjs';
 
 const assets=new Map(Object.entries({
@@ -13,6 +14,7 @@ const assets=new Map(Object.entries({
   '/community-account.mjs':['community-account.mjs','text/javascript'],
   '/community-password.mjs':['community-password.mjs','text/javascript'],
   '/community-upload.mjs':['community-upload.mjs','text/javascript'],
+  '/community-plugin-upload.mjs':['community-plugin-upload.mjs','text/javascript'],
   '/brand-icon.png':['brand-icon.png','image/png'], '/favicon.svg':['favicon.svg','image/svg+xml']
 }));
 const frameBridge=await readFile(new URL('./frame-storage.js',import.meta.url),'utf8');
@@ -35,12 +37,13 @@ async function* withFrameBridge(source){
 }
 async function body(req) {
   let size=0;const chunks=[];
-  for await(const chunk of req){size+=chunk.length;requireValue(size<=8192,413,'请求太大');chunks.push(chunk);}
+  for await(const chunk of req){size+=chunk.length;requireValue(size<=16384,413,'请求太大');chunks.push(chunk);}
   try {return JSON.parse(Buffer.concat(chunks));} catch {throw new Fault(400,'无效 JSON');}
 }
 export function cloudService({mode,bucket,storage=googleStorage(bucket),accountStore,deliverMail,playOrigin,creators='',reviewHash='',webRoot=new URL('./public/',import.meta.url)}) {
   const accounts=accountStore&&accountService(accountStore,deliverMail);
   const catalog=createCatalog(storage,playOrigin);
+  const plugins=createPluginCatalog(storage);
   const owners=new Map(creators.split(',').filter(Boolean).map(entry=>{const [name,hash]=entry.split(':');return [hash,name];}));
   return createServer(async(req,res)=>{
     function send(status,type,data,extra={}) {
@@ -78,6 +81,23 @@ export function cloudService({mode,bucket,storage=googleStorage(bucket),accountS
           return send(200,type+(type.startsWith('text/')?'; charset=utf-8':''),await readFile(new URL(file,webRoot)));
         }
         if(method==='GET' && ['/v1/games','/api/community/games'].includes(p))return json(await catalog.browse(url.searchParams));
+        if(method==='GET'&&['/v1/plugins','/api/community/plugins'].includes(p))return json(await plugins.browse(url.searchParams));
+        const downloadRoute=p.match(/^\/(v1\/plugins|api\/community\/plugins|v1\/plugin-review)\/([a-f0-9]{32})(?:\/([a-f0-9]{32}))?\/download$/);
+        if(method==='GET'&&downloadRoute){const [,scope,id,version]=downloadRoute,review=scope==='v1/plugin-review';if(review)reviewer();
+          const item=await plugins.download(id,version,review);return await sendEdition(item.key,item.generation,'application/octet-stream',{'Content-Disposition':`attachment; filename="${item.filename}"`,'Content-Security-Policy':"sandbox; default-src 'none'"});}
+        if(method==='POST'&&p==='/v1/plugin-editions'){const author=await owner();reviewer(digest(String(req.headers['x-galhub-reviewer']||'')));const input=await body(req);return json(await plugins.begin(author,input,{official:input?.official===true}),201);}
+        if(method==='GET'&&p==='/v1/plugin-review'){reviewer();return json(await plugins.pending());}
+        const pluginAction=p.match(/^\/v1\/(plugin-submissions|plugin-review)\/([a-f0-9]{32})\/([a-f0-9]{32})\/(approve|withdraw|finish)$/);
+        if(method==='POST'&&pluginAction){const [,scope,id,version,action]=pluginAction;if(scope==='plugin-review'&&action!=='finish'){reviewer();return json(await plugins.change(id,version,action));}if(scope==='plugin-submissions'&&action==='finish')return json(await plugins.finish(id,version,await owner()));}
+        const pluginAccount=p.match(/^\/v1\/account\/(pluginSubmissions|uploadPlugin|finishPluginUpload|withdrawPlugin)$/);
+        if(pluginAccount){requireValue(accounts,401,'请先登录');const {user}=await accounts.account(req,res,'me');requireValue(user,401,'请先登录');
+          requireValue(req.headers['x-galhub-request']==='account',403,'请求来源无效');requireValue(req.headers['x-galhub-account']===user.id,409,'账号已切换');
+          const author='member-'+user.id,action=pluginAccount[1];if(action==='pluginSubmissions'){requireValue(method==='GET',405,'无效请求方式');return json(await plugins.byOwner(author));}
+          requireValue(method==='POST'&&/^application\/json\b/i.test(req.headers['content-type']||''),403,'请求来源无效');const origin=req.headers.origin;
+          if(origin)requireValue(URL.canParse(origin)&&new URL(origin).origin===origin&&new URL(origin).host===req.headers.host,403,'请求来源无效');
+          const input=await body(req);if(action==='uploadPlugin')return json(await plugins.begin(author,{...input,authorName:user.nickname},{origin}),201);
+          requireValue([input?.id,input?.version].every(v=>typeof v==='string'&&/^[a-f0-9]{32}$/.test(v)),400,'投稿编号无效');
+          return json(action==='finishPluginUpload'?await plugins.finish(input.id,input.version,author):await plugins.change(input.id,input.version,'withdraw',author));}
         const accountRoute=p.match(/^\/v1\/account\/(me|register|requestActivation|requestBinding|bind|requestReset|emailPassword|login|recover|logout|password|profile|setup|enable|like|favorite|credential|submissions|upload|finishUpload|withdraw)$/);
         if(accountRoute&&accounts){
           const action=accountRoute[1];

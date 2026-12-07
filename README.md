@@ -17,11 +17,11 @@
 </p>
 
 <p align="center">
-  <a href="https://galhub-catalog-601687902275.us-central1.run.app/community"><strong>&#127760; Live Community Plaza (8 Playable Works)</strong></a>
+  <a href="https://galhub-catalog-601687902275.us-central1.run.app/community"><strong>&#127760; Live Plaza &amp; Plugin Market</strong></a>
   &nbsp;&bull;&nbsp;
   <a href="#videos"><strong>&#127916; Watch Demo Videos</strong></a>
   &nbsp;&bull;&nbsp;
-  <a href="#catalog"><strong>&#127918; Play in 1 Click</strong></a>
+  <a href="#plugins"><strong>&#129513; Plugins &amp; Spec</strong></a>
   &nbsp;&bull;&nbsp;
   <a href="#quick-start"><strong>&#128640; Quick Start</strong></a>
   &nbsp;&bull;&nbsp;
@@ -32,17 +32,17 @@
 
 <p align="center">
   <code>Node.js &gt;= 22</code> &nbsp;
-  <code>556 / 556 Tests Passing</code> &nbsp;
+  <code>563 / 563 Tests Passing</code> &nbsp;
   <code>RTX 4070 Ti 12 GB Verified</code> &nbsp;
   <code>CN / JP Dual Audio</code> &nbsp;
   <code>13 Built-in UI Presets</code> &nbsp;
-  <code>4 Gameplay Plugins</code> &nbsp;
+  <code>18 Official Plugins</code> &nbsp;
   <code>Offline .html Export</code>
 </p>
 
 ---
 
-> **Try it right now with zero install and zero GPU:** Open the **[Live Community Plaza](https://galhub-catalog-601687902275.us-central1.run.app/community)** to play all **8 curated works** directly in your browser (desktop &amp; mobile), or double-click any exported `.html` inside [`examples/acg-showcase/`](examples/acg-showcase/) completely offline.
+> **Try it right now with zero install and zero GPU:** Browse &amp; play curated works or download official/community plugins on the unified **[Live Community Plaza &amp; Plugin Market](https://galhub-catalog-601687902275.us-central1.run.app/community)** ([Plugin Market &nearr;](https://galhub-catalog-601687902275.us-central1.run.app/community?tab=plugins)), or double-click any offline `.html` inside [`examples/acg-showcase/`](examples/acg-showcase/) (classic starter: [`examples/fog-radio/`](examples/fog-radio/)).
 
 ---
 
@@ -210,15 +210,15 @@ Rewind to any turn in Immersive Mode to fork a new timeline, or switch to the vi
     </td>
     <td width="50%" align="center">
       <img src="docs/social/media/feat-heart-draft.jpg" alt="Heartbeat Draft Before Enter unofficial fan visual novel showcase" width="100%" />
-      <sub><strong>Long-Form Proof</strong> &mdash; <em>Heartbeat Draft Before Enter</em> (unofficial non-commercial fan work; 3 routes, 28 shot slots, 96 JP voices).</sub>
+      <sub><strong>Long-Form Proof</strong> &mdash; <em>Heartbeat Draft Before Enter</em> (unofficial, non-commercial fan work; 3 routes, 28 shot slots, 96 JP voices &mdash; title credits preserve ZipZipPipe, 上善无形, portrait edits &amp; original license links).</sub>
     </td>
   </tr>
 </table>
 
 ---
 
-### 6. &#127760; Dual-Theme Community Plaza &amp; Single-File Offline Distribution
-Publish finished games as **one self-contained `.html` file** (`2.2&ndash;10.4 MB` for dual-voice shorts; zero runtime API calls; works on phones and airplanes). The redesigned plaza features **Midnight Anime Theater** (dark) &amp; **Pearl Artbook** (light) themes, hero thumbnail dock, genre filters, search, accounts, likes, bookmarks, **versioned updates that preserve the original share URL**, and one-click withdraw.
+### 6. &#127760; Unified Community Plaza, Plugin Market &amp; Offline Distribution
+Publish finished games as **one self-contained `.html` file** (`2.2&ndash;10.4 MB` for dual-voice shorts; zero runtime API calls; works offline on desktop &amp; mobile). The dual-theme community hub (**Midnight Anime Theater** dark &amp; **Pearl Artbook** light) combines **Works Plaza** and **Plugin Market** (`?tab=plugins`) in one page &mdash; with hero thumbnail dock, genre/category filters, search, accounts, likes, bookmarks, **versioned updates keeping the original URL**, unified submission tracking, and one-click withdraw.
 
 <table>
   <tr>
@@ -248,31 +248,69 @@ Publish finished games as **one self-contained `.html` file** (`2.2&ndash;10.4 M
 
 ---
 
-<a id="catalog"></a>
+<a id="plugins"></a>
 
-## &#127918; Playable Showcase Catalog
+## &#129513; Built-in Plugins, Unified Plugin Market &amp; Authoring Spec
 
-### Newly Produced CN / JP Dual-Voice Showcases (Included in Repo + Live Online)
+> Browse all playable showcases directly on the **[Live Community Plaza](https://galhub-catalog-601687902275.us-central1.run.app/community)** (offline `.html` &amp; editable `.galgame` files live in [`examples/acg-showcase/`](examples/acg-showcase/) and [`examples/fog-radio/`](examples/fog-radio/)). Switch to the **[Plugin Market](https://galhub-catalog-601687902275.us-central1.run.app/community?tab=plugins)** tab on the exact same page to download official `.galhub-plugin` bundles, upload custom plugins, or submit open-source GitHub repositories.
 
-Every title below ships in `examples/acg-showcase/` as **both** a standalone offline `.html` and an editable `.galgame` project package, with live **`CN/CN` &middot; `CN/JP` &middot; `JP/JP`** switching and a distinct built-in UI preset:
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/social/media/feat-plugin-market.jpg" alt="Unified Community Plugin Market supporting official packages, built-in plugins, community .galhub-plugin uploads, and GitHub links" width="100%" />
+      <sub><strong>Unified Community Plugin Market</strong> &mdash; Official SHA-256 packages, built-in badges, community <code>.galhub-plugin</code> uploads &amp; GitHub repository entries side by side.</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/social/media/feat-studio-plugins.jpg" alt="Redesigned Studio Workspace Plugin Manager with category filters, search, local import drawer, and one-click market bridge" width="100%" />
+      <sub><strong>Studio Plugin Manager</strong> &mdash; Skin-aware 2-column grid, live category/status filters, one-click link to <code>/studio?tab=plugins</code> &amp; explicit admin import confirmation.</sub>
+    </td>
+  </tr>
+</table>
 
-| # | Title | Genre &amp; Premise | Audio | UI Preset &amp; Plugin | Offline / Package | Play Online |
-| :-: | --- | --- | --- | --- | --- | :-: |
-| 01 | **Potion Shop After Hours** <br /><sub>《魔药店打烊后：请负责喝下这瓶真话水》</sub> | Fantasy rom-com recorded live from **0 preset characters** (tsundere elf alchemist Freya &times; playful succubus apprentice Lilith, 2 endings) | `zh/ja` <br /><sub>9 CN + 9 JP</sub> | `velvet-gilt` <br /><sub>`/meta` RGBA wet diff</sub> | [HTML (`10.37 MB`)](examples/acg-showcase/potion-after-hours/potion-after-hours.html) <br />[`.galgame` (`30.69 MB`)](examples/acg-showcase/potion-after-hours/potion-after-hours.galgame) | [**Play &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/1c1abcf41b0683a34776d04e24ad6d60) |
-| 02 | **Nine Minutes After Closing** <br /><sub>《打烊后九分钟》</sub> | Rainy-night blackout vinyl bar &middot; gap-moe older-sister manager Shira &amp; dual endings | `zh/ja` <br /><sub>4 CN + 4 JP</sub> | `soft-romance` <br /><sub>`signal-calibration@1.1`</sub> | [HTML (`2.71 MB`)](examples/acg-showcase/nine-minutes/nine-minutes.html) <br />[`.galgame` (`1.90 MB`)](examples/acg-showcase/nine-minutes/nine-minutes.galgame) | [**Play &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/e9410b9977a290c74c386beb35217c93) |
-| 03 | **Crimson Protocol: 23:59** <br /><sub>《绯色禁令：23:59》</sub> | Otome mystery &middot; 60-second penthouse study investigation with stoic executive Lucien | `zh/ja` <br /><sub>3 CN + 3 JP</sub> | `ink-noir` <br /><sub>`investigation-puzzle@1.1`</sub> | [HTML (`2.21 MB`)](examples/acg-showcase/crimson-protocol/crimson-protocol.html) <br />[`.galgame` (`1.57 MB`)](examples/acg-showcase/crimson-protocol/crimson-protocol.galgame) | [**Play &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/d27907f05c985dfd8c7d5fb297cc434a) |
-| 04 | **Neon Night Shift** <br /><sub>《霓虹夜班：心动营业中》</sub> | Narrative RPG &middot; 3-night cyber dessert parlor shift management with bunny-ear mascot Mimi | `zh/ja` <br /><sub>4 CN + 4 JP</sub> | `sugar-ribbon` (Light) <br /><sub>`light-slg@1.1`</sub> | [HTML (`2.75 MB`)](examples/acg-showcase/neon-shift/neon-shift.html) <br />[`.galgame` (`1.98 MB`)](examples/acg-showcase/neon-shift/neon-shift.galgame) | [**Play &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/40d7cd3153a1bbf7691f0b609c0be718) |
-| 05 | **Starrail Holdout: Zero-Hour Oath** <br /><sub>《星轨防线：零点誓约》</sub> | Sci-fi interactive film &middot; 3-turn orbital bridge defense beside Commander Akaya | `zh/ja` <br /><sub>4 CN + 4 JP</sub> | `graphite-slate` <br /><sub>`turn-holdout@1.1`</sub> | [HTML (`2.51 MB`)](examples/acg-showcase/starrail-holdout/starrail-holdout.html) <br />[`.galgame` (`1.86 MB`)](examples/acg-showcase/starrail-holdout/starrail-holdout.galgame) | [**Play &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/d41070e397b3b695c3f40c517373fc58) |
+### Official Plugin Ecosystem (`18` Plugins · `Engine API v1`)
 
-### Also Live on the Community Plaza (Retained High-Completion Works)
+#### Bundled Optional Plugins (`resources/plugins/`, `7` plugins &mdash; ship with Studio, toggle in 1 click)
 
-| # | Title | Notes &amp; Attribution | Size | Play Online |
-| :-: | --- | --- | :-: | :-: |
-| 06 | **Heartbeat Draft Before Enter** <sub>《回车之前的心跳草稿》</sub> | Long-form benchmark: 3 routes, 28 shot slots, 96 JP voice lines. **Unofficial, non-commercial fan work** &mdash; title credits preserve ZipZipPipe, 上善无形, portrait edits &amp; original license links. | `29.14 MB` | [**Play &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/24679d372810c91fe8da450cb07b79c7) |
-| 07 | **Dao in the Gourd** <sub>《壶中问道》</sub> | Character-consistent cinematic short &middot; 6 shots, 12 Mandarin lines, dual endings | `21.74 MB` | [**Play &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/1a2d76b81103f6d0a67843763d612b04) |
-| 08 | **No Need to Watch the Clock Tonight** <sub>《今晚不用看时间》</sub> | Modern adaptation of *The Gift of the Magi* &middot; 6 cinematic shots, 14 Mandarin lines | `23.75 MB` | [**Play &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/b500e91139619ce0341e80d0f8041cb0) |
+| Plugin ID | Ver | Category | Capability | What It Does |
+| --- | :-: | --- | --- | --- |
+| `signal-calibration` | `1.1.0` | Gameplay | `gameplay.calibration` | Progress &amp; action tuning minigame (`gameplay/v1` + 8 skins) |
+| `investigation-puzzle` | `1.1.0` | Gameplay | `gameplay.investigation` | Interactive floorplan hotspots &amp; clue synthesis (`gameplay/v1` + 8 skins) |
+| `light-slg` | `1.1.0` | Gameplay | `gameplay.light-slg` | Multi-round resource / shift scheduling (`gameplay/v1` + 8 skins) |
+| `turn-holdout` | `1.1.0` | Gameplay | `gameplay.holdout` | Turn-based AP squad holdout (`gameplay/v1` + 8 skins) |
+| `image-refinery` | `1.0.0` | Asset | `asset.image-edit` | Crop / magic wand / lasso PNG editor *(trusted release-only)* |
+| `media-trim` | `1.0.0` | Asset | `asset.media-trim` | Audio / video preview clipper saving WAV / MP4 *(trusted release-only)* |
+| `native-portrait-crop` | `1.0.0` | Asset | `portrait.crop` | Native portrait &amp; avatar crop frame inside Character Studio |
 
-> **Classic Teaching Sample:** [`examples/fog-radio/`](examples/fog-radio/) (*Fog Radio / 《雾频来信》*) provides a minimal 2-ending Apache-2.0 starter project, JSON script, and fixed ComfyUI workflow (`dawn.api.json`).
+#### Optional Downloadable Extensions (`extensions/`, `11` `.galhub-plugin` packages on Plugin Market)
+
+| Category | Plugins (`id@version` &rarr; capabilities) |
+| --- | --- |
+| **Authoring (`3`)** | `studio-assistant@1.0.1` (`studio.assistant`), `prompt-enhancer@1.0.0` (`prompt.enhance`), `live2d-studio@1.0.0` (`live2d.author`, includes `face_mesh/` assets) |
+| **Media APIs (`8`)** | `openai-media@1.0.0` (image &amp; speech), `gemini-media@1.0.0` (image), `novelai@1.0.0` (image &amp; quota), `elevenlabs@1.0.0` (speech / SFX / music), `fal@1.0.0` (queue), `replicate@1.0.0` (queue), `runway@1.0.0` (video), `custom-media@1.0.0` (custom HTTP) |
+
+### Custom Plugin Authoring &amp; Publishing Spec
+
+Full specification: **[`docs/PLUGIN-AUTHORING.md`](docs/PLUGIN-AUTHORING.md)**. Minimal `.galhub-plugin` bundle (`UTF-8 JSON`, max `32 MiB`, named `<id>-<version>.galhub-plugin`):
+
+```json
+{
+  "manifest": {
+    "id": "my-custom-plugin",
+    "name": "My Custom Plugin",
+    "version": "1.0.0",
+    "engineApiVersion": 1,
+    "description": "What this plugin adds to GalHub.",
+    "platforms": ["*"],
+    "capabilities": [{ "id": "authoring.my-custom", "name": "My Capability" }]
+  },
+  "source": "export function activate(host) {\n  return {};\n}\n",
+  "assets": {}
+}
+```
+
+- **Two formats**: Standard ES module extension (`export function activate(host)`, syntax-checked offline) **or** declarative gameplay package (`format: "gameplay/v1"`, with `<= 256 KiB` `playerSource` / `assets["player.mjs"]` starting with `export default function <Ident>(` and free of `</script`). Package local extension folders with `node scripts/package-plugins.mjs ./dist/plugins`.
+- **Two community publishing paths** (`?tab=plugins` &rarr; **Publish Plugin**): ① upload a **`.galhub-plugin` package** directly (auto-parsed manifest, SHA-256 &amp; syntax verified server-side, stored in `registry/plugins.json`), or ② submit an open-source **`https://github.com/<owner>/<repo>`** link (+ optional release tag &amp; license, zero server-side SSRF fetch). Reviewed versions support same-ID updates and one-click withdraw under **My Submissions**.
+- **Security boundaries**: Third-party plugins cannot claim the 18 official plugin IDs, `asset-processor/v1`, or reserved capabilities (`studio.assistant`, `prompt.enhance`, `live2d.author`, `portrait.crop`, `asset.*`). Importing in Studio (`POST /api/plugins/import`) is **admin-only** and requires an explicit trust checkbox; sending a package from `/studio?tab=plugins` **never** auto-installs without confirmation. Official packages use SHA-verified `PUT /api/plugins/:id`.
 
 ---
 
@@ -292,7 +330,7 @@ npm install
 npm start          # Launch personal authoring Studio (default http://127.0.0.1:4310)
 ```
 
-Try the **isolated local Community Practice Plaza** (preloaded with all 5 dual-voice showcases + *Fog Radio*, mock email activation code printed in console, wiped automatically on exit):
+Try the **isolated local Community Practice Plaza &amp; Plugin Market** (preloaded with the showcases + all 18 official optional plugins, mock email activation code printed in console, wiped automatically on exit):
 
 ```bash
 node scripts/community-practice.mjs
@@ -302,7 +340,7 @@ Run verification suite (requires Python 3 + FFmpeg on `PATH` for media/export te
 
 ```bash
 npm run check      # Offline static & prompt contracts
-npm test           # Full native Node test suite (556 tests)
+npm test           # Full native Node test suite (563 tests)
 ```
 
 For interactive acceptance testing without touching live project data, spin up an isolated preview copy:
@@ -347,7 +385,7 @@ node scripts/preview-copy.mjs 14320 .data-e2e --settings-from .data-e2e
 
 > **This is an actively developed community preview**, not a claim of commercial GA readiness. Dated test runs, live integration receipts, and open items are tracked transparently in [docs/STATUS.md](docs/STATUS.md).
 
-- **Automated tests**: `npm run check` passes (`offline contracts: pass`); `npm test` **556 / 556 passing** (`0` failed, `0` skipped, `14.98 s`).
+- **Automated tests**: `npm run check` passes (`offline contracts: pass`); `npm test` **563 / 563 passing** (`0` failed, `0` skipped).
 - **UI &amp; accessibility**: `auditGalgameUIDesign` **5 / 5** (`0` issues); gameplay plugin `v1.1.0` worst-case dark/light Chromium contrast audit **70 / 70 WCAG AA passing** (`5.42:1`&ndash;`17.4:1`).
 - **Live 12 GB VRAM recording proof** (*Potion Shop After Hours*, `RTX 4070 Ti 12 GB`, `ComfyUI 0.47.0`, `pi / gemini-3.8-flash`): **23 / 23** visual, voice, and SFX jobs completed cleanly. Four default `builtin-minimax-music3` BGM jobs honestly surfaced `HTTP 400` because MiniMax Music 3 weights were not installed locally (zero silent substitution; replaced with original `YuE2` BGM during final packaging).
 - **Bugs caught &amp; fixed during live C-end recording**: detached-DOM click bubbling inside language/style popovers (`web/published-game.mjs`), Immersive Mode choice bar overlapping dual-heroine eyes (`web/immersive.css`), and floating `#lang-toggle` support when preset 11-button HUDs replace the default control bar.

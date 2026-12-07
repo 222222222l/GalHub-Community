@@ -8,6 +8,8 @@ import {cloudService} from '../cloud/gcp/server.mjs';
 import {createCatalog,digest,keyFor} from '../cloud/gcp/catalog.mjs';
 import {Fault} from '../cloud/gcp/storage.mjs';
 import {fogRadio} from './fog-radio.mjs';
+import {createPluginCatalog,pluginKey} from '../cloud/gcp/plugin-catalog.mjs';
+import {collectOfficialPluginSpecs} from './package-plugins.mjs';
 
 const webRoot=new URL('../web/',import.meta.url);
 const example=new URL('../examples/fog-radio/',import.meta.url);
@@ -30,10 +32,10 @@ const storage={
   async bytes(key,gen){const obj=objects.get(key);return obj?.generation===gen?obj.data:null;},
   async remove(key,gen){const obj=objects.get(key);if(obj?.generation===gen){storedBytes-=obj.data.length;objects.delete(key);}},
   async putCover(key,data){return save(key,data);},
-  async session(key,size){
+  async session(key,size,requestOrigin,contentType='text/html'){
     for(const [token,slot] of uploads)if(slot.key===key||slot.expires<Date.now())uploads.delete(token);
     const token=randomBytes(24).toString('hex');
-    uploads.set(token,{key,size,expires:Date.now()+600000});
+    uploads.set(token,{key,size,contentType,expires:Date.now()+600000});
     return origin+'/practice/upload/'+token;
   }
 };
@@ -54,13 +56,15 @@ const app=createServer(async(req,res)=>{
     res.writeHead(403);return res.end();
   }
   if(req.method==='GET' && ['/','/community','/studio'].includes(path)){
-    res.writeHead(200,{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"});
+    const ancestors=path==='/studio'?'http://127.0.0.1:* http://localhost:*':"'none'";
+    res.writeHead(200,{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':`default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors ${ancestors}; base-uri 'none'`});
     return res.end(practice.replace('<body>','<body><p class="practice-note">本机发布练习场 · 注册验证码显示在启动窗口，关闭窗口后本次练习记录清空</p>'));
   }
   if(req.method==='PUT'&&path.startsWith('/practice/upload/')){
     const token=path.slice('/practice/upload/'.length),slot=uploads.get(token);
     if(!slot||slot.expires<Date.now()){res.writeHead(404);return res.end();}
     if(uploadBusy){res.writeHead(409);return res.end();}
+    if(req.headers['content-type']?.split(';')[0]!==slot.contentType){res.writeHead(415);return res.end();}
     if(Number(req.headers['content-length'])!==slot.size || storedBytes+slot.size>maxStored){res.writeHead(413);return res.end();}
     uploadBusy=true;uploads.delete(token);
     try{
@@ -76,6 +80,10 @@ const app=createServer(async(req,res)=>{
   await serve(req,res);
 });
 origin=await listen(app);
+const pluginCatalog=createPluginCatalog(storage);
+if(!process.argv.some(arg=>['--no-seed-plugins','--seed-plugins=false'].includes(arg)))for(const {bundle,...spec} of await collectOfficialPluginSpecs()){
+  const item=await pluginCatalog.begin('galhub-example',spec,{official:true});if(bundle){save(pluginKey(item.id,item.version),bundle);uploads.delete(item.uploadUrl.split('/').at(-1));await pluginCatalog.finish(item.id,item.version,'galhub-example');}await pluginCatalog.change(item.id,item.version,'approve');
+}
 const html=await fogRadio(example),sha256=digest(html);
 const seedFog=await catalog.begin('galhub-example',{title:'雾频来信',authorName:'雾港电台',projectId:'fog-radio',revision:1,rightsConfirmed:true,
   description:'凌晨四点五十六分，海雾里有人敲响了电台。戴上耳机，替凛回答，或者陪她一起开口。约一分钟读完双结局。',genre:'mystery',tags:['海雾悬疑','经典示例','离线双线'],language:'zh-CN',sha256,releaseId:sha256,size:html.length},{wholeWork:true});
@@ -111,8 +119,15 @@ if(process.argv.includes('--open')&&process.platform==='win32'){
 const consoleInput=createInterface({input:process.stdin,output:process.stdout});
 consoleInput.on('line',async line=>{
   try{
+    const [command,prefix]=line.trim().split(/\s+/);
+    if(['plugins','approve-plugin','withdraw-plugin'].includes(command)){
+      const {items}=await pluginCatalog.pending();if(command==='plugins'){console.table(items.map(({title,version})=>({title,version})));return;}
+      const candidates=[...items];if(command==='withdraw-plugin'){let cursor;do{const page=await pluginCatalog.browse(new URLSearchParams({limit:'48',cursor:cursor||''}));candidates.push(...page.plugins);cursor=page.nextCursor;}while(cursor);}
+      const matches=candidates.filter(item=>prefix&&item.version.startsWith(prefix));if(matches.length!==1)throw Error('请输入唯一版本号前缀');const [item]=matches;await pluginCatalog.change(item.id,item.version,command.split('-')[0]);console.log(item.title,command);return;
+    }
     const {items}=await catalog.pending();
     if(line.trim()==='list'){for(const item of items)console.log(item.title,item.version);if(!items.length)console.log('没有待审作品');return;}
+    if(command==='withdraw'&&/^[a-f0-9]{32}$/.test(prefix)){const candidates=[...items,...(await catalog.byOwner('galhub-example')).items];const item=candidates.find(row=>row.version===prefix);if(item)await catalog.change(item.id,item.version,'withdraw',null);return;}
     const match=/^approve ([a-f0-9]{32})$/.exec(line.trim());
     const item=match&&items.find(i=>i.version===match[1]);
     if(!item){console.log('输入 list 查看待审作品和版本号');return;}

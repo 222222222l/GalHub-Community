@@ -17,11 +17,11 @@
 </p>
 
 <p align="center">
-  <a href="https://galhub-catalog-601687902275.us-central1.run.app/community"><strong>&#127760; 线上作品广场（8 部即点即玩）</strong></a>
+  <a href="https://galhub-catalog-601687902275.us-central1.run.app/community"><strong>&#127760; 线上广场 &amp; 插件市场</strong></a>
   &nbsp;&bull;&nbsp;
   <a href="#videos"><strong>&#127916; 观看宣传与实录视频</strong></a>
   &nbsp;&bull;&nbsp;
-  <a href="#catalog"><strong>&#127918; 在线 / 离线试玩</strong></a>
+  <a href="#plugins"><strong>&#129513; 插件生态与开发规范</strong></a>
   &nbsp;&bull;&nbsp;
   <a href="#quick-start"><strong>&#128640; 快速开始</strong></a>
   &nbsp;&bull;&nbsp;
@@ -32,17 +32,17 @@
 
 <p align="center">
   <code>Node.js &gt;= 22</code> &nbsp;
-  <code>556 / 556 自动测试通过</code> &nbsp;
+  <code>563 / 563 自动测试通过</code> &nbsp;
   <code>RTX 4070 Ti 12GB 实测</code> &nbsp;
   <code>中日双语双配</code> &nbsp;
   <code>13 套内置 UI 预设</code> &nbsp;
-  <code>4 款轻玩法插件</code> &nbsp;
+  <code>18 款官方插件</code> &nbsp;
   <code>单文件离线 HTML</code>
 </p>
 
 ---
 
-> **零安装、免显卡立即体验：** 直接访问 **[线上作品广场](https://galhub-catalog-601687902275.us-central1.run.app/community)** 在浏览器中免费试玩全部 **8 部精选作品**（支持桌面与手机端），或双击本仓库 [`examples/acg-showcase/`](examples/acg-showcase/) 下的任意 `.html` 断网畅玩。
+> **零安装、免显卡立即体验：** 直接访问统一的 **[线上作品广场与插件市场](https://galhub-catalog-601687902275.us-central1.run.app/community)**（[直达插件市场 &nearr;](https://galhub-catalog-601687902275.us-central1.run.app/community?tab=plugins)）免费试玩精选作品或获取扩展插件，也可双击本仓库 [`examples/acg-showcase/`](examples/acg-showcase/) 下的 `.html` 断网畅玩（入门示例见 [`examples/fog-radio/`](examples/fog-radio/)）。
 
 ---
 
@@ -210,15 +210,15 @@
     </td>
     <td width="50%" align="center">
       <img src="docs/social/media/feat-heart-draft.jpg" alt="《回车之前的心跳草稿》非官方同人长程标杆" width="100%" />
-      <sub><strong>长程精品标杆</strong> &mdash; 《回车之前的心跳草稿》（非官方非商业同人，3 条完整路线、28 镜头位、96 句日语配音）。</sub>
+      <sub><strong>长程精品标杆</strong> &mdash; 《回车之前的心跳草稿》（非官方、非商业同人作品，3 条完整路线、28 镜头位、96 句日语配音；标题页保留 ZipZipPipe、上善无形、立绘制作改动及原帖许可署名）。</sub>
     </td>
   </tr>
 </table>
 
 ---
 
-### 6. &#127760; 双主题社区作品广场 &amp; 单文件离线分发
-完成作品一键导出为**单个自包含 `.html` 文件**（双配短篇 `2.2&ndash;10.4 MB`，回放零模型调用，手机/断网均可直接打开收藏）。改版后的作品广场提供**暗夜剧场**与**晴昼画册**一键切换、Hero 缩略图坞、分类筛选、个人账号、点赞收藏、**保留原分享链接的新版投稿**与随时撤回。
+### 6. &#127760; 统一双主题作品广场、插件市场 &amp; 单文件离线分发
+完成作品一键导出为**单个自包含 `.html` 文件**（双配短篇 `2.2&ndash;10.4 MB`，回放零模型调用，手机/断网均可直接打开收藏）。社区页面在同一入口下整合了 **「作品广场」** 与 **「插件市场」**（`?tab=plugins`），提供**暗夜剧场**与**晴昼画册**一键切换、Hero 缩略图坞、分类筛选、个人账号、点赞收藏、**保留原分享链接的新版投稿**、作品与插件统一投稿管理与随时撤回。
 
 <table>
   <tr>
@@ -248,31 +248,69 @@
 
 ---
 
-<a id="catalog"></a>
+<a id="plugins"></a>
 
-## &#127918; 精选可玩作品目录
+## &#129513; 内置与可选插件生态 &amp; 自定义插件开发规范
 
-### 新增 5 部中日双配示范作品（仓库内置离线版 + 线上即点即玩）
+> 全部在线示范作品请直接前往 **[线上作品广场](https://galhub-catalog-601687902275.us-central1.run.app/community)** 浏览试玩（离线 `.html` 与可编辑 `.galgame` 工程包存放于 [`examples/acg-showcase/`](examples/acg-showcase/) 与 [`examples/fog-radio/`](examples/fog-radio/)）。在同一社区页顶部切换 **[插件市场](https://galhub-catalog-601687902275.us-central1.run.app/community?tab=plugins)**，即可下载官方 `.galhub-plugin` 扩展包、上传自定义插件包或分享开源 GitHub 仓库。
 
-以下全部作品均位于 `examples/acg-showcase/`，同时提供**自包含离线 `.html`** 与**可导入精修的 `.galgame` 工程包**，内置「中字中配 / 中字日配 / 日字日配」实时切换与独立 UI 预设：
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/social/media/feat-plugin-market.jpg" alt="合并后的社区插件市场：支持官方可选包、内置模块、社区上传 .galhub-plugin 与 GitHub 开源仓库" width="100%" />
+      <sub><strong>统一社区插件市场</strong> &mdash; 同屏展示官方 SHA-256 扩展包、内置可选标识、社区上传的 <code>.galhub-plugin</code> 与 GitHub 开源仓库外链。</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/social/media/feat-studio-plugins.jpg" alt="升级后的工作台插件管理页面：双列网格、分类计数、搜索与一键直达社区插件市场" width="100%" />
+      <sub><strong>工作台插件管理页</strong> &mdash; 全皮肤自适应双列网格、分类 / 安装状态筛选与搜索、一键直达 <code>/studio?tab=plugins</code> 及管理员显式确认导入。</sub>
+    </td>
+  </tr>
+</table>
 
-| # | 作品 | 类型与简介 | 配音 | UI 预设 &amp; 插件 | 离线文件 / 工程包 | 在线试玩 |
-| :-: | --- | --- | --- | --- | --- | :-: |
-| 01 | **《魔药店打烊后：请负责喝下这瓶真话水》** | 奇幻轻喜剧 &middot; **零预设角色**全流程沉浸实录（傲娇精灵芙蕾雅 &times; 腹黑魅魔莉莉丝，双结局） | `zh/ja` <br /><sub>9 中 + 9 日</sub> | `velvet-gilt` <br /><sub>`/meta` 魔药浸湿差分</sub> | [HTML (`10.37 MB`)](examples/acg-showcase/potion-after-hours/potion-after-hours.html) <br />[`.galgame` (`30.69 MB`)](examples/acg-showcase/potion-after-hours/potion-after-hours.galgame) | [**立即开演 &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/1c1abcf41b0683a34776d04e24ad6d60) |
-| 02 | **《打烊后九分钟》** | Galgame &middot; 暴雨停电黑胶酒馆，高冷反差女店长白霜双结局拉扯 | `zh/ja` <br /><sub>4 中 + 4 日</sub> | `soft-romance` <br /><sub>`signal-calibration@1.1`</sub> | [HTML (`2.71 MB`)](examples/acg-showcase/nine-minutes/nine-minutes.html) <br />[`.galgame` (`1.90 MB`)](examples/acg-showcase/nine-minutes/nine-minutes.galgame) | [**立即开演 &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/e9410b9977a290c74c386beb35217c93) |
-| 03 | **《绯色禁令：23:59》** | 恋爱与乙女 &middot; 60 秒顶层书房搜证，禁欲上司陆沉舟共犯真结局 | `zh/ja` <br /><sub>3 中 + 3 日</sub> | `ink-noir` <br /><sub>`investigation-puzzle@1.1`</sub> | [HTML (`2.21 MB`)](examples/acg-showcase/crimson-protocol/crimson-protocol.html) <br />[`.galgame` (`1.57 MB`)](examples/acg-showcase/crimson-protocol/crimson-protocol.galgame) | [**立即开演 &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/d27907f05c985dfd8c7d5fb297cc434a) |
-| 04 | **《霓虹夜班：心动营业中》** | 叙事 RPG &middot; 兔耳看板娘星野蜜，三晚赛博甜品屋轻策略经营排班 | `zh/ja` <br /><sub>4 中 + 4 日</sub> | `sugar-ribbon`（亮） <br /><sub>`light-slg@1.1`</sub> | [HTML (`2.75 MB`)](examples/acg-showcase/neon-shift/neon-shift.html) <br />[`.galgame` (`1.98 MB`)](examples/acg-showcase/neon-shift/neon-shift.galgame) | [**立即开演 &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/40d7cd3153a1bbf7691f0b609c0be718) |
-| 05 | **《星轨防线：零点誓约》** | 互动影游 &middot; 与冷艳舰长绯夜并肩三回合 AP 轨道守点对抗 | `zh/ja` <br /><sub>4 中 + 4 日</sub> | `graphite-slate` <br /><sub>`turn-holdout@1.1`</sub> | [HTML (`2.51 MB`)](examples/acg-showcase/starrail-holdout/starrail-holdout.html) <br />[`.galgame` (`1.86 MB`)](examples/acg-showcase/starrail-holdout/starrail-holdout.galgame) | [**立即开演 &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/d41070e397b3b695c3f40c517373fc58) |
+### 官方插件全景（共 `18` 款 &middot; `Engine API v1`）
 
-### 线上广场保留的高完成度作品
+#### 内置可选插件（`resources/plugins/`，共 `7` 款 &mdash; 随桌面版内置，工作台一键启停）
 
-| # | 作品 | 说明与署名 | 体积 | 在线试玩 |
-| :-: | --- | --- | :-: | :-: |
-| 06 | **《回车之前的心跳草稿》** | 长程标杆：3 条路线、28 个镜头位、96 句日语配音。**非官方、非商业同人作品**，标题页保留 ZipZipPipe、上善无形、立绘制作改动及原帖许可署名。 | `29.14 MB` | [**立即开演 &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/24679d372810c91fe8da450cb07b79c7) |
-| 07 | **《壶中问道》** | 角色一致性电影风短篇 &middot; 6 幅分镜、12 句普通话配音、双结局 | `21.74 MB` | [**立即开演 &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/1a2d76b81103f6d0a67843763d612b04) |
-| 08 | **《今晚不用看时间》** | 欧·亨利《麦琪的礼物》现代改编 &middot; 6 幅分镜、14 句普通话配音 | `23.75 MB` | [**立即开演 &nearr;**](https://galhub-player-601687902275.us-central1.run.app/play/b500e91139619ce0341e80d0f8041cb0) |
+| 插件 ID | 版本 | 分类 | 能力 ID | 功能说明 |
+| --- | :-: | --- | --- | --- |
+| `signal-calibration` | `1.1.0` | 轻玩法 | `gameplay.calibration` | 进度与行动调频小游戏（`gameplay/v1` + 8 套皮肤） |
+| `investigation-puzzle` | `1.1.0` | 轻玩法 | `gameplay.investigation` | 可交互平面图热点搜证与线索合成（`gameplay/v1` + 8 套皮肤） |
+| `light-slg` | `1.1.0` | 轻玩法 | `gameplay.light-slg` | 多回合资源 / 经营排班调度（`gameplay/v1` + 8 套皮肤） |
+| `turn-holdout` | `1.1.0` | 轻玩法 | `gameplay.holdout` | 回合制 AP 小队攻防对抗（`gameplay/v1` + 8 套皮肤） |
+| `image-refinery` | `1.0.0` | 素材处理 | `asset.image-edit` | 裁片 / 魔棒 / 套索精修并保存 PNG（*仅限官方发行包*） |
+| `media-trim` | `1.0.0` | 素材处理 | `asset.media-trim` | 音视频试听预览并截取 WAV / MP4（*仅限官方发行包*） |
+| `native-portrait-crop` | `1.0.0` | 素材处理 | `portrait.crop` | 角色制作面板内原生框选裁切立绘与头像区域 |
 
-> **经典入门教学包：** [`examples/fog-radio/`](examples/fog-radio/)（《雾频来信》）提供极简双结局 Apache-2.0 工程、可编辑 JSON 剧本与固定 ComfyUI 工作流（`dawn.api.json`）。
+#### 官方可选扩展包（`extensions/`，共 `11` 款 `.galhub-plugin`，可在插件市场直接下载）
+
+| 分类 | 包含插件（`id@version` &rarr; 能力） |
+| --- | --- |
+| **创作增强（`3`）** | `studio-assistant@1.0.1`（`studio.assistant` 制作助手）、`prompt-enhancer@1.0.0`（`prompt.enhance` 提示词润色）、`live2d-studio@1.0.0`（`live2d.author` Live2D 动态立绘制作，含 `face_mesh/` 资源） |
+| **媒体接口（`8`）** | `openai-media@1.0.0`（图像与语音）、`gemini-media@1.0.0`（生图）、`novelai@1.0.0`（生图与额度）、`elevenlabs@1.0.0`（语音 / 音效 / 音乐）、`fal@1.0.0`（队列）、`replicate@1.0.0`（队列）、`runway@1.0.0`（视频）、`custom-media@1.0.0`（自定义 HTTP 接口） |
+
+### 自定义插件制作与发布规范
+
+完整字段、安全规则与打包说明请阅读 **[`docs/PLUGIN-AUTHORING.md`](docs/PLUGIN-AUTHORING.md)**。`.galhub-plugin` 为 **UTF-8 JSON** 单文件包（上限 `32 MiB`，命名为 `<id>-<version>.galhub-plugin`）：
+
+```json
+{
+  "manifest": {
+    "id": "my-custom-plugin",
+    "name": "我的自定义插件",
+    "version": "1.0.0",
+    "engineApiVersion": 1,
+    "description": "简要说明插件用途与适配场景。",
+    "platforms": ["*"],
+    "capabilities": [{ "id": "authoring.my-custom", "name": "自定义能力" }]
+  },
+  "source": "export function activate(host) {\n  return {};\n}\n",
+  "assets": {}
+}
+```
+
+- **支持两种形态**：标准 ES 模块扩展（导出 `export function activate(host)`，离线语法检查）**或**声明式轻玩法包（`format: "gameplay/v1"`，提供 `<= 256 KiB`、`export default function <标识符>(` 开头且不含 `</script` 的 `playerSource` 或 `assets["player.mjs"]`）。官方扩展目录可通过 `node scripts/package-plugins.mjs ./dist/plugins` 一键打包。
+- **双模式社区发布**（`?tab=plugins` &rarr; **发布插件**）：① 直接上传 **`.galhub-plugin` 插件包**（自动解析清单与 SHA-256，服务端二次校验并独立存于 `registry/plugins.json`）；② 提交 **`https://github.com/<owner>/<repo>`** 开源仓库链接（可选发行 Tag 与许可证，服务端零远程抓取 / 零 SSRF）。支持同 ID 迭代新版并在「我的投稿」中随时撤回。
+- **安全与权限边界**：第三方插件禁止冒用 18 个官方插件 ID、`asset-processor/v1` 或保留能力（`studio.assistant` / `prompt.enhance` / `live2d.author` / `portrait.crop` / `asset.*`）。工作台导入接口 `POST /api/plugins/import` **仅限管理员**且必须勾选显式信任确认；从 `/studio?tab=plugins` 发送安装包**绝不静默自动执行**。官方扩展自动走 `PUT /api/plugins/:id` 校验官方 SHA-256。
 
 ---
 
@@ -292,7 +330,7 @@ npm install
 npm start          # 启动本地创作工作台（默认 http://127.0.0.1:4310）
 ```
 
-启动**本机隔离社区练习场**（自动预置 5 部双配示范作 + 《雾频来信》，控制台打印模拟邮箱验证码，关闭窗口自动清理临时数据）：
+启动**本机隔离社区练习场与插件市场**（自动预置示范作品与全部 18 款官方可选插件，控制台打印模拟邮箱验证码，关闭窗口自动清理临时数据）：
 
 ```bash
 node scripts/community-practice.mjs
@@ -302,7 +340,7 @@ node scripts/community-practice.mjs
 
 ```bash
 npm run check      # 静态与提示词离线契约检查
-npm test           # Node 原生全量测试（556 项）
+npm test           # Node 原生全量测试（563 项）
 ```
 
 在不影响正式数据的隔离副本中进行交互验收：
@@ -330,7 +368,7 @@ node scripts/preview-copy.mjs 14320 .data-e2e --settings-from .data-e2e
 
 > **本项目为持续开发的社区预览版**，不将单次联调或自动测试通过数等同于商业生产就绪。完整按日期记录见 [docs/STATUS.md](docs/STATUS.md)。
 
-- **自动化测试**：`npm run check` 通过；`npm test` **556 / 556 通过**（`0` 失败、`0` 跳过，`14.98s`）。
+- **自动化测试**：`npm run check` 通过；`npm test` **563 / 563 通过**（`0` 失败、`0` 跳过）。
 - **界面与对比度**：5 作 `auditGalgameUIDesign` **5 / 5（0 问题）**；`v1.1.0` 轻玩法插件跨亮暗背景 Chromium 审计 **70 / 70 项 WCAG AA 通过**（`5.42:1`&ndash;`17.4:1`）。
 - **12G 显存实录证据**（《魔药店打烊后》，`RTX 4070 Ti 12GB` / `ComfyUI 0.47.0` / `pi / gemini-3.8-flash`）：**23 / 23** 项画面、语音与音效任务全部就绪；因本机未安装 `builtin-minimax-music3` 权重，4 次默认配乐任务如实返回 `HTTP 400 failed`（未静默替换，终版打包时显式导入原创 `YuE2` 纯器乐 BGM）。
 - **实录中即时修复的真实缺陷**：语言/风格浮层 DOM 重建导致的点击冒泡误推进（`web/published-game.mjs`）、沉浸模式选项条遮挡双女主眼部（`web/immersive.css`）、以及预设 11 键 HUD 下浮动 `#lang-toggle` 联动。

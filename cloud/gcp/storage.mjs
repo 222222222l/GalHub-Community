@@ -61,8 +61,8 @@ export function googleStorage(bucket) {
       const res=await request(objectUrl(bucket,key)+'?ifGenerationMatch='+encodeURIComponent(generation),{method:'DELETE'});
       requireValue(res.ok||res.status===404||res.status===412,503,'云端无法清理损坏的上传');
     },
-    async session(key,size,origin) {
-      const res=await request(putUrl(key,{uploadType:'resumable',ifGenerationMatch:'0'}),{method:'POST',headers:{'Content-Type':'application/json','X-Upload-Content-Type':'text/html','X-Upload-Content-Length':String(size),...(origin?{Origin:origin}:{})},body:JSON.stringify({cacheControl:'private, no-store',contentType:'text/html'})});
+    async session(key,size,origin,contentType='text/html') {
+      const res=await request(putUrl(key,{uploadType:'resumable',ifGenerationMatch:'0'}),{method:'POST',headers:{'Content-Type':'application/json','X-Upload-Content-Type':contentType,'X-Upload-Content-Length':String(size),...(origin?{Origin:origin}:{})},body:JSON.stringify({cacheControl:'private, no-store',contentType})});
       requireValue(res.ok&&res.headers.get('location'),503,'创建上传会话失败');
       return res.headers.get('location');
     }

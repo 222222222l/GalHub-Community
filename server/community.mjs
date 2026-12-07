@@ -52,10 +52,30 @@ export function normalizeCommunityGame(raw) {
   };
 }
 
+const catalogId=value=>typeof value==='string'&&/^[0-9a-f]{32}$/.test(value);
+export function normalizeCommunityPlugin(raw){
+  if(!raw||!catalogId(raw.id)||!catalogId(raw.version)||!['package','github','builtin'].includes(raw.sourceKind))return null;
+  const item={};for(const key of ['id','version','pluginId','pluginVersion','title','summary','description','authorName','category','sourceKind','format','license','releaseTag','installHint','updatedAt','sha256'])item[key]=typeof raw[key]==='string'?raw[key].slice(0,4000):'';
+  const repo=publicCommunityLink(raw.repoUrl);
+  return {...item,repoUrl:repo&&/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/?$/.test(repo)?repo:null,official:raw.official===true,size:Number.isSafeInteger(raw.size)?raw.size:0,engineApiVersion:raw.engineApiVersion===1?1:null,capabilities:(Array.isArray(raw.capabilities)?raw.capabilities:[]).filter(v=>typeof v==='string').slice(0,12),tags:(Array.isArray(raw.tags)?raw.tags:[]).filter(v=>typeof v==='string').slice(0,12),filename:/^[\w.+-]+\.galhub-plugin$/.test(raw.filename)?raw.filename:'plugin.galhub-plugin',downloadUrl:raw.sourceKind==='package'?`/api/community/plugins/${raw.id}/${raw.version}/download`:null};
+}
 export function createCommunityReader({ apiUrl = process.env.GALHUB_COMMUNITY_API_URL || '', fetcher = globalThis.fetch } = {}) {
   const base = communityEndpoint(apiUrl);
   return {
     configured: !!base,
+    async listPlugins(params=new URLSearchParams()){
+      if(!base)return {plugins:[],nextCursor:null};const url=new URL('/v1/plugins',base);
+      for(const key of ['q','category','source','official','sort','limit','cursor'])if(params.has(key))url.searchParams.set(key,params.get(key).slice(0,120));
+      const response=await fetcher(url,{redirect:'error',credentials:'omit',signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('无法读取社区插件目录');
+      const data=await response.json();return {plugins:data.plugins.slice(0,48).map(normalizeCommunityPlugin).filter(Boolean),nextCursor:catalogId(data.nextCursor)?data.nextCursor:null};
+    },
+    async downloadPlugin(id,version){
+      if(!base||!catalogId(id)||!catalogId(version))return null;
+      const response=await fetcher(new URL(`/api/community/plugins/${id}/${version}/download`,base),{redirect:'error',credentials:'omit',signal:AbortSignal.timeout(60000)});
+      if(response.status===404)return null;if(!response.ok)throw Error('插件下载失败');
+      const chunks=[];let size=0;for await(const chunk of response.body){size+=chunk.length;if(size>32*1024*1024)throw Error('插件超过 32 MiB');chunks.push(chunk);}
+      return {bytes:Buffer.concat(chunks),filename:(response.headers.get('content-disposition')||'').match(/filename="([\w.+-]+\.galhub-plugin)"/)?.[1]||`${id}.galhub-plugin`};
+    },
     async cover(id,version){
       if(!base || ![id,version].every(s=>/^[a-f0-9]{32}$/.test(s)))return null;
       const res=await fetcher(new URL('/api/community/covers/'+id+'/'+version,base),{signal:AbortSignal.timeout(12000),redirect:'error'});

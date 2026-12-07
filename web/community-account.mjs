@@ -1,5 +1,6 @@
 import {passwordError,passwordHint} from './community-password.mjs';
 import {mountUpload} from './community-upload.mjs';
+import {mountPluginUpload} from './community-plugin-upload.mjs';
 const endpoint='/v1/account/';
 const fields={
   username:['用户名','text','username'],nickname:['昵称','text','nickname'],
@@ -33,7 +34,7 @@ export async function connectAccount({onChange,onCounts,onCatalogChange,notify})
     const result=await res.json();if(!res.ok)throw Error(result.error||'请求失败');return result;
   }
   function setUser(next){user=next;entry.textContent=user?.nickname||'登录 / 注册';onChange(user);}
-  function clear(){uploadController?.abort();uploadController=null;panel.replaceChildren();status.textContent='';document.querySelector('#account-title').textContent='社区账号';}
+  function clear(){uploadController?.abort();uploadController=null;dialog.classList.remove('is-wide');panel.replaceChildren();status.textContent='';status.classList.remove('is-ok');document.querySelector('#account-title').textContent='社区账号';}
   function message(text){const p=document.createElement('p');p.textContent=text;panel.append(p);}
   function secret(label,value,fn){clear();message(label);const output=document.createElement('input');output.readOnly=true;output.value=value;output.setAttribute('aria-label',label);output.onclick=()=>output.select();panel.append(output,btn('已保存，继续',fn));}
   function upload(work){
@@ -44,15 +45,28 @@ export async function connectAccount({onChange,onCounts,onCatalogChange,notify})
       controller.signal.throwIfAborted();if(user?.id!==id)throw Error('账号已切换，请重新上传。');return request(action,data);
     }});
   }
+  let pluginUploadIntent=false;
+  function pluginUpload(work){
+    clear();pluginUploadIntent=!user;if(!user){form('login');status.textContent='请先登录以发布插件。';return;}
+    dialog.classList.add('is-wide');
+    document.querySelector('#account-title').textContent=work?'发布插件新版本':'发布插件';const controller=new AbortController(),id=user.id;uploadController=controller;
+    mountPluginUpload(panel,status,{work,signal:controller.signal,showSubmissions,request:(action,data)=>{controller.signal.throwIfAborted();if(user?.id!==id)throw Error('账号已切换');return request(action,data);}});
+  }
   async function showSubmissions(){
     const id=user?.id;
-    try{const {items}=await request('submissions');if(user?.id!==id||!dialog.open)return;
-      clear();document.querySelector('#account-title').textContent='我的投稿';if(!items.length)message('还没有投稿。');
+    try{const [{items},plugins]=await Promise.all([request('submissions'),request('pluginSubmissions')]);if(user?.id!==id||!dialog.open)return;
+      clear();dialog.classList.add('is-wide');document.querySelector('#account-title').textContent='我的投稿';
       const labels={pending:'待审核',published:'已上架',uploading:'上传中',withdrawn:'已撤回'};
+      const srcLabels={package:'.galhub-plugin',github:'GitHub 仓库',builtin:'内置可选'};
+      const head=(text,count)=>{const h=document.createElement('h3');h.className='submission-group-title';h.textContent=`${text} (${count})`;panel.append(h);};
+      head('作品投稿',items.length);
+      if(!items.length)message('还没有作品投稿。');
       for(const item of items){
-        const row=document.createElement('article'),title=document.createElement('strong'),meta=document.createElement('small');
-        row.className='submission-row';title.textContent=item.title;
-        meta.textContent=(labels[item.status]||item.status)+' · 版本 '+item.version.slice(0,8)+' · '+new Date(item.updatedAt).toLocaleString();
+        const row=document.createElement('article'),title=document.createElement('strong'),meta=document.createElement('small'),pill=document.createElement('span');
+        row.className='submission-row';
+        pill.className='status-pill';pill.dataset.status=item.status;pill.textContent=labels[item.status]||item.status;
+        title.textContent=item.title;title.append(' ',pill);
+        meta.textContent='版本 '+item.version.slice(0,8)+' · '+new Date(item.updatedAt).toLocaleString();
         row.append(title,meta);
         if(item.playUrl){const play=document.createElement('a');play.href=item.playUrl;play.target='_blank';play.rel='noopener noreferrer';play.textContent='试玩此版';row.append(play);}
         if(item.status!=='withdrawn'){
@@ -68,17 +82,49 @@ export async function connectAccount({onChange,onCounts,onCatalogChange,notify})
         }
         row.append(btn('投稿新版本',()=>upload(item)));panel.append(row);
       }
-      panel.append(btn('上传作品',upload),btn('返回账号',home));
+      head('插件投稿',plugins.items.length);
+      if(!plugins.items.length)message('还没有插件投稿。');
+      for(const item of plugins.items){
+        const row=document.createElement('article'),title=document.createElement('strong'),meta=document.createElement('small'),pill=document.createElement('span');
+        row.className='submission-row';
+        pill.className='status-pill';pill.dataset.status=item.status;pill.textContent=labels[item.status]||item.status;
+        title.textContent=item.title;title.append(' ',pill);
+        meta.textContent=`${item.pluginId}@${item.pluginVersion} · ${srcLabels[item.sourceKind]||item.sourceKind} · ${new Date(item.updatedAt).toLocaleString()}`;
+        row.append(title,meta);
+        if(item.repoUrl&&/^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/.test(item.repoUrl)){
+          const repo=document.createElement('a');repo.href=item.repoUrl;repo.target='_blank';repo.rel='noopener noreferrer';repo.textContent='GitHub ↗';row.append(repo);
+        }
+        if(item.status!=='withdrawn'){
+          const withdraw=btn('撤回此版',async()=>{
+            if(!confirm(`撤回插件「${item.title}」的 ${item.pluginVersion} 版？`))return;
+            withdraw.disabled=true;
+            try{await request('withdrawPlugin',{id:item.id,version:item.version});await showSubmissions();await onCatalogChange();}
+            catch(error){status.textContent=error.message;withdraw.disabled=false;}
+          });
+          row.append(withdraw);
+        }
+        row.append(btn('发布新版本',()=>pluginUpload(item)));panel.append(row);
+      }
+      const actions=document.createElement('div');actions.className='account-footer-actions';
+      actions.append(btn('上传作品',upload),btn('发布插件',()=>pluginUpload()),btn('返回账号',home));
+      panel.append(actions);
     }catch(e){status.textContent=e.message;}
   }
   async function home(){
-    clear();if(!user)return form('login');if(uploadIntent)return upload();
-    message(user.nickname+' · @'+user.username);
-    if(user.email){message('已验证邮箱 · '+user.email);panel.append(btn('通过邮箱重设密码',()=>form('requestReset',{username:user.username,email:user.email})));}
+    clear();if(!user)return form('login');if(pluginUploadIntent)return pluginUpload();if(uploadIntent)return upload();
+    const idCard=document.createElement('div');idCard.className='account-identity';
+    const name=document.createElement('strong');name.textContent=user.nickname;
+    const handle=document.createElement('small');handle.textContent='@'+user.username+(user.email?' · '+user.email:'');
+    idCard.append(name,handle);panel.append(idCard);
+    const publishRow=document.createElement('div');publishRow.className='account-quick-grid';
+    const upGame=btn('＋ 上传作品',upload);upGame.className='is-accent';
+    const upPlugin=btn('＋ 发布插件',()=>pluginUpload());upPlugin.className='is-accent-soft';
+    publishRow.append(upGame,upPlugin);panel.append(publishRow,btn('我的投稿（作品与插件）',showSubmissions));
+    if(user.email){panel.append(btn('通过邮箱重设密码',()=>form('requestReset',{username:user.username,email:user.email})));}
     else panel.append(btn('验证并绑定邮箱',()=>form('requestBinding')));
     for(const [text,action] of [['修改昵称','profile'],['更改密码','password'],['工作台发布凭证','credential']])panel.append(btn(text,()=>form(action)));
-    if(!user.twoFactor)panel.append(btn('启用两步验证',()=>form('setup')));else message('两步验证已启用');
-    panel.append(btn('上传作品',upload),btn('我的投稿',showSubmissions),btn('退出登录',async()=>{try{await request('logout',{});generation++;setUser(null);channel?.postMessage(true);dialog.close();notify('已退出登录');}catch(e){status.textContent=e.message;}}));
+    if(!user.twoFactor)panel.append(btn('启用两步验证',()=>form('setup')));else message('✓ 两步验证已启用');
+    panel.append(btn('退出登录',async()=>{try{await request('logout',{});generation++;setUser(null);channel?.postMessage(true);dialog.close();notify('已退出登录');}catch(e){status.textContent=e.message;}}));
   }
   function form(mode,values={}){
     clear();const [title,...names]=forms[mode];const f=document.createElement('form'),h=document.createElement('h3');h.textContent=title;f.append(h);
@@ -129,7 +175,8 @@ export async function connectAccount({onChange,onCounts,onCatalogChange,notify})
   dialog.querySelector('[data-close]').onclick=()=>dialog.close();
   const uploadEntry=document.querySelector('#upload-entry');
   uploadEntry.onclick=()=>{upload();dialog.showModal();};
-  dialog.addEventListener('close',()=>{uploadIntent=false;studioFile=null;clear();});
+  const pluginEntry=document.querySelector('#plugin-upload-entry');pluginEntry.onclick=()=>{pluginUpload();dialog.showModal();};
+  dialog.addEventListener('close',()=>{pluginUploadIntent=false;uploadIntent=false;studioFile=null;clear();});
   await refresh();
   if(studio){
     const parentOrigin=new URLSearchParams(location.search).get('parent');

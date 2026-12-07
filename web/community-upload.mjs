@@ -1,7 +1,7 @@
 const maxBytes=50*1024*1024;
 const sizeLabel=bytes=>(bytes/1048576).toFixed(1)+' MB';
 
-function sendFile(endpoint,file,signal,progress){
+export function sendFile(endpoint,file,signal,progress,contentType='text/html'){
   const url=new URL(endpoint);
   const practice=url.origin===location.origin && url.hostname==='127.0.0.1' && /^\/practice\/upload\/[a-f0-9]{48}$/.test(url.pathname);
   if(!practice && (url.origin!=='https://storage.googleapis.com'||!url.pathname.startsWith('/upload/storage/v1/')))throw Error('上传地址无效，请重试。');
@@ -9,7 +9,7 @@ function sendFile(endpoint,file,signal,progress){
     const xhr=new XMLHttpRequest(),abort=()=>xhr.abort();
     signal.throwIfAborted();
     signal.addEventListener('abort',abort,{once:true});
-    xhr.open('PUT',url);xhr.timeout=10*60*1000;xhr.setRequestHeader('Content-Type','text/html');
+    xhr.open('PUT',url);xhr.timeout=10*60*1000;xhr.setRequestHeader('Content-Type',contentType);
     xhr.upload.onprogress=e=>progress(e.loaded);
     xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(Error('上传未完成，请重试。'));
     xhr.onerror=xhr.ontimeout=()=>reject(Error('文件传输中断，请检查网络后重试。'));
