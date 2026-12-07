@@ -65,7 +65,10 @@ try{
         $staging=$null
     }
     Copy-Item -LiteralPath (Join-Path $destination 'windows') -Destination $InstallRoot -Recurse -Force
-    foreach($name in @('Start.cmd','Stop.cmd')){Copy-Item -LiteralPath (Join-Path $destination $name) -Destination (Join-Path $InstallRoot $name) -Force}
+    foreach($name in @('Start.cmd','Stop.cmd','Community-Practice.cmd')){
+        $launcher=Join-Path $destination $name
+        if(Test-Path -LiteralPath $launcher){Copy-Item -LiteralPath $launcher -Destination (Join-Path $InstallRoot $name) -Force}
+    }
     Set-ReleasePointer $InstallRoot @{versionPath=$versionPath;dataRoot=[string]$current.dataRoot;version=$target.version}
     Write-Host ('已更新到 '+$target.version+'。工程与设置继续使用 '+$current.dataRoot)
     Write-Host '若旧工作室仍在运行，请完成任务后执行 Stop.cmd，再执行 Start.cmd 切换到新版。'

@@ -42,7 +42,6 @@ async function copyTree(source,target,{compile=false,exclude=()=>false}={}){
   }
 }
 for(const folder of ['server','web','resources','prompt'])await copyTree(join(root,folder),'app/'+folder,{compile:true,exclude:n=>n==='__pycache__'||n.endsWith('.map')||folder==='web'&&['access.html','access.mjs','viewer.html','viewer.mjs'].includes(n)});
-for(const name of ['LICENSE','NOTICE'])await put('licenses/'+name,await readFile(join(root,name)));
 for(const name of ['accounts.mjs','catalog.mjs','storage.mjs','server.mjs','email.mjs','player.js','frame-storage.js'])
   await put('app/cloud/gcp/'+name,await readFile(join(root,'cloud/gcp',name)));
 for(const name of ['community-practice.mjs','fog-radio.mjs','generate-fog-dawn.mjs'])
@@ -89,6 +88,7 @@ await license('https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/COPYING.GP
 const ffversion=execFileSync(join(ffbin,'ffmpeg.exe'),['-version'],{encoding:'utf8',windowsHide:true,stdio:['ignore','pipe','ignore']}).split('\n').slice(0,4).join('\n');
 await put('licenses/THIRD-PARTY.txt','Node '+nodeVersion+' — https://nodejs.org/\nCPython '+pythonVersion+' — https://www.python.org/\nPillow '+pyVersion.split(' ')[1]+' — https://pillow.readthedocs.io/\nFFmpeg source/build documentation: https://ffmpeg.org/download.html ; https://github.com/BtbN/FFmpeg-Builds\n'+ffversion+'\nWebGAL 4.6.6: see app/.runtime/webgal-4.6.6/installation.json and LICENSE.\nFont licenses are preserved alongside app/resources/fonts.\nThese components retain their own licenses. LGPL components remain separate replaceable executables/libraries; rebuilding instructions and corresponding source references are available from the listed upstream distributions.\n');
 }
+for(const name of ['LICENSE','NOTICE'])await put('licenses/'+name,await readFile(join(root,name)));
 await copyTree(join(root,'release/windows'),'windows',{exclude:n=>n.endsWith('.cmd')});
 for(const command of ['Install.cmd','Start.cmd','Stop.cmd','Community-Practice.cmd']){await put(command,await readFile(join(root,'release/windows',command)));}
 for(const doc of ['INSTALL-WINDOWS.md','UPDATE-WINDOWS.md','BETA-TEST-CHECKLIST.md','COMMUNITY-PREVIEW.md'])await put('docs/'+doc,await readFile(join(root,'docs',doc)));
