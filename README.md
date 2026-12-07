@@ -1,6 +1,6 @@
 # Agentic-Galhub
 
-**首次体验**　打开发行包里的 `docs/雾频来信.html`，选一句话回应凛。双击 `Community-Practice.cmd` 可以跟着[玩家与作者教程](docs/COMMUNITY-PREVIEW.md)在本机练习投稿。
+**首次体验**　打开发行包里的 `docs/雾频来信.html`，选一句话回应凛。双击 `Community-Practice.cmd` 可以跟着[玩家与作者教程](docs/COMMUNITY-PREVIEW.md)在本机练习投稿。 [50 秒竖屏实录](docs/social/GalHub-Roleplay-Short.mp4)
 
 项目开发统一按[开发总计划](docs/DEVELOPMENT-PLAN.md)领取。先完成回合制守点战；素材精修与无限生成画布归入素材制作，企业 Demo 单独排期。
 

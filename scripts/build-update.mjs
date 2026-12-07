@@ -22,7 +22,7 @@ for(const file of changed)await copy(join(target,file.path),'payload/'+file.path
 await copy(join(target,'release-manifest.json'),'target-manifest.json');
 for(const name of ['Update.ps1','Common.ps1'])await copy(join(target,'windows',name),'windows/'+name);
 await copy(join(target,'docs/UPDATE-WINDOWS.md'),'docs/UPDATE-WINDOWS.md');
-await copy('release/windows/Update.cmd','Update.cmd');
+await copy(new URL('../release/windows/Update.cmd',import.meta.url),'Update.cmd');
 const manifest={schema:1,product:'Agentic-Galhub-update',baseVersion:before.version,targetVersion:after.version,targetEdition:after.edition,
   baseBuildId:before.buildId,targetBuildId:after.buildId,targetManifestSha256:releaseHash(await readFile(join(target,'release-manifest.json'))),
   changed,removed};
