@@ -21,12 +21,12 @@ if(-not $destination.StartsWith($InstallRoot+'\',[StringComparison]::OrdinalIgno
 if(Test-Path -LiteralPath (Join-Path $destination 'release-manifest.json')){$null=Test-ReleaseManifest $destination}
 else{
     New-Item -ItemType Directory -Path $destination -Force | Out-Null
-    foreach($entry in @('app','runtime','licenses','docs','windows','Start.cmd','Stop.cmd','Install.cmd','README.txt','release-manifest.json')){Copy-Item -LiteralPath (Join-Path $source $entry) -Destination $destination -Recurse -Force}
+    foreach($entry in @('app','runtime','licenses','docs','windows','Start.cmd','Stop.cmd','Community-Practice.cmd','Install.cmd','README.txt','release-manifest.json')){Copy-Item -LiteralPath (Join-Path $source $entry) -Destination $destination -Recurse -Force}
 }
 $null=Test-ReleaseManifest $destination
 New-Item -ItemType Directory -Path $DataRoot -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $source 'windows') -Destination $InstallRoot -Recurse -Force
-foreach($name in @('Start.cmd','Stop.cmd')){Copy-Item -LiteralPath (Join-Path $source $name) -Destination (Join-Path $InstallRoot $name) -Force}
+foreach($name in @('Start.cmd','Stop.cmd','Community-Practice.cmd')){Copy-Item -LiteralPath (Join-Path $source $name) -Destination (Join-Path $InstallRoot $name) -Force}
 Set-ReleasePointer $InstallRoot @{versionPath=$versionPath;dataRoot=$DataRoot;version=$manifest.version}
 if(-not $NoShortcut){
     try{

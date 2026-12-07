@@ -3,7 +3,8 @@ const sizeLabel=bytes=>(bytes/1048576).toFixed(1)+' MB';
 
 function sendFile(endpoint,file,signal,progress){
   const url=new URL(endpoint);
-  if(url.origin!=='https://storage.googleapis.com'||!url.pathname.startsWith('/upload/storage/v1/'))throw Error('上传地址无效，请重试。');
+  const practice=url.origin===location.origin && url.hostname==='127.0.0.1' && /^\/practice\/upload\/[a-f0-9]{48}$/.test(url.pathname);
+  if(!practice && (url.origin!=='https://storage.googleapis.com'||!url.pathname.startsWith('/upload/storage/v1/')))throw Error('上传地址无效，请重试。');
   return new Promise((resolve,reject)=>{
     const xhr=new XMLHttpRequest(),abort=()=>xhr.abort();
     signal.throwIfAborted();
@@ -18,7 +19,7 @@ function sendFile(endpoint,file,signal,progress){
   });
 }
 
-export function mountUpload(panel,status,{request,showSubmissions,signal,initial}){
+export function mountUpload(panel,status,{request,showSubmissions,signal,initial,work}){
   const form=document.createElement('form');form.className='community-upload';
   form.innerHTML='<label>作品文件<input name="file" type="file" accept=".html,.htm,text/html" required></label><small>单个 HTML 文件，最大 50 MB。请将作品需要的图片、音频和脚本嵌入文件。</small><label>作品名称<input name="title" maxlength="120" required></label><label>类型<select name="genre"><option value="visual-novel">Galgame</option><option value="interactive-film">互动影游</option><option value="mystery">悬疑推理</option><option value="romance">恋爱与乙女</option><option value="rpg">叙事 RPG</option><option value="other">其他</option></select></label><label>作品简介<textarea name="description" rows="2" maxlength="600"></textarea></label><label class="upload-rights"><input name="rights" type="checkbox" required>我拥有作品及素材的分发授权，并同意审核通过后公开试玩和下载。</label><progress hidden aria-label="文件上传进度"></progress><button type="submit">上传并送审</button>';
   const {file:picker,title,genre,description,rights}=form.elements,bar=form.querySelector('progress'),submit=form.querySelector('button');
@@ -36,7 +37,7 @@ export function mountUpload(panel,status,{request,showSubmissions,signal,initial
   form.onsubmit=async event=>{
     event.preventDefault();const file=picker.files[0],problem=fileProblem(file);
     if(problem){status.textContent=problem;return;}
-    const metadata={filename:file.name,size:file.size,title:title.value.trim(),genre:genre.value,description:description.value.trim(),rightsConfirmed:rights.checked};
+    const metadata={filename:file.name,size:file.size,title:title.value.trim(),...(work?{workId:work.id}:{}),genre:genre.value,description:description.value.trim(),rightsConfirmed:rights.checked};
     const controls=[...form.elements];for(const control of controls)control.disabled=true;
     let complete=false;
     try{
@@ -60,6 +61,7 @@ export function mountUpload(panel,status,{request,showSubmissions,signal,initial
     }catch(error){if(!signal.aborted)status.textContent=error.message;}
     finally{if(!complete){bar.hidden=true;for(const control of controls)control.disabled=false;submit.textContent='重新上传并送审';}}
   };
+  if(work){title.value=work.title;genre.value=work.genre;description.value=work.description;status.textContent='为《'+work.title+'》投稿新版本，沿用原作品链接。';}
   panel.append(form);
   if(initial){
     const transfer=new DataTransfer();transfer.items.add(initial.file);picker.files=transfer.files;

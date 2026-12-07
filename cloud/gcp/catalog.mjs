@@ -89,19 +89,21 @@ export function createCatalog(storage,playOrigin) {
       const {games}=await storage.read();
       return {items:Object.entries(games).filter(([,game])=>game.owner===owner).flatMap(([id,game])=>Object.values(game.versions).map(release=>view(id,release))).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))};
     },
-    async begin(owner,input,{wholeWork=false,memberHtml=false,origin}={}) {
+    async begin(owner,input,{wholeWork=false,memberHtml=false,origin,workId}={}) {
       requireValue(input?.rightsConfirmed===true && typeof input.projectId==='string' && validId.test(input.projectId) && typeof input.releaseId==='string' && HEX.test(input.releaseId) &&
         HEX.test(input.sha256||'') && Number.isSafeInteger(input.revision)&&input.revision>=0,400,'请确认发行授权、作品和修订');
       const limit=memberHtml?memberHtmlLimit:maxBytes;
       requireValue(Number.isSafeInteger(input.size)&&input.size>0&&input.size<=limit,413,memberHtml?'请选择不超过 50 MB 的非空 HTML 文件':'请导出 40 MiB 以内的独立 HTML');
       if(wholeWork||memberHtml)requireValue(input.releaseId===input.sha256,400,'整作发行须绑定已核对的 HTML 摘要');
       const fields={title:field(input.title,120,true),authorName:field(input.authorName,80,true),description:field(input.description??'',600),language:field(input.language??'zh-CN',24,true),genre:field(input.genre??'visual-novel',48,true)};
-      const id=digest(owner+'\n'+input.projectId).slice(0,32);
+      if(workId!==undefined)requireValue(memberHtml&&typeof workId==='string'&&/^[a-f0-9]{32}$/.test(workId),400,'作品编号无效');
+      const id=workId??digest(owner+'\n'+input.projectId).slice(0,32);
       const identity=[input.releaseId,input.revision,input.sha256,fields];
       if(wholeWork)identity.push('whole-work');
       if(memberHtml)identity.push('member-html');
       const version=digest(JSON.stringify(identity)).slice(0,32);
       const release=await storage.update(games=>{
+        if(workId)requireValue(games[id]?.owner===owner,404,'没有这个作品');
         if(!games[id]){
           requireValue(Object.keys(games).length<64&&Object.values(games).filter(g=>g.owner===owner).length<8,429,'试点作品配额已满');
           games[id]={owner,current:null,versions:{}};

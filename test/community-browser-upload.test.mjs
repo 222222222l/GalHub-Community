@@ -52,4 +52,16 @@ test('a signed-in author submits a 50 MiB HTML, retries and cannot finish anothe
   for await(const chunk of frame.body){size+=chunk.length;firstChunk??=Buffer.from(chunk).toString('utf8');}
   assert.match(firstChunk,/^<script>/);assert.ok(size>memberHtmlLimit);
   assert.match(frame.headers.get('content-security-policy'),/sandbox allow-scripts;/);
+  const update={...metadata,title:'更名后的作品',workId:item.id};
+  assert.equal((await begin(update,bob)).status,404);
+  const newer=await (await begin(update)).json();assert.equal(newer.id,item.id);assert.notEqual(newer.version,item.version);
+  const withdraw=h=>req('/v1/account/withdraw',{id:item.id,version:item.version},h);
+  assert.equal((await withdraw(bob)).status,404);
+  assert.equal((await withdraw({...alice,'X-GalHub-Account':bob['X-GalHub-Account']})).status,409);
+  assert.equal((await (await withdraw(alice)).json()).status,'withdrawn');
+  assert.equal((await withdraw(alice)).status,200);
+  for(const action of ['play','frame','download']){
+    for(const suffix of ['', '/'+item.version])assert.equal((await fetch(player+'/'+action+'/'+item.id+suffix)).status,404);
+  }
+  assert.equal((await (await fetch(base+'/v1/games')).json()).games.length,0);
 });

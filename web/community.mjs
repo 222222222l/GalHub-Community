@@ -165,6 +165,6 @@ if(!['recent','oldest','title','likes','favorites'].includes(state.sort))state.s
 $('sort').value=state.sort;$('sort').onchange=e=>{state.sort=e.target.value;storeView();render();};
 document.addEventListener('keydown',e=>{if(e.key==='/' && !e.metaKey && !e.altKey && !e.ctrlKey && !e.target.closest('input,textarea,select,[contenteditable=true]') && !$('details').open){e.preventDefault();$('community-query').focus();}});
 void load();
-updateReaction=await connectAccount({notify,onChange(user){member=user;saved=user?new Set(user.favorites):guestSaved;render();},onCounts(id,counts){
+updateReaction=await connectAccount({notify,onCatalogChange:load,onChange(user){member=user;saved=user?new Set(user.favorites):guestSaved;render();},onCounts(id,counts){
   const game=state.games.find(item=>item.id===id);if(game){Object.assign(game,counts);render();}
 }});

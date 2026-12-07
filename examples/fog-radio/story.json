@@ -1,0 +1,183 @@
+{
+  "format": "galgame-script",
+  "version": 1,
+  "title": "雾频来信",
+  "characters": [
+    {
+      "id": "rin",
+      "name": "凛",
+      "description": "雾港电台的值班搭档，听出了姐姐儿时的暗号。",
+      "appearance": "短青发、琥珀色眼睛，深蓝制服与耳机。"
+    }
+  ],
+  "worldlines": [
+    {
+      "id": "main",
+      "name": "值夜",
+      "shots": [
+        {
+          "id": "first-watch",
+          "title": "第一次值夜",
+          "location": "雾港电台",
+          "messages": [
+            {
+              "role": "narrator",
+              "content": "你是第一次值夜的见习报务员。天亮之前，有个声音想听见你的回答。"
+            }
+          ],
+          "choices": []
+        },
+        {
+          "id": "knock",
+          "title": "雾里的暗号",
+          "location": "雾港电台",
+          "messages": [
+            {
+              "role": "character",
+              "characterId": "rin",
+              "content": "你听到了吗？三短，一长。小时候，我跟姐姐约好，回港就这样敲门。"
+            },
+            {
+              "role": "narrator",
+              "content": "凛把话筒推给你。海雾里，那串响声又来了一次。"
+            }
+          ],
+          "choices": [
+            {
+              "label": "我替你问问，是谁在敲门。"
+            },
+            {
+              "label": "凛，这一句，你来回。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "echo",
+      "name": "欠你的橘子糖",
+      "parentId": "main",
+      "forkShotId": "knock",
+      "entryChoice": "我替你问问，是谁在敲门。",
+      "shots": [
+        {
+          "id": "first-watch",
+          "title": "第一次值夜",
+          "location": "雾港电台",
+          "messages": [
+            {
+              "role": "narrator",
+              "content": "你是第一次值夜的见习报务员。天亮之前，有个声音想听见你的回答。"
+            }
+          ],
+          "choices": []
+        },
+        {
+          "id": "knock",
+          "title": "雾里的暗号",
+          "location": "雾港电台",
+          "messages": [
+            {
+              "role": "character",
+              "characterId": "rin",
+              "content": "你听到了吗？三短，一长。小时候，我跟姐姐约好，回港就这样敲门。"
+            },
+            {
+              "role": "narrator",
+              "content": "凛把话筒推给你。海雾里，那串响声又来了一次。"
+            }
+          ],
+          "choices": [
+            {
+              "label": "我替你问问，是谁在敲门。"
+            },
+            {
+              "label": "凛，这一句，你来回。"
+            }
+          ]
+        },
+        {
+          "id": "reply",
+          "title": "欠你的橘子糖",
+          "location": "雾港电台",
+          "messages": [
+            {
+              "role": "character",
+              "characterId": "rin",
+              "content": "等她上岸，我要说是你猜出来的。"
+            },
+            {
+              "role": "narrator",
+              "content": "凛把最后一颗橘子糖放在你的手里。她第一次把你的名字写在自己旁边。"
+            }
+          ],
+          "choices": [],
+          "ending": "欠你的橘子糖"
+        }
+      ]
+    },
+    {
+      "id": "dawn",
+      "name": "一起看的日出",
+      "parentId": "main",
+      "forkShotId": "knock",
+      "entryChoice": "凛，这一句，你来回。",
+      "shots": [
+        {
+          "id": "first-watch",
+          "title": "第一次值夜",
+          "location": "雾港电台",
+          "messages": [
+            {
+              "role": "narrator",
+              "content": "你是第一次值夜的见习报务员。天亮之前，有个声音想听见你的回答。"
+            }
+          ],
+          "choices": []
+        },
+        {
+          "id": "knock",
+          "title": "雾里的暗号",
+          "location": "雾港电台",
+          "messages": [
+            {
+              "role": "character",
+              "characterId": "rin",
+              "content": "你听到了吗？三短，一长。小时候，我跟姐姐约好，回港就这样敲门。"
+            },
+            {
+              "role": "narrator",
+              "content": "凛把话筒推给你。海雾里，那串响声又来了一次。"
+            }
+          ],
+          "choices": [
+            {
+              "label": "我替你问问，是谁在敲门。"
+            },
+            {
+              "label": "凛，这一句，你来回。"
+            }
+          ]
+        },
+        {
+          "id": "pair",
+          "title": "一起看的日出",
+          "location": "雾港电台",
+          "messages": [
+            {
+              "role": "character",
+              "characterId": "rin",
+              "content": "那你陪着我。"
+            },
+            {
+              "role": "narrator",
+              "content": "你和凛一起按下通话键，轻轻敲了四下。海面上，一盏船灯跟着亮了四次。"
+            }
+          ],
+          "choices": [],
+          "ending": "一起看的日出"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 # 实施状态
 
+## 2026-12-07 C 端社区首版候选包
+
+增加本机发布练习场、作者撤回指定版本、保留作品链接的新版投稿、《雾频来信》双结局示例和本机 ComfyUI 工作流。日出 CG 已在 RTX 4070 Ti 实际生成。正式目录的升级需独立部署。操作见 [社区教程](COMMUNITY-PREVIEW.md)。
+
 ## 2026-12-04 C 端工作台内的作品社区
 
 用户已在本机手动验收侧栏「社区」和 HTML 导出后的「上传到作品社区」，并确认推送。此后向原仓库的 `integration/community-desktop-main-20261202` 分支推送时，GitHub Actions 将当前源码树同步至 [GalHub-Community](https://github.com/222222222l/GalHub-Community) 的 `main`。目标仓库从本次验收快照独立记录历史，每次同步提交的 `Source-Commit` 指向原提交。

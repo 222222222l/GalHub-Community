@@ -32,4 +32,8 @@ dialog{border:0;padding:0;border-radius:18px;background:var(--paper);color:var(-
 #account-dialog .community-upload .upload-rights{display:flex;align-items:flex-start;gap:8px;font-size:14px}
 #account-dialog .community-upload input[type=checkbox]{width:auto;margin-top:4px}
 .community-upload progress{width:100%}
+.submission-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 0;border-bottom:1px solid #ddd}
+.submission-row strong,.submission-row small{width:100%}
+.submission-row small{color:#5b564d}
+.practice-note{margin:0;padding:7px 4vw;background:#f3e8c9;color:#372f22;font-size:14px;text-align:center}
 @media(max-width:480px){.mast nav{gap:7px}.mast-inner{gap:5px}#account-entry{max-width:6em}.mast nav #discover{display:none}}

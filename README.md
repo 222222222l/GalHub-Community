@@ -1,5 +1,7 @@
 # Agentic-Galhub
 
+**首次体验**　打开发行包里的 `docs/雾频来信.html`，选一句话回应凛。双击 `Community-Practice.cmd` 可以跟着[玩家与作者教程](docs/COMMUNITY-PREVIEW.md)在本机练习投稿。
+
 项目开发统一按[开发总计划](docs/DEVELOPMENT-PLAN.md)领取。先完成回合制守点战；素材精修与无限生成画布归入素材制作，企业 Demo 单独排期。
 
 Windows 内测发行包提供一键安装、独立用户数据目录和随包运行时。安装步骤见 [Windows 安装教程](docs/INSTALL-WINDOWS.md)，功能验收见 [内测清单](docs/BETA-TEST-CHECKLIST.md)；维护者构建契约见 [Release 说明](docs/RELEASE.md)。
@@ -53,4 +55,4 @@ node scripts/preview-copy.mjs 14320 .data-e2e --settings-from .data-e2e
 
 ## 权利与公开边界
 
-保持私有，不发布项目数据、业务端点、密钥或第三方素材。字体、工作流、提示词和依赖保留各自来源与许可。没有给整个项目或生成素材新增开源授权；对外展示仅使用已获准的样例与可核验贡献说明。
+原创 C 端代码及《雾频来信》教学示例按 [Apache-2.0](LICENSE) 授权。具体范围和第三方权利见 [NOTICE](NOTICE)。用户自己的作品保留各自的授权条件。

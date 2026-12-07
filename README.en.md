@@ -1,5 +1,7 @@
 # Agentic-Galhub
 
+Play Fog Radio from the Windows ZIP, then launch Community-Practice.cmd to rehearse publishing locally. [Chinese walkthrough](docs/COMMUNITY-PREVIEW.md).
+
 Development priorities, dependencies, and acceptance criteria: [Development plan](docs/DEVELOPMENT-PLAN.md).
 
 [中文](README.md) · [English](README.en.md)
@@ -50,4 +52,4 @@ Restart behavior follows current [AGENTS.md](AGENTS.md) and task authorization. 
 
 ## Rights and publication
 
-The repository remains private. Do not publish project data, business endpoints, credentials, or third-party assets. Fonts, workflows, prompts, and dependencies retain their provenance and terms. No new project-wide or generated-asset license is granted; public demonstrations require cleared examples and verifiable contribution statements.
+The original consumer application and Fog Radio teaching materials are licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for scope and third-party exceptions. User games retain their own terms.

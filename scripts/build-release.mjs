@@ -1,3 +1,4 @@
+import {fogRadio} from './fog-radio.mjs';
 import {packagePlugins} from './package-plugins.mjs';
 import {readFile,writeFile,readdir,mkdir,copyFile,stat,access} from 'node:fs/promises';
 import {join,resolve,dirname,relative,extname,basename} from 'node:path';
@@ -41,6 +42,13 @@ async function copyTree(source,target,{compile=false,exclude=()=>false}={}){
   }
 }
 for(const folder of ['server','web','resources','prompt'])await copyTree(join(root,folder),'app/'+folder,{compile:true,exclude:n=>n==='__pycache__'||n.endsWith('.map')||folder==='web'&&['access.html','access.mjs','viewer.html','viewer.mjs'].includes(n)});
+for(const name of ['LICENSE','NOTICE'])await put('licenses/'+name,await readFile(join(root,name)));
+for(const name of ['accounts.mjs','catalog.mjs','storage.mjs','server.mjs','email.mjs','player.js','frame-storage.js'])
+  await put('app/cloud/gcp/'+name,await readFile(join(root,'cloud/gcp',name)));
+for(const name of ['community-practice.mjs','fog-radio.mjs','generate-fog-dawn.mjs'])
+  await put('app/scripts/'+name,await readFile(join(root,'scripts',name)));
+await copyTree(join(root,'examples/fog-radio'),'app/examples/fog-radio');
+await put('docs/雾频来信.html',await fogRadio());
 const catalog = await packagePlugins(join(destination,'app/resources/offline-plugins'));
 await put('app/resources/plugin-index.json',JSON.stringify(catalog.map(item=>({...item,bundled:true})),null,2));
 for(const skill of ['gal-script-json','gal-worldbook','galgame-ui-design','qwen-image21-edit'])await copyTree(join(root,'skills',skill),'app/skills/'+skill);
@@ -81,9 +89,9 @@ const ffversion=execFileSync(join(ffbin,'ffmpeg.exe'),['-version'],{encoding:'ut
 await put('licenses/THIRD-PARTY.txt','Node '+nodeVersion+' — https://nodejs.org/\nCPython '+pythonVersion+' — https://www.python.org/\nPillow '+pyVersion.split(' ')[1]+' — https://pillow.readthedocs.io/\nFFmpeg source/build documentation: https://ffmpeg.org/download.html ; https://github.com/BtbN/FFmpeg-Builds\n'+ffversion+'\nWebGAL 4.6.6: see app/.runtime/webgal-4.6.6/installation.json and LICENSE.\nFont licenses are preserved alongside app/resources/fonts.\nThese components retain their own licenses. LGPL components remain separate replaceable executables/libraries; rebuilding instructions and corresponding source references are available from the listed upstream distributions.\n');
 }
 await copyTree(join(root,'release/windows'),'windows',{exclude:n=>n.endsWith('.cmd')});
-for(const command of ['Install.cmd','Start.cmd','Stop.cmd']){await put(command,await readFile(join(root,'release/windows',command)));}
-for(const doc of ['INSTALL-WINDOWS.md','UPDATE-WINDOWS.md','BETA-TEST-CHECKLIST.md'])await put('docs/'+doc,await readFile(join(root,'docs',doc)));
-await put('README.txt','Agentic-Galhub '+pkg.version+' — Windows x64 个人创作内测版\r\n\r\n解压到普通本地目录，双击 Install.cmd 一键安装并启动。无需安装 Node/Python/FFmpeg。\r\n也可双击 Start.cmd 免安装运行。\r\n安装教程：docs/INSTALL-WINDOWS.md\r\n工坊插件：随包提供 18 项，打开「更多 → 工作区插件管理」即可离线安装。\r\n功能测试清单：docs/BETA-TEST-CHECKLIST.md\r\n首次登录：从启动窗口显示的 auth/initial-admin-token.txt 文件读取 Token。不要分享该文件。\r\n工程和设置保存在独立用户数据目录；应用包不含开发者工程、模型或账户凭据。\r\n外部 AI/ComfyUI 需由测试者配置自己的连接。\r\n');
+for(const command of ['Install.cmd','Start.cmd','Stop.cmd','Community-Practice.cmd']){await put(command,await readFile(join(root,'release/windows',command)));}
+for(const doc of ['INSTALL-WINDOWS.md','UPDATE-WINDOWS.md','BETA-TEST-CHECKLIST.md','COMMUNITY-PREVIEW.md'])await put('docs/'+doc,await readFile(join(root,'docs',doc)));
+await put('README.txt','Agentic-Galhub '+pkg.version+' — Windows x64 个人创作内测版\r\n\r\n解压到普通本地目录，双击 Install.cmd 一键安装并启动。无需安装 Node/Python/FFmpeg。\r\n也可双击 Start.cmd 免安装运行。\r\n角色扮演试玩：docs/雾频来信.html。双击 Community-Practice.cmd 在本机练习投稿。教程：docs/COMMUNITY-PREVIEW.md。\r\n安装教程：docs/INSTALL-WINDOWS.md\r\n工坊插件：随包提供 18 项，打开「更多 → 工作区插件管理」即可离线安装。\r\n功能测试清单：docs/BETA-TEST-CHECKLIST.md\r\n首次登录：从启动窗口显示的 auth/initial-admin-token.txt 文件读取 Token。不要分享该文件。\r\n工程和设置保存在独立用户数据目录；应用包不含开发者工程、模型或账户凭据。\r\n外部 AI/ComfyUI 需由测试者配置自己的连接。\r\n');
 const files=[];
 async function walk(dir,prefix=''){for(const entry of (await readdir(dir,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name,'en'))){const path=prefix+entry.name;if(path==='release-manifest.json')continue;if(entry.isDirectory())await walk(join(dir,entry.name),path+'/');else{const bytes=await readFile(join(dir,entry.name));files.push({path,bytes:bytes.length,sha256:sha(bytes)});}}}
 await walk(destination);
