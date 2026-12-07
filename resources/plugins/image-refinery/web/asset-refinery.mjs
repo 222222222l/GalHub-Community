@@ -36,7 +36,7 @@ export async function createDraft(item, {candidate} = {}) {
   const original = await readImage(item.asset);
   const current = candidate && candidate.asset.filename !== item.asset.filename ? await readImage(candidate.asset) : original;
   const history = imageHistory(current);
-  return {original, history, saved: history.value};
+  return {original, history, saved: history.value, operations:new WeakMap()};
 }
 
 export async function saveDraft(draft, {api, project, payload}) {
@@ -51,6 +51,7 @@ export async function saveDraft(draft, {api, project, payload}) {
   const prior = target?.variantId ? character?.portraitVariants?.find(v => v.id === target.variantId)?.asset : character?.portrait;
   const result = await api('/projects/' + project.id + '/image-edit', {
     ...payload,
+    editParameters:{width:snapshot.width,height:snapshot.height,operations:draft.data.operations.get(snapshot)||[]},
     base64: canvas.toDataURL('image/png').split(',')[1],
     ...(target ? {replacePortrait: {...target, expectedFilename: prior?.filename || null}} : {})
   });
@@ -71,9 +72,14 @@ const styles = `.refinery-toolbar,.refinery-selection{display:flex;align-items:c
 #asset-refinery .refinery-toolbar,#asset-refinery .refinery-selection,#asset-refinery .refinery-navigation-hint{flex-shrink:0}
 @media(max-width:700px){.refinery-toolbar{gap:5px}}`;
 
-export function mount(host, draft, {onChange, isBusy}) {
+export function mount(host, draft, {onChange, isBusy, uiText = text => text}) {
   const {history, original} = draft.data;
   let tool = draft.data.tool || 'wand';
+  let selectionParameters;
+  function commit(next,operation){
+    const previous=draft.data.operations.get(history.value)||[];
+    if(history.commit(next))draft.data.operations.set(history.value,[...previous,operation].slice(-100));
+  }
   let mask = null, selected = 0, rect = null, path = [], gesture = null;
   let zoom = 0, pan = null, space = false;
   const q = selector => host.querySelector(selector);
@@ -118,7 +124,7 @@ export function mount(host, draft, {onChange, isBusy}) {
   q('#refinery-lasso-finish').onclick = finishLasso;
   q('#refinery-crop').onclick = () => {
     if (rect && !isBusy()) {
-      history.commit(cropImage(history.value, rect));
+      commit(cropImage(history.value, rect),{type:'crop',...rect});
       clearSelection();
       draw();
     }
@@ -183,6 +189,7 @@ export function mount(host, draft, {onChange, isBusy}) {
     if (tool !== 'lasso' || mask) clearSelection();
     if (tool === 'wand') {
       const {width, height} = history.value;
+      selectionParameters={tool,x:p.x,y:p.y,tolerance:Number(q('#refinery-tolerance').value),contiguous:q('#refinery-contiguous').checked};
       setMask(wandSelection(history.value, Math.min(width - 1, p.x), Math.min(height - 1, p.y),
         Number(q('#refinery-tolerance').value), q('#refinery-contiguous').checked));
     } else {
@@ -230,10 +237,10 @@ export function mount(host, draft, {onChange, isBusy}) {
     q('#refinery-clear').disabled = !selected && !rect && !path.length;
     q('#refinery-crop').disabled = !rect || busy;
     q('#refinery-lasso-finish').disabled = path.length < 3 || busy;
-    q('#refinery-selection-info').textContent = rect ? '裁剪：' + rect.width + ' × ' + rect.height + ' px'
-      : selected ? '已选 ' + selected + ' 个像素 · 删除背景或仅保留主体'
-      : path.length ? '套索已放置 ' + path.length + ' 个点 · 继续点选后「完成套索」'
-      : '魔棒点击背景；套索拖动圈选，或逐点点击后完成。';
+    q('#refinery-selection-info').textContent = rect ? uiText('裁剪：') + rect.width + ' × ' + rect.height + ' px'
+      : selected ? uiText('已选 ') + selected + uiText(' 个像素 · 删除背景或仅保留主体')
+      : path.length ? uiText('套索已放置 ') + path.length + uiText(' 个点 · 继续点选后「完成套索」')
+      : uiText('魔棒点击背景；套索拖动圈选，或逐点点击后完成。');
   }
 
   function setMask(next) {
@@ -258,13 +265,14 @@ export function mount(host, draft, {onChange, isBusy}) {
 
   function applySelection(keep) {
     if (isBusy() || !selected) return;
-    history.commit(eraseSelection(history.value, mask, keep));
+    commit(eraseSelection(history.value, mask, keep),{type:keep?'keep-selection':'erase-selection',...selectionParameters});
     clearSelection();
     draw();
   }
 
   function finishLasso() {
     if (isBusy() || path.length < 3) return;
+    selectionParameters={tool:'lasso',points:path.length<=256?path.map(p=>[p.x,p.y]):undefined,checkpointOnly:path.length>256};
     setMask(lassoSelection(history.value.width, history.value.height, path));
     path = [];
     gesture = null;

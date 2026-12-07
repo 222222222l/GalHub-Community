@@ -15,9 +15,12 @@ function uniqueName(project,name,kind,location,except){
 export function registerLibraryAsset(project,kind,asset,input={}){
   assert(MEDIA_KINDS.includes(kind),'素材类型无效');project.libraryAssets||=[];project.libraryEvents||=[];
   const existing=project.libraryAssets.find(a=>a.kind===kind&&a.asset.filename===asset.filename);
-  if(existing)return existing;
+  if(existing){
+    if(!input.nodeOnly)delete existing.nodeOnly;
+    return existing;
+  }
   const location=libraryLocation(project,input),name=uniqueName(project,input.name||assetKindNames[kind]+' '+new Date().toISOString().slice(0,19).replace('T',' '),kind,location);
-  const item={id:id(),name,kind,...location,asset:clone(asset),createdAt:new Date().toISOString()};
+  const item={id:id(),name,kind,...(input.nodeOnly?{nodeOnly:true}:{}),...location,asset:clone(asset),createdAt:new Date().toISOString()};
   project.libraryAssets.push(item);appendEvent({events:project.libraryEvents},'library.asset.added',item);return item;
 }
 export function organizeLibraryAsset(project,kind,asset,input){

@@ -29,6 +29,11 @@ __pycache__/
 config/auth/
 **/admin-rotation.pending.json
 **/admin-tokens/
+**/.galhub-mcp-backups/
+**/project-mcp/*/config-history/
+**/project-mcp/*/*.grant
+**/project-mcp/*/*.json
+**/project-mcp/*/bridge-*.mjs
 **/community-receipts/
 **/studio-agent/chats/
 **/studio-agent/workspaces/

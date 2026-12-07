@@ -2,7 +2,7 @@
   "id": "image-refinery",
   "name": "图片精修",
   "description": "使用裁片、魔棒及套索编辑图片，保留源素材并将结果保存为 PNG。",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "engineApiVersion": 1,
   "format": "asset-processor/v1",
   "entry": "process.mjs",

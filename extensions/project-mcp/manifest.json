@@ -1,0 +1,25 @@
+{
+  "id": "project-mcp",
+  "name": "项目 MCP 接入",
+  "description": "为本机外部 Agent 签发可撤销的工程授权。",
+  "version": "1.1.0",
+  "engineApiVersion": 1,
+  "entry": "index.mjs",
+  "platforms": [
+    "*"
+  ],
+  "capabilities": [
+    {
+      "id": "project.mcp",
+      "name": "外部 Agent 工程接入"
+    }
+  ],
+  "assets": [
+    "bridge.mjs",
+    "settings.mjs",
+    "client-files.mjs",
+    "vendor/config-parsers.mjs",
+    "vendor/smol-toml-LICENSE.txt",
+    "vendor/jsonc-parser-LICENSE.txt"
+  ]
+}

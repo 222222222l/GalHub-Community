@@ -16,7 +16,7 @@ export function filterAssetItems(list,{folder='all',kind='all',query=''}={}){
 }
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
-export function createAssetStudio({ context, recovery, api, toast, onProject, redraw, openModal, onScene, onUIAsset, onVoiceAsset, onSceneAsset, isSource=()=>false, dialogueStyles=()=>null,beforeRemove=async()=>{},onRemoved=()=>{} }) {
+export function createAssetStudio({ context, recovery, api, toast, onProject, redraw, openModal, onScene, onUIAsset, onVoiceAsset, onSceneAsset, isSource=()=>false, dialogueStyles=()=>null,beforeRemove=async()=>{},onRemoved=()=>{}, onCatalog }) {
   let catalog = [], loading = null, loaded = false, failure = '', scope = 'project', folder = 'all', kind = 'all', query = '', selected = '', showDialogue = true;
   let activeKey = '', entry, gesture = null;let snapEnabled=recovery()?.read('stage-snap')?.enabled!==false;
   const portraitStage=createPortraitStage({host:$('stage-actors'),actorStyle,resolveModel:dynamicModelForActor,assetUrl:a=>a.url,onError:e=>toast(e.message,true)});
@@ -69,10 +69,27 @@ export function createAssetStudio({ context, recovery, api, toast, onProject, re
     delete actor.expressionPatch; Object.assign(actor, { asset: copy(item.asset), label: item.title, variantId: item.variantId || '' });
     changed();
   }
+  let refreshAgain = false;
+  function ensureCatalog() { return loading || (loaded ? undefined : refresh()); }
   async function refresh() {
-    if (loading) return loading;
+    if (loading) {
+      // A write may have finished after the pending read took its snapshot.
+      refreshAgain = true;
+      return loading;
+    }
     loading = (async () => {
-      try { const data = await api('/assets'); catalog = data.items; fontFaces(); loaded = true; failure = ''; }
+      try {
+        let data;
+        do {
+          refreshAgain = false;
+          data = await api('/assets');
+        } while (refreshAgain);
+        catalog = data.items;
+        loaded = true;
+        failure = '';
+        fontFaces();
+        onCatalog(data);
+      }
       catch (error) { failure = error.message; toast(uiText('素材库加载失败：') + failure, true); }
       finally { loading = null; if (['assets','stage'].includes(context().pane)) { renderGrid(); renderInspector(); updateCounts(); renderGizmo(ensure().stage); } }
     })();
@@ -88,7 +105,7 @@ export function createAssetStudio({ context, recovery, api, toast, onProject, re
     const label = document.createElement('label'); label.className = 'field'; label.textContent = uiText('编排目标镜头'); label.append(select); if(context().pane==='stage')$('asset-scope').closest('label').before(label);
     $('asset-scope').onchange = e => { scope = e.target.value; renderGrid(); updateCounts(); redraw(); renderInspector(); };
     $('asset-add-chapter').onclick=()=>editChapter();
-    if (!loaded) refresh(); else updateCounts();
+    if (!loaded) ensureCatalog(); else updateCounts();
   }
   function updateCounts() {
     const root=$('asset-tree');if(!root)return;const list=currentItems();
@@ -116,15 +133,18 @@ export function createAssetStudio({ context, recovery, api, toast, onProject, re
     const dest = { scope: target === 'common' ? 'common' : 'chapter', chapterId: target === 'common' ? null : target.slice(8) };
     let uploaded = 0;
     toast(uiText('正在导入 ') + files.length + uiText(' 个本地素材…'));
-    for (const file of files) {
-      if (context().project.id !== pid) throw new Error(uiText('作品已切换，导入已中止'));
-      const uploadKind = inferUploadKind(file);
-      const base64 = await fileToBase64(file);
-      const p = await api('/projects/' + pid + '/library-upload', { revision: context().project.revision, ...dest, kind: uploadKind, filename: file.name, base64 });
-      if (context().project.id === pid) onProject(p);
-      uploaded++;
+    try {
+      for (const file of files) {
+        if (context().project.id !== pid) throw new Error(uiText('作品已切换，导入已中止'));
+        const uploadKind = inferUploadKind(file);
+        const base64 = await fileToBase64(file);
+        const p = await api('/projects/' + pid + '/library-upload', { revision: context().project.revision, ...dest, kind: uploadKind, filename: file.name, base64 });
+        if (context().project.id === pid) onProject(p);
+        uploaded++;
+      }
+    } finally {
+      if (uploaded) { await refresh(); renderGrid(); updateCounts(); redraw(); }
     }
-    await refresh(); renderGrid(); updateCounts(); redraw();
     toast(uiText('已成功导入 ') + uploaded + uiText(' 个本地素材到当前作品'));
   }
   function triggerQuickUpload() {
@@ -274,8 +294,8 @@ export function createAssetStudio({ context, recovery, api, toast, onProject, re
       return '<details class="asset-group" data-asset-group="'+esc(g.key)+'"'+(open?' open':'')+'><summary><strong>'+esc(g.label)+'</strong><small>'+g.items.length+uiMarkup(' 件</small><button type="button" class="asset-group-pick" data-select-group="')+esc(g.key)+uiMarkup('">全选本组</button></summary>')+(open?'<div class="asset-tiles">'+g.items.slice(0,limit).map(a=>{
         const onStage=context().pane==='stage'&&!isSource()&&used.has(a.asset.filename),origin=a.references.find(r=>r.projectId===context().project.id)||a.references[0];
         const checked=batchAssets.has(a.id),fInfo=facets.get(a.id);
-      return '<article class="asset-tile' + (onStage ? ' on-stage' : '') + (checked ? ' is-checked' : '') + '" data-tile-kind="' + esc(a.kind) + '"><div class="asset-thumb ' + (['portrait','ui'].includes(a.kind) ? 'checker' : '') + '">' + (a.asset.mime.startsWith('image/') ? '<button data-inspect-asset="' + esc(a.id) + uiText('" aria-label="查看 ') + esc(a.title) + '"><img loading="lazy" src="' + esc(a.asset.url) + '" alt="' + esc(a.title) + '"></button>' : a.kind==='video'?'<video controls preload="metadata" style="width:100%" src="'+esc(a.asset.url)+'"></video>':'<span class="audio-glyph">'+(a.kind==='bgm'?'♫':a.kind==='voice'?'◉':'◖')+'</span><audio controls preload="none" src="' + esc(a.asset.url) + uiText('" aria-label="试听 ') + esc(a.title) + '"></audio>') + '<span class="asset-chip">' + (onStage ? uiText('舞台中') : fInfo?.used ? uiText('使用中') : a.asset.alpha ? uiText('透明 PNG') : labels[a.kind]) + uiMarkup('</span><label class="asset-check-pill" title="勾选以批量修改或移除"><input type="checkbox" data-batch-asset-id="')+esc(a.id)+'"'+(checked?' checked':'')+(!a.references.some(r=>r.projectId===context().project.id)?' disabled':'')+uiText(' aria-label="选择 ')+esc(a.title)+'"></label></div><div class="asset-tile-body"><strong title="' + esc(a.title) + '">' + esc(a.title) + '</strong><small>' + esc((fInfo?.characters||[]).map(c=>c.name).join('、')||(a.folder&&a.folder!=='common'?(directories().find(d=>d.id===a.folder)?.name||''):'')||origin?.projectTitle||uiText('共用素材')) + '</small><div class="asset-tile-actions"><button '+(a.kind==='video'&&!isSource()?uiText('disabled title="视频可预览、下载及打包；暂不支持舞台播放" '):'')+'data-use-asset="' + esc(a.id) + '" class="' + (onStage ? '' : 'primary') + '">' + (isSource()?uiText('插入场景'):a.kind==='voice'?uiText('绑定台词'):a.kind === 'portrait' ? uiText('＋ 上舞台') : a.kind==='ui'?uiText('去 UI 绑定'):uiText('设为')+labels[a.kind].slice(-2)) + '</button><button data-inspect-asset="' + esc(a.id) + '" title="预览、重命名、分类与下载">' + (a.asset.mime.startsWith('audio/') ? uiText('试听 / 详情') : uiText('详情')) + '</button>'+ (a.kind==='cg'&&!isSource()?'<button data-cg-scene="'+esc(a.id)+uiMarkup('" title="铺满画面并隐藏立绘">独占CG</button>'):'') +'</div></div></article>';
-      }).join('')+'</div>'+(g.items.length>limit?'<button class="asset-group-more" data-more-group="'+esc(g.key)+'">继续加载 '+Math.min(24,g.items.length-limit)+uiText(' 件（剩余 ')+(g.items.length-limit)+uiMarkup(' 件）</button>'):''):'')+'</details>';
+      return '<article class="asset-tile' + (onStage ? ' on-stage' : '') + (checked ? ' is-checked' : '') + '" data-tile-kind="' + esc(a.kind) + '"><div class="asset-thumb ' + (['portrait','ui'].includes(a.kind) ? 'checker' : '') + '">' + (a.asset.mime.startsWith('image/') ? '<button data-inspect-asset="' + esc(a.id) + uiText('" aria-label="查看 ') + esc(a.title) + '"><img loading="lazy" src="' + esc(a.asset.url) + '" alt="' + esc(a.title) + '"></button>' : a.kind==='video'?'<video controls preload="metadata" style="width:100%" src="'+esc(a.asset.url)+'"></video>':'<span class="audio-glyph">'+(a.kind==='bgm'?'♫':a.kind==='voice'?'◉':'◖')+'</span><audio controls preload="none" src="' + esc(a.asset.url) + uiText('" aria-label="试听 ') + esc(a.title) + '"></audio>') + '<span class="asset-chip">' + (onStage ? uiText('舞台中') : fInfo?.used ? uiText('使用中') : a.asset.alpha ? uiText('透明 PNG') : labels[a.kind]) + uiMarkup('</span><label class="asset-check-pill" title="勾选以批量修改或移除"><input type="checkbox" data-batch-asset-id="')+esc(a.id)+'"'+(checked?' checked':'')+(!a.references.some(r=>r.projectId===context().project.id)?' disabled':'')+uiText(' aria-label="选择 ')+esc(a.title)+'"></label></div><div class="asset-tile-body"><strong title="' + esc(a.title) + '">' + esc(a.title) + '</strong><small>' + esc((fInfo?.characters||[]).map(c=>c.name).join('、')||(a.folder&&a.folder!=='common'?(directories().find(d=>d.id===a.folder)?.name||''):'')||origin?.projectTitle||uiText('共用素材')) + '</small><div class="asset-tile-actions"><button '+(a.kind==='video'&&!isSource()?uiText('disabled title="视频可预览、下载及打包；暂不支持舞台播放" '):'')+'data-use-asset="' + esc(a.id) + '" class="' + (onStage ? '' : 'primary') + '">' + (isSource()?uiText('插入场景'):a.kind==='voice'?uiText('绑定台词'):a.kind === 'portrait' ? uiText('＋ 上舞台') : a.kind==='ui'?uiText('去 UI 绑定'):uiText('设为')+' '+labels[a.kind]) + '</button><button data-inspect-asset="' + esc(a.id) + uiMarkup('" title="预览、重命名、分类与下载">') + (a.asset.mime.startsWith('audio/') ? uiText('试听 / 详情') : uiText('详情')) + '</button>'+ (a.kind==='cg'&&!isSource()?'<button data-cg-scene="'+esc(a.id)+uiMarkup('" title="铺满画面并隐藏立绘">独占CG</button>'):'') +'</div></div></article>';
+      }).join('')+'</div>'+(g.items.length>limit?'<button class="asset-group-more" data-more-group="'+esc(g.key)+'">'+uiText('继续加载')+' '+Math.min(24,g.items.length-limit)+uiText(' 件（剩余 ')+(g.items.length-limit)+uiMarkup(' 件）</button>'):''):'')+'</details>';
     }).join('')||'<div class="asset-empty"><h3>'+(failure?uiText('素材库暂不可用'):loaded?uiText('当前分类下暂无素材'):uiText('正在整理素材…'))+'</h3><p>'+esc(failure||uiText('直接将电脑里的图片/音频拖入此处，或点击上方「⇧ 导入本地文件」快速添加。'))+'</p></div>';
     $('asset-grid').querySelectorAll('[data-asset-group]').forEach(d=>d.querySelector('summary').onclick=e=>{if(e.target.closest('button'))return;e.preventDefault();expandedGroups.set(d.dataset.assetGroup,!d.open);renderGrid();});
     $('asset-grid').querySelectorAll('[data-more-group]').forEach(b=>b.onclick=()=>{groupLimits.set(b.dataset.moreGroup,(groupLimits.get(b.dataset.moreGroup)||24)+24);renderGrid();});
@@ -283,7 +303,7 @@ export function createAssetStudio({ context, recovery, api, toast, onProject, re
   }
   function inspect(a) {
     const origin = a.references.filter(r => r.type === 'character' || r.type === 'scene');
-    openModal(a.title, '<div class="asset-detail-media checker">' + (a.asset.mime.startsWith('image/') ? '<img src="' + esc(a.asset.url) + '" alt="' + esc(a.title) + '">' : a.kind==='video'?'<video controls style="max-width:100%" src="'+esc(a.asset.url)+'"></video>':'<audio controls src="' + esc(a.asset.url) + '"></audio>') + '</div><p class="form-note">' + esc(labels[a.kind]) + ' · ' + (a.asset.bytes / 1024 / 1024).toFixed(2) + ' MB · ' + esc(a.asset.mime) + (a.asset.alpha ? uiText(' · 原生透明通道 · ') + a.asset.alpha.width + ' × ' + a.asset.alpha.height : '') + uiMarkup('</p><h3>素材来源与使用位置</h3><p class="form-note">') + esc(origin.map(r => r.projectTitle + ' / ' + (r.turnTitle || r.characterName || '')).join('；') || '尚未绑定到角色或镜头') + '</p>' + (a.prompt ? uiMarkup('<label class="field">生成提示词<textarea readonly rows="4">') + esc(a.prompt) + '</textarea></label>' : '') + '<a class="asset-download" href="' + esc(a.asset.url) + '" download="' + esc(a.kind==='voice'?(a.title.replace(/[<>:"/\\|?*\u0000-\u001f]/g,' ').trim().slice(0,110)||'配音')+'.'+a.asset.filename.split('.').at(-1):a.asset.filename) + uiMarkup('">下载原始素材</a>'));
+    openModal(a.title, '<div class="asset-detail-media checker">' + (a.asset.mime.startsWith('image/') ? '<img src="' + esc(a.asset.url) + '" alt="' + esc(a.title) + '">' : a.kind==='video'?'<video controls style="max-width:100%" src="'+esc(a.asset.url)+'"></video>':'<audio controls src="' + esc(a.asset.url) + '"></audio>') + '</div><p class="form-note">' + esc(labels[a.kind]) + ' · ' + (a.asset.bytes / 1024 / 1024).toFixed(2) + ' MB · ' + esc(a.asset.mime) + (a.asset.alpha ? uiText(' · 原生透明通道 · ') + a.asset.alpha.width + ' × ' + a.asset.alpha.height : '') + uiMarkup('</p><h3>素材来源与使用位置</h3><p class="form-note">') + esc(origin.map(r => r.projectTitle + ' / ' + (r.turnTitle || r.characterName || '')).join('；') || uiText('尚未绑定到角色或镜头')) + '</p>' + (a.prompt ? uiMarkup('<label class="field">生成提示词<textarea readonly rows="4">') + esc(a.prompt) + '</textarea></label>' : '') + '<a class="asset-download" href="' + esc(a.asset.url) + '" download="' + esc(a.kind==='voice'?(a.title.replace(/[<>:"/\\|?*\u0000-\u001f]/g,' ').trim().slice(0,110)||uiText('配音'))+'.'+a.asset.filename.split('.').at(-1):a.asset.filename) + uiMarkup('">下载原始素材</a>'));
     const audio=$('modal-content').querySelector('audio');if(audio){audio.volume=audioAssetVolume(context().project.audioVolumes,a.asset);}
     const metadata=document.createElement('section');metadata.className='asset-metadata';metadata.innerHTML=uiMarkup('<h3>素材属性</h3><label class="field">素材类别<select id="library-asset-kind">')+(a.asset.mime.startsWith('image/')?['background','cg','portrait','ui']:a.asset.mime.startsWith('audio/')?['bgm','sfx','voice']:['video']).map(k=>'<option value="'+k+'"'+(k===a.kind?' selected':'')+'>'+labels[k]+'</option>').join('')+uiMarkup('</select></label><p class="form-note">类别只影响当前作品素材库及后续使用，已绑定的演出保持不变。雨声与音乐叠加请添加循环音效属性。</p><label class="field">素材名称<input id="library-asset-name" maxlength="120" value="')+esc(a.title)+uiMarkup('"></label><label class="field">归属目录<select id="library-asset-folder">')+directoryOptions(a.folder||'common')+uiMarkup('</select></label><p class="form-note">同目录同类型的重名自动编号。修改名称不改变已有镜头引用。</p><button id="library-asset-save" class="primary">保存素材属性</button>');$('modal-content').prepend(metadata);if(a.references.some(r=>r.projectId===context().project.id)){const button=document.createElement('button');button.id='library-asset-remove';button.textContent=uiText('从当前项目移除');button.onclick=()=>removeAsset(a);metadata.append(button);}
     $('library-asset-save').onclick=safeAction(async()=>{const f=$('library-asset-folder').value;onProject(await api('/projects/'+context().project.id+'/asset-metadata',{revision:context().project.revision,assetId:a.id,kind:$('library-asset-kind').value,name:$('library-asset-name').value,scope:f==='common'?'common':'chapter',chapterId:f==='common'?null:f.slice(8)}));await refresh();$('modal').close();toast(uiText('素材属性已保存'));});
@@ -475,7 +495,7 @@ export function createAssetStudio({ context, recovery, api, toast, onProject, re
     const a = stage.actors.find(a => a.id === selected);
     if (a) {
       const gizmo = document.createElement('div'); gizmo.className = 'stage-gizmo'; gizmo.dataset.stageGizmo = a.id;
-      gizmo.innerHTML = '<span class="actor-name">' + esc(a.label) + '</span><button class="actor-handle rotate" data-handle="rotate" aria-label="旋转 ' + esc(a.label) + uiMarkup('" title="拖动旋转">↻</button><button class="actor-handle scale" data-handle="scale" aria-label="缩放 ') + esc(a.label) + uiMarkup('" title="拖动缩放">↗</button>');
+      gizmo.innerHTML = '<span class="actor-name">' + esc(a.label) + uiMarkup('</span><button class="actor-handle rotate" data-handle="rotate" aria-label="旋转 ') + esc(a.label) + uiMarkup('" title="拖动旋转">↻</button><button class="actor-handle scale" data-handle="scale" aria-label="缩放 ') + esc(a.label) + uiMarkup('" title="拖动缩放">↗</button>');
       if (actorVariants(a).length > 1) gizmo.innerHTML += uiMarkup('<button type="button" class="actor-variant-arrow previous" data-variant-step="-1" aria-label="上一张差分" title="上一张差分（循环切换）">‹</button><button type="button" class="actor-variant-arrow next" data-variant-step="1" aria-label="下一张差分" title="下一张差分（循环切换）">›</button>');
       $('stage-actors').append(gizmo); updateGizmo();
       const img = document.querySelector('[data-stage-actor="' + a.id + '"] img'); if (!img.complete) img.onload = updateGizmo;
@@ -582,7 +602,7 @@ export function createAssetStudio({ context, recovery, api, toast, onProject, re
     groupLimits.clear();
     batchAssets.clear();
   }
-  return { focusLibrary, removeAssets:async ids=>{await refresh();return removeAssets(ids);},effectFrames,acceptEffectStage, pendingDrafts, saveAll, save, selectKind:value=>{kind=value;folder='all';}, sidebar, mountSidebar, mount, renderInspector, refresh, drawActors, libraryTarget:()=>({folder:folder==='all'?'common':folder,kind:kind==='all'?'background':kind}), stage: () => {const c=context(),base=ensure(),list=['replay','live'].includes(c.mode)?c.frames:draftFrames(c),style=['replay','live'].includes(c.mode)?c.project.dialogueStyle:dialogueStyles()?.value()||c.project.dialogueStyle,audio=resolveStage(list,c.index,c.line,style,c.project.characters);return ['replay','live'].includes(c.mode)||!base.dirty?audio:{...base.stage,...(style?{dialogueOpacity:style.dialogueOpacity,typography:style.typography,backgroundColor:style.backgroundColor,panel:style.panel,uiScale:style.uiScale,controls:style.controls}:{}),bgm:audio.bgm,bgmVolume:audio.bgmVolume,sfx:audio.sfx,sfxCueKey:audio.sfxCueKey,audioEffects:audio.audioEffects};}, isDirty: () => !['replay','live'].includes(context().mode) && ensure().dirty,
+  return { focusLibrary, ensureCatalog, removeAssets:async ids=>{await refresh();return removeAssets(ids);},effectFrames,acceptEffectStage, pendingDrafts, saveAll, save, selectKind:value=>{kind=value;folder='all';}, sidebar, mountSidebar, mount, renderInspector, refresh, drawActors, libraryTarget:()=>({folder:folder==='all'?'common':folder,kind:kind==='all'?'background':kind}), stage: () => {const c=context(),base=ensure(),list=['replay','live'].includes(c.mode)?c.frames:draftFrames(c),style=['replay','live'].includes(c.mode)?c.project.dialogueStyle:dialogueStyles()?.value()||c.project.dialogueStyle,audio=resolveStage(list,c.index,c.line,style,c.project.characters);return ['replay','live'].includes(c.mode)||!base.dirty?audio:{...base.stage,...(style?{dialogueOpacity:style.dialogueOpacity,typography:style.typography,backgroundColor:style.backgroundColor,panel:style.panel,uiScale:style.uiScale,controls:style.controls}:{}),bgm:audio.bgm,bgmVolume:audio.bgmVolume,sfx:audio.sfx,sfxCueKey:audio.sfxCueKey,audioEffects:audio.audioEffects};}, isDirty: () => !['replay','live'].includes(context().mode) && ensure().dirty,
     async previewCharacter(character, variantId) { await refresh(); const item = catalog.find(a => a.kind === 'portrait' && a.characterId === character.id && (a.variantId || '') === variantId && a.references.some(r => r.type === 'character' && r.projectId === context().project.id)); if (!item) throw new Error(uiText('此角色还没有可用立绘')); useAsset(item); }
   };
 }
