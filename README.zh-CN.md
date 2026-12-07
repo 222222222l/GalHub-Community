@@ -32,13 +32,17 @@
 
 <p align="center">
   <code>Node.js &gt;= 22</code> &nbsp;
-  <code>568 / 568 自动测试通过</code> &nbsp;
+  <code>578 / 578 自动测试通过</code> &nbsp;
   <code>RTX 4070 Ti 12GB 实测</code> &nbsp;
   <code>中英日三语界面与配音</code> &nbsp;
   <code>13 套内置 UI 预设</code> &nbsp;
-  <code>21 款官方插件</code> &nbsp;
+  <code>22 款官方插件</code> &nbsp;
   <code>单文件离线 HTML</code>
 </p>
+
+**[下载 Windows x64 正式版 v0.2.0](https://github.com/222222222l/GalHub-Community/releases/tag/v0.2.0)** · QQ 交流群 **1134051085** · [加入 Discord](https://discord.gg/69X9ZbBt)
+
+素材修改后会生成可预览的新状态，可以从任一已保存状态分叉或回退，导出成品时可附带工作流 JSON。[项目 MCP 接入](docs/PROJECT-MCP.md)可为外部 CLI 助手签发按工程限定、可撤销的连接。
 
 ---
 
@@ -267,7 +271,7 @@
   </tr>
 </table>
 
-### 官方插件全景（共 `21` 款 &middot; `Engine API v1`）
+### 官方插件全景（共 `22` 款 &middot; `Engine API v1`）
 
 #### 内置可选插件（`resources/plugins/`，共 `7` 款 &mdash; 随桌面版内置，工作台一键启停）
 
@@ -277,16 +281,16 @@
 | `investigation-puzzle` | `1.1.0` | 轻玩法 | `gameplay.investigation` | 可交互平面图热点搜证与线索合成（`gameplay/v1` + 8 套皮肤） |
 | `light-slg` | `1.1.0` | 轻玩法 | `gameplay.light-slg` | 多回合资源 / 经营排班调度（`gameplay/v1` + 8 套皮肤） |
 | `turn-holdout` | `1.1.0` | 轻玩法 | `gameplay.holdout` | 回合制 AP 小队攻防对抗（`gameplay/v1` + 8 套皮肤） |
-| `image-refinery` | `1.0.0` | 素材处理 | `asset.image-edit` | 裁片 / 魔棒 / 套索精修并保存 PNG（*仅限官方发行包*） |
+| `image-refinery` | `1.0.1` | 素材处理 | `asset.image-edit` | 裁片 / 魔棒 / 套索精修并保存 PNG（*仅限官方发行包*） |
 | `media-trim` | `1.0.0` | 素材处理 | `asset.media-trim` | 音视频试听预览并截取 WAV / MP4（*仅限官方发行包*） |
 | `native-portrait-crop` | `1.0.0` | 素材处理 | `portrait.crop` | 角色制作面板内原生框选裁切立绘与头像区域 |
 
-#### 官方可选扩展包（`extensions/`，共 `14` 款 `.galhub-plugin`，可在插件市场直接下载）
+#### 随发行版提供的可选扩展包 (`extensions/`, 15)
 
 | 分类 | 包含插件（`id@version` &rarr; 能力） |
 | --- | --- |
-| **创作增强（`3`）** | `studio-assistant@1.0.1`（`studio.assistant` 制作助手）、`prompt-enhancer@1.0.0`（`prompt.enhance` 提示词润色）、`live2d-studio@1.0.0`（`live2d.author` Live2D 动态立绘制作，含 `face_mesh/` 资源） |
-| **界面语言包（`3`）** | `locale-ja@1.0.1`（`studio.locale.ja` &middot; 日本語）、`locale-zh-tw@1.0.1`（`studio.locale.zh-tw` &middot; 繁體中文）、`locale-ko@1.0.1`（`studio.locale.ko` &middot; 한국어） |
+| **创作增强（`4`）** | `studio-assistant@1.0.2`（`studio.assistant` 制作助手）、`prompt-enhancer@1.0.0`（`prompt.enhance` 提示词润色）、`live2d-studio@1.0.1`（`live2d.author` Live2D 动态立绘制作，含 `face_mesh/` 资源） · `project-mcp@1.1.0` (`project.mcp`) |
+| **界面语言包（`3`）** | `locale-ja@1.0.2`（`studio.locale.ja` &middot; 日本語）、`locale-zh-tw@1.0.2`（`studio.locale.zh-tw` &middot; 繁體中文）、`locale-ko@1.0.2`（`studio.locale.ko` &middot; 한국어） |
 | **媒体接口（`8`）** | `openai-media@1.0.0`（图像与语音）、`gemini-media@1.0.0`（生图）、`novelai@1.0.0`（生图与额度）、`elevenlabs@1.0.0`（语音 / 音效 / 音乐）、`fal@1.0.0`（队列）、`replicate@1.0.0`（队列）、`runway@1.0.0`（视频）、`custom-media@1.0.0`（自定义 HTTP 接口） |
 
 ### 自定义插件制作与发布规范
@@ -311,7 +315,7 @@
 
 - **支持两种形态**：标准 ES 模块扩展（导出 `export function activate(host)`，离线语法检查）**或**声明式轻玩法包（`format: "gameplay/v1"`，提供 `<= 256 KiB`、`export default function <标识符>(` 开头且不含 `</script` 的 `playerSource` 或 `assets["player.mjs"]`）。官方扩展目录可通过 `node scripts/package-plugins.mjs ./dist/plugins` 一键打包。
 - **双模式社区发布**（`?tab=plugins` &rarr; **发布插件**）：① 直接上传 **`.galhub-plugin` 插件包**（自动解析清单与 SHA-256，服务端二次校验并独立存于 `registry/plugins.json`）；② 提交 **`https://github.com/<owner>/<repo>`** 开源仓库链接（可选发行 Tag 与许可证，服务端零远程抓取 / 零 SSRF）。支持同 ID 迭代新版并在「我的投稿」中随时撤回。
-- **安全与权限边界**：第三方插件禁止冒用 21 个官方插件 ID、`asset-processor/v1` 或保留能力（`studio.assistant` / `prompt.enhance` / `live2d.author` / `portrait.crop` / `asset.*`）。工作台导入接口 `POST /api/plugins/import` **仅限管理员**且必须勾选显式信任确认；从 `/studio?tab=plugins` 发送安装包**绝不静默自动执行**。官方扩展自动走 `PUT /api/plugins/:id` 校验官方 SHA-256。
+- **安全与权限边界**：第三方插件禁止冒用 22 个官方插件 ID、`asset-processor/v1` 或保留能力（`studio.assistant` / `prompt.enhance` / `live2d.author` / `project.mcp` / `portrait.crop` / `asset.*`）。工作台导入接口 `POST /api/plugins/import` **仅限管理员**且必须勾选显式信任确认；从 `/studio?tab=plugins` 发送安装包**绝不静默自动执行**。官方扩展自动走 `PUT /api/plugins/:id` 校验官方 SHA-256。
 
 ---
 
@@ -331,7 +335,7 @@ npm install
 npm start          # 启动本地创作工作台（默认 http://127.0.0.1:4310）
 ```
 
-启动**本机隔离社区练习场与插件市场**（自动预置示范作品与全部 21 款官方可选插件，控制台打印模拟邮箱验证码，关闭窗口自动清理临时数据）：
+启动**本机隔离社区练习场与插件市场**（自动预置示范作品与全部 22 款官方可选插件，控制台打印模拟邮箱验证码，关闭窗口自动清理临时数据）：
 
 ```bash
 node scripts/community-practice.mjs
@@ -341,7 +345,7 @@ node scripts/community-practice.mjs
 
 ```bash
 npm run check      # 静态与提示词离线契约检查
-npm test           # Node 原生全量测试（568 项）
+npm test           # Node 原生全量测试（578 项）
 ```
 
 在不影响正式数据的隔离副本中进行交互验收：
@@ -367,13 +371,13 @@ node scripts/preview-copy.mjs 14320 .data-e2e --settings-from .data-e2e
 
 ## &#9989; 验证记录与已知边界
 
-> **本项目为持续开发的社区预览版**，不将单次联调或自动测试通过数等同于商业生产就绪。完整按日期记录见 [docs/STATUS.md](docs/STATUS.md)。
+> GalHub Community v0.2.0 为 Windows 正式版。 [GitHub Release](https://github.com/222222222l/GalHub-Community/releases/tag/v0.2.0)
 
-- **自动化测试**：`npm run check` 通过；`npm test` **568 / 568 通过**（`0` 失败、`0` 跳过）。
+- **自动化测试**：`npm run check` 通过；`npm test` **578 / 578 通过**（`0` 失败、`0` 跳过）。
 - **界面与对比度**：5 作 `auditGalgameUIDesign` **5 / 5（0 问题）**；`v1.1.0` 轻玩法插件跨亮暗背景 Chromium 审计 **70 / 70 项 WCAG AA 通过**（`5.42:1`&ndash;`17.4:1`）。
 - **12G 显存实录证据**（《魔药店打烊后》，`RTX 4070 Ti 12GB` / `ComfyUI 0.47.0` / `pi / gemini-3.8-flash`）：**23 / 23** 项画面、语音与音效任务全部就绪；因本机未安装 `builtin-minimax-music3` 权重，4 次默认配乐任务如实返回 `HTTP 400 failed`（未静默替换，终版打包时显式导入原创 `YuE2` 纯器乐 BGM）。
 - **实录中即时修复的真实缺陷**：语言/风格浮层 DOM 重建导致的点击冒泡误推进（`web/published-game.mjs`）、沉浸模式选项条遮挡双女主眼部（`web/immersive.css`）、以及预设 11 键 HUD 下浮动 `#lang-toggle` 联动。
-- **已知轻微现象**：切换到 0 镜头空工程进入沉浸模式时，首幕落盘前的加载遮罩下会短暂保留上一工程的 SVG `#bg`；线上修订 `galhub-catalog-00028-gin` 托管 8 部作品（前 5 部为 `zh/en/ja` 三语并同步 EN/JA 目录译文，8/8 封面 `HTTP 200` 有效 JPEG）与 21 款官方插件（含 3 套界面语言包），人工验收状态按仓规记录为待验收。
+- 切换到没有镜头的工程时，加载遮罩下可能短暂显示上个工程的背景。
 
 ---
 

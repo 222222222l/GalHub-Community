@@ -32,13 +32,17 @@
 
 <p align="center">
   <code>Node.js &gt;= 22</code> &nbsp;
-  <code>568 / 568 Tests Passing</code> &nbsp;
+  <code>578 / 578 Tests Passing</code> &nbsp;
   <code>RTX 4070 Ti 12 GB Verified</code> &nbsp;
   <code>CN / EN / JP Trilingual UI &amp; Audio</code> &nbsp;
   <code>13 Built-in UI Presets</code> &nbsp;
-  <code>21 Official Plugins</code> &nbsp;
+  <code>22 Official Plugins</code> &nbsp;
   <code>Offline .html Export</code>
 </p>
+
+**[Download v0.2.0 for Windows x64](https://github.com/222222222l/GalHub-Community/releases/tag/v0.2.0)** · QQ group **1134051085** · [Join Discord](https://discord.gg/69X9ZbBt)
+
+An asset keeps its edit history. Save a revision, branch from any saved state, and export the finished asset with an optional workflow JSON. The [project MCP connector](docs/PROJECT-MCP.md) gives external CLI agents revocable, project-specific access.
 
 ---
 
@@ -267,7 +271,7 @@ Publish finished games as **one self-contained `.html` file** (`2.58&ndash;11.7 
   </tr>
 </table>
 
-### Official Plugin Ecosystem (`21` Plugins · `Engine API v1`)
+### Official Plugin Ecosystem (`22` Plugins · `Engine API v1`)
 
 #### Bundled Optional Plugins (`resources/plugins/`, `7` plugins &mdash; ship with Studio, toggle in 1 click)
 
@@ -277,16 +281,16 @@ Publish finished games as **one self-contained `.html` file** (`2.58&ndash;11.7 
 | `investigation-puzzle` | `1.1.0` | Gameplay | `gameplay.investigation` | Interactive floorplan hotspots &amp; clue synthesis (`gameplay/v1` + 8 skins) |
 | `light-slg` | `1.1.0` | Gameplay | `gameplay.light-slg` | Multi-round resource / shift scheduling (`gameplay/v1` + 8 skins) |
 | `turn-holdout` | `1.1.0` | Gameplay | `gameplay.holdout` | Turn-based AP squad holdout (`gameplay/v1` + 8 skins) |
-| `image-refinery` | `1.0.0` | Asset | `asset.image-edit` | Crop / magic wand / lasso PNG editor *(trusted release-only)* |
+| `image-refinery` | `1.0.1` | Asset | `asset.image-edit` | Crop / magic wand / lasso PNG editor *(trusted release-only)* |
 | `media-trim` | `1.0.0` | Asset | `asset.media-trim` | Audio / video preview clipper saving WAV / MP4 *(trusted release-only)* |
 | `native-portrait-crop` | `1.0.0` | Asset | `portrait.crop` | Native portrait &amp; avatar crop frame inside Character Studio |
 
-#### Optional Downloadable Extensions (`extensions/`, `14` `.galhub-plugin` packages on Plugin Market)
+#### Bundled extension packages (`extensions/`, 15)
 
 | Category | Plugins (`id@version` &rarr; capabilities) |
 | --- | --- |
-| **Authoring (`3`)** | `studio-assistant@1.0.1` (`studio.assistant`), `prompt-enhancer@1.0.0` (`prompt.enhance`), `live2d-studio@1.0.0` (`live2d.author`, includes `face_mesh/` assets) |
-| **Interface Locale Packs (`3`)** | `locale-ja@1.0.1` (`studio.locale.ja` &middot; 日本語), `locale-zh-tw@1.0.1` (`studio.locale.zh-tw` &middot; 繁體中文), `locale-ko@1.0.1` (`studio.locale.ko` &middot; 한국어) |
+| **Authoring (`4`)** | `studio-assistant@1.0.2` (`studio.assistant`), `prompt-enhancer@1.0.0` (`prompt.enhance`), `live2d-studio@1.0.1` (`live2d.author`, includes `face_mesh/` assets) · `project-mcp@1.1.0` (`project.mcp`) |
+| **Interface Locale Packs (`3`)** | `locale-ja@1.0.2` (`studio.locale.ja` &middot; 日本語), `locale-zh-tw@1.0.2` (`studio.locale.zh-tw` &middot; 繁體中文), `locale-ko@1.0.2` (`studio.locale.ko` &middot; 한국어) |
 | **Media APIs (`8`)** | `openai-media@1.0.0` (image &amp; speech), `gemini-media@1.0.0` (image), `novelai@1.0.0` (image &amp; quota), `elevenlabs@1.0.0` (speech / SFX / music), `fal@1.0.0` (queue), `replicate@1.0.0` (queue), `runway@1.0.0` (video), `custom-media@1.0.0` (custom HTTP) |
 
 ### Custom Plugin Authoring &amp; Publishing Spec
@@ -311,7 +315,7 @@ Full specification: **[`docs/PLUGIN-AUTHORING.md`](docs/PLUGIN-AUTHORING.md)**. 
 
 - **Two formats**: Standard ES module extension (`export function activate(host)`, syntax-checked offline) **or** declarative gameplay package (`format: "gameplay/v1"`, with `<= 256 KiB` `playerSource` / `assets["player.mjs"]` starting with `export default function <Ident>(` and free of `</script`). Package local extension folders with `node scripts/package-plugins.mjs ./dist/plugins`.
 - **Two community publishing paths** (`?tab=plugins` &rarr; **Publish Plugin**): ① upload a **`.galhub-plugin` package** directly (auto-parsed manifest, SHA-256 &amp; syntax verified server-side, stored in `registry/plugins.json`), or ② submit an open-source **`https://github.com/<owner>/<repo>`** link (+ optional release tag &amp; license, zero server-side SSRF fetch). Reviewed versions support same-ID updates and one-click withdraw under **My Submissions**.
-- **Security boundaries**: Third-party plugins cannot claim the 21 official plugin IDs, `asset-processor/v1`, or reserved capabilities (`studio.assistant`, `prompt.enhance`, `live2d.author`, `portrait.crop`, `asset.*`). Importing in Studio (`POST /api/plugins/import`) is **admin-only** and requires an explicit trust checkbox; sending a package from `/studio?tab=plugins` **never** auto-installs without confirmation. Official packages use SHA-verified `PUT /api/plugins/:id`.
+- **Security boundaries**: Third-party plugins cannot claim the 22 official plugin IDs, `asset-processor/v1`, or reserved capabilities (`studio.assistant`, `prompt.enhance`, `live2d.author`, `project.mcp` / `portrait.crop`, `asset.*`). Importing in Studio (`POST /api/plugins/import`) is **admin-only** and requires an explicit trust checkbox; sending a package from `/studio?tab=plugins` **never** auto-installs without confirmation. Official packages use SHA-verified `PUT /api/plugins/:id`.
 
 ---
 
@@ -331,7 +335,7 @@ npm install
 npm start          # Launch personal authoring Studio (default http://127.0.0.1:4310)
 ```
 
-Try the **isolated local Community Practice Plaza &amp; Plugin Market** (preloaded with the showcases + all 21 official optional plugins, mock email activation code printed in console, wiped automatically on exit):
+Try the **isolated local Community Practice Plaza &amp; Plugin Market** (preloaded with the showcases + all 22 official optional plugins, mock email activation code printed in console, wiped automatically on exit):
 
 ```bash
 node scripts/community-practice.mjs
@@ -341,7 +345,7 @@ Run verification suite (requires Python 3 + FFmpeg on `PATH` for media/export te
 
 ```bash
 npm run check      # Offline static & prompt contracts
-npm test           # Full native Node test suite (568 tests)
+npm test           # Full native Node test suite (578 tests)
 ```
 
 For interactive acceptance testing without touching live project data, spin up an isolated preview copy:
@@ -384,13 +388,13 @@ node scripts/preview-copy.mjs 14320 .data-e2e --settings-from .data-e2e
 
 ## &#9989; Validation Status &amp; Honest Boundaries
 
-> **This is an actively developed community preview**, not a claim of commercial GA readiness. Dated test runs, live integration receipts, and open items are tracked transparently in [docs/STATUS.md](docs/STATUS.md).
+> GalHub Community v0.2.0 is the stable Windows release. [GitHub Release](https://github.com/222222222l/GalHub-Community/releases/tag/v0.2.0)
 
-- **Automated tests**: `npm run check` passes (`offline contracts: pass`); `npm test` **568 / 568 passing** (`0` failed, `0` skipped).
+- **Automated tests**: `npm run check` passes (`offline contracts: pass`); `npm test` **578 / 578 passing** (`0` failed, `0` skipped).
 - **UI &amp; accessibility**: `auditGalgameUIDesign` **5 / 5** (`0` issues); gameplay plugin `v1.1.0` worst-case dark/light Chromium contrast audit **70 / 70 WCAG AA passing** (`5.42:1`&ndash;`17.4:1`).
 - **Live 12 GB VRAM recording proof** (*Potion Shop After Hours*, `RTX 4070 Ti 12 GB`, `ComfyUI 0.47.0`, `pi / gemini-3.8-flash`): **23 / 23** visual, voice, and SFX jobs completed cleanly. Four default `builtin-minimax-music3` BGM jobs honestly surfaced `HTTP 400` because MiniMax Music 3 weights were not installed locally (zero silent substitution; replaced with original `YuE2` BGM during final packaging).
 - **Bugs caught &amp; fixed during live C-end recording**: detached-DOM click bubbling inside language/style popovers (`web/published-game.mjs`), Immersive Mode choice bar overlapping dual-heroine eyes (`web/immersive.css`), and floating `#lang-toggle` support when preset 11-button HUDs replace the default control bar.
-- **Known minor note**: Switching to an empty 0-frame project briefly retains the previous project's SVG `#bg` beneath the loading overlay until the first frame commits. Live Cloud Run revision `galhub-catalog-00028-gin` serves 8 works (first 5 `zh/en/ja` trilingual with full EN/JA listing translations; 8/8 cover endpoints `HTTP 200` valid JPEG) and 21 official plugins (incl. 3 interface locale packs); manual author acceptance remains recorded as pending per repository policy.
+- The loading overlay may briefly show the previous background when switching to a project with no frames.
 
 ---
 

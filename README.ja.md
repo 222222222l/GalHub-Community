@@ -32,13 +32,17 @@
 
 <p align="center">
   <code>Node.js &gt;= 22</code> &nbsp;
-  <code>568 / 568 テスト合格</code> &nbsp;
+  <code>578 / 578 テスト合格</code> &nbsp;
   <code>RTX 4070 Ti 12 GB 実測</code> &nbsp;
   <code>日中英 3 言語 UI・音声</code> &nbsp;
   <code>13 種の内蔵 UI プリセット</code> &nbsp;
-  <code>21 種の公式プラグイン</code> &nbsp;
+  <code>22 種の公式プラグイン</code> &nbsp;
   <code>単一 HTML オフライン出力</code>
 </p>
+
+**[Windows x64 正式版 v0.2.0 をダウンロード](https://github.com/222222222l/GalHub-Community/releases/tag/v0.2.0)** · QQ グループ **1134051085** · [Discord に参加](https://discord.gg/69X9ZbBt)
+
+素材を編集して保存すると履歴に新しい状態が加わります。過去の状態から分岐でき、完成した素材にはワークフロー JSON を添えて書き出せます。[プロジェクト MCP 接続](docs/PROJECT-MCP.md)では、外部 CLI エージェントにプロジェクト単位で取り消し可能なアクセス権を付与できます。
 
 ---
 
@@ -267,7 +271,7 @@
   </tr>
 </table>
 
-### 公式プラグイン一覧（全 `21` 種 &middot; `Engine API v1`）
+### 公式プラグイン一覧（全 `22` 種 &middot; `Engine API v1`）
 
 #### 同梱オプションプラグイン（`resources/plugins/`、`7` 種 &mdash; デスクトップ版内蔵・ワンクリック有効化）
 
@@ -277,16 +281,16 @@
 | `investigation-puzzle` | `1.1.0` | ミニゲーム | `gameplay.investigation` | 見取り図ホットスポット調査＆証拠合成（`gameplay/v1`＋8 スキン） |
 | `light-slg` | `1.1.0` | ミニゲーム | `gameplay.light-slg` | 複数ターンの資源／シフト経営（`gameplay/v1`＋8 スキン） |
 | `turn-holdout` | `1.1.0` | ミニゲーム | `gameplay.holdout` | AP 配分のターン制防衛バトル（`gameplay/v1`＋8 スキン） |
-| `image-refinery` | `1.0.0` | 素材処理 | `asset.image-edit` | 切り抜き／自動選択／投げ縄 PNG 補正（*公式ビルド限定*） |
+| `image-refinery` | `1.0.1` | 素材処理 | `asset.image-edit` | 切り抜き／自動選択／投げ縄 PNG 補正（*公式ビルド限定*） |
 | `media-trim` | `1.0.0` | 素材処理 | `asset.media-trim` | 音声・動画の試聴トリミング（WAV / MP4 出力、*公式ビルド限定*） |
 | `native-portrait-crop` | `1.0.0` | 素材処理 | `portrait.crop` | キャラ制作画面での立ち絵・アイコン切り出し |
 
-#### 公式ダウンロード拡張（`extensions/`、`14` 種の `.galhub-plugin` を市場で配布）
+#### 同梱の拡張パッケージ (`extensions/`, 15)
 
 | カテゴリ | プラグイン（`id@version` &rarr; 機能） |
 | --- | --- |
-| **制作支援（`3`）** | `studio-assistant@1.0.1`（`studio.assistant`）、`prompt-enhancer@1.0.0`（`prompt.enhance`）、`live2d-studio@1.0.0`（`live2d.author`、`face_mesh/` 同梱） |
-| **UI 言語パック（`3`）** | `locale-ja@1.0.1`（`studio.locale.ja` &middot; 日本語）、`locale-zh-tw@1.0.1`（`studio.locale.zh-tw` &middot; 繁體中文）、`locale-ko@1.0.1`（`studio.locale.ko` &middot; 한국어） |
+| **制作支援（`4`）** | `studio-assistant@1.0.2`（`studio.assistant`）、`prompt-enhancer@1.0.0`（`prompt.enhance`）、`live2d-studio@1.0.1`（`live2d.author`、`face_mesh/` 同梱） · `project-mcp@1.1.0` (`project.mcp`) |
+| **UI 言語パック（`3`）** | `locale-ja@1.0.2`（`studio.locale.ja` &middot; 日本語）、`locale-zh-tw@1.0.2`（`studio.locale.zh-tw` &middot; 繁體中文）、`locale-ko@1.0.2`（`studio.locale.ko` &middot; 한국어） |
 | **外部メディア API（`8`）** | `openai-media@1.0.0`（画像／音声）、`gemini-media@1.0.0`（画像）、`novelai@1.0.0`（画像／残高）、`elevenlabs@1.0.0`（音声／SFX／BGM）、`fal@1.0.0`（キュー）、`replicate@1.0.0`（キュー）、`runway@1.0.0`（動画）、`custom-media@1.0.0`（カスタム HTTP） |
 
 ### カスタムプラグイン制作・公開仕様
@@ -311,7 +315,7 @@
 
 - **2 種類の形式**：標準 ES モジュール拡張（`export function activate(host)` をエクスポート、オフライン構文検証）**または**宣言型ミニゲーム（`format: "gameplay/v1"`、`<= 256 KiB`・`export default function <識別子>(` 開始・`</script` 禁止の `playerSource` / `assets["player.mjs"]`）。`node scripts/package-plugins.mjs ./dist/plugins` でローカル梱包可能。
 - **2 通りの公開ルート**（`?tab=plugins` &rarr; **发布插件**）：① **`.galhub-plugin` の直接アップロード**（マニフェスト自動解析、サーバー側で SHA-256 と構文を再検証し `registry/plugins.json` へ独立保存）、② 公開 **`https://github.com/<owner>/<repo>`** リンクの登録（任意のリリースタグ／ライセンス、サーバー側 SSRF 取得なし）。同一 ID での新版更新・取り下げに対応。
-- **セキュリティ境界**：サードパーティ製プラグインは公式 21 ID、`asset-processor/v1`、予約 Capability（`studio.assistant` / `prompt.enhance` / `live2d.author` / `portrait.crop` / `asset.*`）を使用できません。スタジオへの導入（`POST /api/plugins/import`）は**管理者専用**かつ明示的な信頼チェックが必須で、`/studio?tab=plugins` からの送信時に**自動実行されることはありません**。公式パッケージは SHA-256 検証付きの `PUT /api/plugins/:id` を経由します。
+- **セキュリティ境界**：サードパーティ製プラグインは公式 22 ID、`asset-processor/v1`、予約 Capability（`studio.assistant` / `prompt.enhance` / `live2d.author` / `project.mcp` / `portrait.crop` / `asset.*`）を使用できません。スタジオへの導入（`POST /api/plugins/import`）は**管理者専用**かつ明示的な信頼チェックが必須で、`/studio?tab=plugins` からの送信時に**自動実行されることはありません**。公式パッケージは SHA-256 検証付きの `PUT /api/plugins/:id` を経由します。
 
 ---
 
@@ -331,7 +335,7 @@ npm install
 npm start          # 制作スタジオ起動（既定: http://127.0.0.1:4310）
 ```
 
-**隔離されたローカル投稿練習広場＆プラグイン市場**を起動（ショーケース作品と全 21 種の公式プラグインを事前登録、終了時に一時データを自動消去）：
+**隔離されたローカル投稿練習広場＆プラグイン市場**を起動（ショーケース作品と全 22 種の公式プラグインを事前登録、終了時に一時データを自動消去）：
 
 ```bash
 node scripts/community-practice.mjs
@@ -341,7 +345,7 @@ node scripts/community-practice.mjs
 
 ```bash
 npm run check      # オフライン契約・プロンプト検証
-npm test           # Node 標準テストランナー（568 件）
+npm test           # Node 標準テストランナー（578 件）
 ```
 
 既存プロジェクトを保護した隔離コピーで対話検証する場合：
@@ -367,13 +371,13 @@ node scripts/preview-copy.mjs 14320 .data-e2e --settings-from .data-e2e
 
 ## &#9989; 検証状況と既知の制約
 
-> **本リポジトリは継続開発中のコミュニティ・プレビュー版です。** 自動テスト件数をもって商用 GA 品質を保証するものではありません。日付別の詳細な検証ログは [docs/STATUS.md](docs/STATUS.md) に記録しています。
+> GalHub Community v0.2.0 は Windows 向けの正式版です。 [GitHub Release](https://github.com/222222222l/GalHub-Community/releases/tag/v0.2.0)
 
-- **自動テスト**：`npm run check` 合格、`npm test` **568 / 568 合格**（失敗 `0`・スキップ `0`）。
+- **自動テスト**：`npm run check` 合格、`npm test` **578 / 578 合格**（失敗 `0`・スキップ `0`）。
 - **UI／アクセシビリティ**：`auditGalgameUIDesign` **5 / 5（問題 0 件）**、軽ゲームプラグイン `v1.1.0` コントラスト監査 **70 / 70 WCAG AA 合格**（`5.42:1`&ndash;`17.4:1`）。
 - **12 GB VRAM 実録ログ**（『ポーション店閉店後』、`RTX 4070 Ti 12 GB` / `ComfyUI 0.47.0` / `pi / gemini-3.8-flash`）：画像・音声・効果音 **23 / 23 ジョブ成功**。ローカル未導入の `builtin-minimax-music3` 重みに伴う既定 BGM 4 件は `HTTP 400` として正直に記録（黙殺・代替せず、最終パッケージ化時にオリジナル `YuE2` インスト BGM を明示適用）。
 - **実録中に修正した実バグ**：言語／スタイルポップオーバー再描画時のクリックバブリング誤進行（`web/published-game.mjs`）、没入モード選択肢の顔被り（`web/immersive.css`）、プリセット 11 ボタン HUD 使用時のフローティング `#lang-toggle` 連動。
-- **軽微な既知メモ**：0 フレームの空プロジェクトへ切替直後、初回フレーム確定前のローディング裏に前プロジェクトの SVG `#bg` が一瞬残る現象あり。Cloud Run リビジョン `galhub-catalog-00028-gin` は 8 作品（主要 5 作 `zh/en/ja` 3 言語化・EN/JA 一覧訳文同期・全 8 カバー `HTTP 200` JPEG 確認済み）および 21 種の公式プラグイン（UI 言語パック 3 種含む）を配信中。作者による手動最終受入はリポジトリ方針に従い保留中（pending）として記録しています。
+- フレームのないプロジェクトに切り替えると、読み込み中に直前の背景が一瞬表示される場合があります。
 
 ---
 
