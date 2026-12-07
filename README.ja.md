@@ -56,7 +56,7 @@
 
 <table>
   <tr>
-    <td align="center" width="33.3%">
+    <td align="center" width="50%">
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.mp4">
         <img src="docs/social/media/video-thumb-landscape.jpg" alt="フル機能紹介" width="100%" />
       </a><br />
@@ -66,7 +66,7 @@
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.mp4?raw=true">保存</a> &middot;
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.zh-CN.srt">字幕</a>
     </td>
-    <td align="center" width="33.3%">
+    <td align="center" width="50%">
       <a href="docs/social/GalHub-Potion-Immersive-MakingOf.mp4">
         <img src="docs/social/media/video-thumb-makingof.jpg" alt="ゼロからのメイキング" width="100%" />
       </a><br />
@@ -75,16 +75,6 @@
       <a href="docs/social/GalHub-Potion-Immersive-MakingOf.mp4">視聴</a> &middot;
       <a href="docs/social/GalHub-Potion-Immersive-MakingOf.mp4?raw=true">保存</a> &middot;
       <a href="docs/social/GalHub-Potion-Immersive-MakingOf.zh-CN.srt">字幕</a>
-    </td>
-    <td align="center" width="33.3%">
-      <a href="docs/social/GalHub-ACG-Promo-Vertical.mp4">
-        <img src="docs/social/media/video-thumb-vertical.jpg" alt="ショート PV" width="100%" />
-      </a><br />
-      <strong>ショート PV（9:16 · 02:14）</strong><br />
-      <sub>日英ボイス比較、8 スキン着せ替え、スマホ版コミュニティをまとめた短尺版。</sub><br />
-      <a href="docs/social/GalHub-ACG-Promo-Vertical.mp4">視聴</a> &middot;
-      <a href="docs/social/GalHub-ACG-Promo-Vertical.mp4?raw=true">保存</a> &middot;
-      <a href="docs/social/GalHub-ACG-Promo-Vertical.zh-CN.srt">字幕</a>
     </td>
   </tr>
 </table>
@@ -118,49 +108,14 @@
   </tr>
 </table>
 
-### 3. 13 種のギャルゲー UI プリセット（PC・スマホ対応）
-ダーク／ライト両対応の 13 プリセットを内蔵。カバーイラストの顔を避けて配置でき、縦画面スマホでは自動でボトムドック表示になります。
+### 3. UI プリセット＆ノーコード軽ゲームプラグイン
+明暗 **13 種のギャルゲー UI プリセット**（スマホ縦画面対応）を内蔵。任意の分岐に **4 種のミニゲーム**（捜査パズル・経営 SLG・ターン制防衛・調律）を差し込め、プレイ中にパネルテーマや配置も切り替えられます。
 
-<table>
-  <tr>
-    <td width="33.3%"><img src="docs/social/media/title-potion.jpg" alt="velvet-gilt" width="100%" /></td>
-    <td width="33.3%"><img src="docs/social/media/title-nine.jpg" alt="soft-romance" width="100%" /></td>
-    <td width="33.3%"><img src="docs/social/media/title-crimson.jpg" alt="ink-noir" width="100%" /></td>
-  </tr>
-  <tr>
-    <td width="33.3%"><img src="docs/social/media/title-neon.jpg" alt="sugar-ribbon" width="100%" /></td>
-    <td width="33.3%"><img src="docs/social/media/title-starrail.jpg" alt="graphite-slate" width="100%" /></td>
-    <td width="33.3%"><img src="docs/social/media/feat-immersive-live.jpg" alt="没入モード選択肢" width="100%" /></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/social/media/feat-ui-and-plugins.jpg" alt="UI プリセットと軽ゲームプラグインのまとめ" width="100%" />
+</p>
 
-### 4. ノーコード軽ゲームプラグイン＆ 8 スキン着せ替え
-任意の分岐にミニゲームを差し込み可能。プレイ中でも右上の **✦ スタイル** から 8 種の明暗スキン、4 種の配置（立ち絵回避）、枠装飾、透明度を変更できます。
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/social/media/feat-plugin-puzzle.jpg" alt="捜査パズル" width="100%" />
-      <sub>見取り図ホットスポット捜査＆証拠合成</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/social/media/feat-plugin-skins.jpg" alt="8 スキン切替" width="100%" />
-      <sub>プレイ中に切り替えられる 8 スキン</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/social/media/feat-plugin-slg.jpg" alt="経営 SLG" width="100%" />
-      <sub>シフト・資源管理の軽 SLG</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/social/media/feat-plugin-holdout.jpg" alt="ターン制防衛" width="100%" />
-      <sub>AP 配分のターン制防衛バトル</sub>
-    </td>
-  </tr>
-</table>
-
-### 5. 世界線ノード図・自由なモデル連携・単一ファイル出力
+### 4. 世界線ノード図・自由なモデル連携・単一ファイル出力
 - **視覚的な分岐管理**：没入モードで任意のターンへ巻き戻して分岐できるほか、ノード図でドラッグ接続・グループ整理しながら短編から長編まで仕上げられます。
 - **完全オフライン出力**：単一の `.html`（再生時 API 不要）または再編集用 `.galgame` として書き出し可能。
 - **ローカル／クラウド両対応**：用途別に OpenAI 互換・Gemini などの外部 API を選べるほか、ローカル ComfyUI（12 GB GPU で動作確認済み）にも対応。API キーはローカルサーバー内のみに保持されます。

@@ -56,7 +56,7 @@
 
 <table>
   <tr>
-    <td align="center" width="33.3%">
+    <td align="center" width="50%">
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.mp4">
         <img src="docs/social/media/video-thumb-landscape.jpg" alt="Full Feature Showcase" width="100%" />
       </a><br />
@@ -66,7 +66,7 @@
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.mp4?raw=true">Download</a> &middot;
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.zh-CN.srt">SRT</a>
     </td>
-    <td align="center" width="33.3%">
+    <td align="center" width="50%">
       <a href="docs/social/GalHub-Potion-Immersive-MakingOf.mp4">
         <img src="docs/social/media/video-thumb-makingof.jpg" alt="From-Zero Making-Of" width="100%" />
       </a><br />
@@ -75,16 +75,6 @@
       <a href="docs/social/GalHub-Potion-Immersive-MakingOf.mp4">Watch</a> &middot;
       <a href="docs/social/GalHub-Potion-Immersive-MakingOf.mp4?raw=true">Download</a> &middot;
       <a href="docs/social/GalHub-Potion-Immersive-MakingOf.zh-CN.srt">SRT</a>
-    </td>
-    <td align="center" width="33.3%">
-      <a href="docs/social/GalHub-ACG-Promo-Vertical.mp4">
-        <img src="docs/social/media/video-thumb-vertical.jpg" alt="Short Promo" width="100%" />
-      </a><br />
-      <strong>Short Promo (9:16 · 02:14)</strong><br />
-      <sub>Quick highlight cut with live JP/EN voice demos, 8-skin gameplay panels &amp; mobile plaza.</sub><br />
-      <a href="docs/social/GalHub-ACG-Promo-Vertical.mp4">Watch</a> &middot;
-      <a href="docs/social/GalHub-ACG-Promo-Vertical.mp4?raw=true">Download</a> &middot;
-      <a href="docs/social/GalHub-ACG-Promo-Vertical.zh-CN.srt">SRT</a>
     </td>
   </tr>
 </table>
@@ -118,49 +108,14 @@ Studio, the community hub, and exported games support **Chinese, English, and Ja
   </tr>
 </table>
 
-### 3. 13 Galgame UI Presets (Desktop & Mobile)
-Pick from 13 built-in dark and light title/HUD presets tailored around cover art, with automatic responsive bottom docks on mobile screens.
+### 3. UI Presets & Zero-Code Gameplay Plugins
+Choose from **13 built-in dark/light UI presets** (with automatic mobile bottom docks) and drop **4 built-in minigames** (investigation puzzle, shift-management SLG, turn-based defense, calibration) straight into any story branch, with 8 switchable panel themes in-game.
 
-<table>
-  <tr>
-    <td width="33.3%"><img src="docs/social/media/title-potion.jpg" alt="velvet-gilt preset" width="100%" /></td>
-    <td width="33.3%"><img src="docs/social/media/title-nine.jpg" alt="soft-romance preset" width="100%" /></td>
-    <td width="33.3%"><img src="docs/social/media/title-crimson.jpg" alt="ink-noir preset" width="100%" /></td>
-  </tr>
-  <tr>
-    <td width="33.3%"><img src="docs/social/media/title-neon.jpg" alt="sugar-ribbon preset" width="100%" /></td>
-    <td width="33.3%"><img src="docs/social/media/title-starrail.jpg" alt="graphite-slate preset" width="100%" /></td>
-    <td width="33.3%"><img src="docs/social/media/feat-immersive-live.jpg" alt="Immersive mode choices" width="100%" /></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/social/media/feat-ui-and-plugins.jpg" alt="Built-in UI presets and zero-code gameplay plugins collage" width="100%" />
+</p>
 
-### 4. Zero-Code Gameplay Plugins & Live Style Switcher
-Drop interactive minigames directly into any story branch. Click **✦ Style** during play to swap between 8 light/dark visual novel skins, 4 sprite-safe placements, frame styles, and opacity without losing progress.
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/social/media/feat-plugin-puzzle.jpg" alt="Investigation puzzle" width="100%" />
-      <sub>Room investigation &amp; clue synthesis</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/social/media/feat-plugin-skins.jpg" alt="8-skin customizer" width="100%" />
-      <sub>In-game 8-skin panel customizer</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/social/media/feat-plugin-slg.jpg" alt="Shift management SLG" width="100%" />
-      <sub>Light shift / resource management SLG</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/social/media/feat-plugin-holdout.jpg" alt="Turn-based defense" width="100%" />
-      <sub>Turn-based AP squad defense</sub>
-    </td>
-  </tr>
-</table>
-
-### 5. Worldline Node Graph, Flexible Models & One-File Export
+### 4. Worldline Node Graph, Flexible Models & One-File Export
 - **Visual branching**: Rewind to any turn to fork a new timeline, or organize scenes, drag-connect routes, and polish long multi-ending stories in the node graph.
 - **One-file offline play**: Export as a single self-contained `.html` (zero API calls, plays offline in any browser) or a lossless `.galgame` project file.
 - **Local or cloud generation**: Connect OpenAI-compatible, Gemini, or custom APIs per role—or run locally with ComfyUI (verified on a 12 GB GPU). API keys stay strictly on your local server and never enter exports.

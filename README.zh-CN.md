@@ -56,7 +56,7 @@
 
 <table>
   <tr>
-    <td align="center" width="33.3%">
+    <td align="center" width="50%">
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.mp4">
         <img src="docs/social/media/video-thumb-landscape.jpg" alt="完整功能演示" width="100%" />
       </a><br />
@@ -66,7 +66,7 @@
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.mp4?raw=true">下载</a> &middot;
       <a href="docs/social/GalHub-ACG-Showcase-Landscape.zh-CN.srt">字幕</a>
     </td>
-    <td align="center" width="33.3%">
+    <td align="center" width="50%">
       <a href="docs/social/GalHub-Potion-Immersive-MakingOf.mp4">
         <img src="docs/social/media/video-thumb-makingof.jpg" alt="从零全流程实录" width="100%" />
       </a><br />
@@ -75,16 +75,6 @@
       <a href="docs/social/GalHub-Potion-Immersive-MakingOf.mp4">在线看</a> &middot;
       <a href="docs/social/GalHub-Potion-Immersive-MakingOf.mp4?raw=true">下载</a> &middot;
       <a href="docs/social/GalHub-Potion-Immersive-MakingOf.zh-CN.srt">字幕</a>
-    </td>
-    <td align="center" width="33.3%">
-      <a href="docs/social/GalHub-ACG-Promo-Vertical.mp4">
-        <img src="docs/social/media/video-thumb-vertical.jpg" alt="竖屏宣传短片" width="100%" />
-      </a><br />
-      <strong>竖屏宣传短片（9:16 · 02:14）</strong><br />
-      <sub>快节奏亮点剪辑：实机日/英配音对比、8 套插件换肤与手机端社区广场。</sub><br />
-      <a href="docs/social/GalHub-ACG-Promo-Vertical.mp4">在线看</a> &middot;
-      <a href="docs/social/GalHub-ACG-Promo-Vertical.mp4?raw=true">下载</a> &middot;
-      <a href="docs/social/GalHub-ACG-Promo-Vertical.zh-CN.srt">字幕</a>
     </td>
   </tr>
 </table>
@@ -118,49 +108,14 @@
   </tr>
 </table>
 
-### 3. 13 套内置 Galgame UI 预设（桌面 + 手机自适应）
-内置 13 套亮 / 暗色标题与对话框预设，按封面构图避让人物面部，竖屏手机自动折叠为底部菜单坞。
+### 3. 内置 UI 预设与零代码轻玩法插件
+内置 **13 套亮 / 暗色 Galgame UI 预设**（自动适配竖屏手机底部菜单），并可在任意剧情分支插入 **4 款内置轻玩法**（调查解谜、经营排班 SLG、回合制对抗、调频校准），面板支持局内随时换肤与避让立绘。
 
-<table>
-  <tr>
-    <td width="33.3%"><img src="docs/social/media/title-potion.jpg" alt="丝绒鎏金预设" width="100%" /></td>
-    <td width="33.3%"><img src="docs/social/media/title-nine.jpg" alt="暮色蔷薇预设" width="100%" /></td>
-    <td width="33.3%"><img src="docs/social/media/title-crimson.jpg" alt="纸墨叙事预设" width="100%" /></td>
-  </tr>
-  <tr>
-    <td width="33.3%"><img src="docs/social/media/title-neon.jpg" alt="奶霜丝带预设" width="100%" /></td>
-    <td width="33.3%"><img src="docs/social/media/title-starrail.jpg" alt="石墨中立预设" width="100%" /></td>
-    <td width="33.3%"><img src="docs/social/media/feat-immersive-live.jpg" alt="沉浸模式分支交互" width="100%" /></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/social/media/feat-ui-and-plugins.jpg" alt="内置 UI 预设与轻玩法插件拼图展示" width="100%" />
+</p>
 
-### 4. 零代码轻玩法插件与 8 套实时换肤
-可在任意剧情分支插入互动小游戏。游玩时点击右上角 **✦ 风格**，作者和玩家都能实时切换 8 套亮暗皮肤、4 种避让立绘的站位布局、边框样式与透明度。
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/social/media/feat-plugin-puzzle.jpg" alt="调查解谜插件" width="100%" />
-      <sub>平面图热点搜证与线索合成</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/social/media/feat-plugin-skins.jpg" alt="8 套皮肤自定义" width="100%" />
-      <sub>游戏内实时切换 8 套面板风格</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/social/media/feat-plugin-slg.jpg" alt="轻策略排班插件" width="100%" />
-      <sub>多回合排班与数值经营 SLG</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/social/media/feat-plugin-holdout.jpg" alt="回合制对抗插件" width="100%" />
-      <sub>行动点回合制守点对抗</sub>
-    </td>
-  </tr>
-</table>
-
-### 5. 世界线节点图、开放模型与单文件导出
+### 4. 世界线节点图、开放模型与单文件导出
 - **节点化分支**：沉浸模式随时回溯任意回合分叉新路线，也可切到节点图拖拽连线、分组管理，轻量短篇与长篇多线都能打磨。
 - **单文件离线游玩**：一键导出独立 `.html`（回放零 API 调用，断网免显卡直接玩）或可继续编辑的 `.galgame` 工程包。
 - **本地 / 云端自由接入**：文字、绘图、语音、音效与配乐可按需接第三方 API，或直连本地 ComfyUI（12G 显存可稳定运行）；密钥仅存本机服务端，绝不写入导出包。
