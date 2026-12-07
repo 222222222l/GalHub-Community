@@ -22,7 +22,7 @@ export function imageCandidates(project) {
   return candidates;
 }
 
-export function imageCandidateTargets(project, kind) {
+function targetList(project, kind) {
   const list = [];
   if (kind === 'portrait') {
     for (const character of project.characters) {
@@ -105,7 +105,7 @@ export function openCandidateAdoption(candidateId, {context,api,openModal,onProj
     }
   }
   function populate(keep) {
-    choices = imageCandidateTargets(project,candidate.kind);
+    choices = targetList(project,candidate.kind);
     select.replaceChildren(new Option(choices.length ? (candidate.kind === 'portrait' ? '选择角色或镜头目标' : '选择镜头画面') : '当前工程没有适用目标',''));
     choices.forEach((item,i) => {
       const option = new Option(item.label,String(i));

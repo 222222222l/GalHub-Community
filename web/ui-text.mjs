@@ -23,9 +23,9 @@ function markupPart(source) {
   source = source.replace(/<option(\s[^<>]*?)?>([^<>]+)<\/option>/gi,(original,attrs = '',label) =>
     /\bvalue\s*=/i.test(attrs) || lookup(label) === label ? original :
       '<option' + attrs + ' value="' + label.replace(/"/g,'&quot;') + '">' + label + '</option>');
-  return source.replace(/(<[^<>]*>?|[^<>]+|[<>])/g, (part, _match, offset) => {
+  return source.replace(/(<[^<>]*>|[^<>]+|[<>])/g, (part, _match, offset) => {
     const partialTag = offset === 0 && source[part.length] === '>';
-    if (part.startsWith('<') || partialTag || (offset===0 && /\b(?:aria-label|placeholder|title|alt)="/.test(part))) {
+    if (part.startsWith('<') || partialTag) {
       return part.replace(/\b(aria-label|placeholder|title|alt)="([^"]*)"/g, (_, attr, value) => attr + '="' + translate(value) + '"');
     }
     // A tag split by an interpolation can begin or end mid-attribute.

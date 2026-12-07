@@ -2,7 +2,7 @@
   "id": "locale-zh-tw",
   "name": "繁体中文语言包",
   "description": "以繁体中文显示 GalHub Studio 操作界面。",
-  "version": "1.0.2",
+  "version": "1.0.1",
   "engineApiVersion": 1,
   "entry": "index.mjs",
   "platforms": [

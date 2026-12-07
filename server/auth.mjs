@@ -66,7 +66,6 @@ export async function createAuth(store,{legacyRoot=store.root}={}){
   };
   return {
     current,
-    activeAdmin:id=>data.tokens.some(t=>t.id===id&&t.role==='admin'&&active(t)),
     storage:()=>({directory:store.root,adminTokenFile:initialFile,primaryAdminId:data.primaryAdminId||null,manualRotation:true}),
     async login(req,res,input){
       const address=req.socket.remoteAddress||'unknown',now=Date.now();

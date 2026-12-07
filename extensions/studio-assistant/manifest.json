@@ -2,7 +2,7 @@
   "id": "studio-assistant",
   "name": "制作助手",
   "description": "读取当前工程，编写镜头、整理素材，并通过制作工具预览和导出作品。",
-  "version": "1.0.2",
+  "version": "1.0.1",
   "engineApiVersion": 1,
   "entry": "index.mjs",
   "platforms": [

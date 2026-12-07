@@ -26,8 +26,8 @@ export async function mountGameplayEditor(host, {context, api, save, openModal, 
       (c?'<button data-module-edit="'+i+uiMarkup('">编辑绑定</button> '):'')+'<button data-module-remove="'+i+uiMarkup('">移除绑定</button></div></article>');
   }).join('');
   host.innerHTML=uiMarkup('<div class="section-heading"><h3>玩法模块</h3></div>')+rows+
-    ready.filter(pkg => pkg.updateAvailable && pkg.capabilities.some(c=>c.gameplay)).map(pkg => uiMarkup('<p class="form-note">在工坊更新')+esc(pkg.thirdParty?pkg.name:uiText(pkg.name))+uiMarkup('后即可创建新版绑定。</p>')).join('')+
-    (installed.length?installed.map((c,i)=>'<button data-module-add="'+i+'"'+(!shots.length?' disabled':'')+'>'+uiText('绑定')+esc(uiText(c.name))+'</button>').join(' ')+
+    ready.filter(pkg => pkg.updateAvailable && pkg.capabilities.some(c=>c.gameplay)).map(pkg => uiMarkup('<p class="form-note">在工坊更新')+esc(pkg.name)+uiMarkup('后即可创建新版绑定。</p>')).join('')+
+    (installed.length?installed.map((c,i)=>'<button data-module-add="'+i+'"'+(!shots.length?' disabled':'')+'>绑定'+esc(c.name)+'</button>').join(' ')+
       (!shots.length?uiMarkup('<p class="form-note">先创建一个原生镜头。</p>'):''):uiMarkup('<p class="form-note">请在工坊的插件管理中安装玩法插件，安装后可在各工程绑定。</p>'));
   function config(){
     if(context().project.id!==p.id || context().project.revision!==p.revision)throw Error(uiText('工程已更新，请重新打开绑定'));

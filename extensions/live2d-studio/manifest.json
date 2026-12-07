@@ -2,7 +2,7 @@
   "id": "live2d-studio",
   "name": "Live2D 动态立绘制作",
   "description": "PSD 导入、参数编辑、分层生成和摄像头追踪。",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "engineApiVersion": 1,
   "entry": "index.mjs",
   "platforms": [

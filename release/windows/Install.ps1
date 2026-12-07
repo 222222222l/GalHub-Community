@@ -32,7 +32,7 @@ if(-not $NoShortcut){
     try{
         $shell=New-Object -ComObject WScript.Shell
         $shortcut=$shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Agentic-Galhub.lnk'))
-        $shortcut.TargetPath=Join-Path $InstallRoot 'Start.cmd';$shortcut.WorkingDirectory=$InstallRoot;$shortcut.Description='Agentic-Galhub 创作工作室';$shortcut.Save()
+        $shortcut.TargetPath=Join-Path $InstallRoot 'Start.cmd';$shortcut.WorkingDirectory=$InstallRoot;$shortcut.Description='Agentic-Galhub 内测工作室';$shortcut.Save()
     }catch{Write-Warning '桌面快捷方式未创建；可从安装目录的 Start.cmd 启动。'}
 }
 Write-Host ('安装完成：'+$InstallRoot);Write-Host ('用户数据：'+$DataRoot)

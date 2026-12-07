@@ -1128,18 +1128,10 @@ function projectEvent(project, type, data) {
 export async function changeAssetEditNode(store,projectId,input) {
   assert(Number.isInteger(input.revision),'素材节点需要工程修订号');
   const {canvasCoordinate,maxEditNodes}=await import('./asset-edit-nodes.mjs');
-  if(input.action==='import'){
-    const {importWorkflow}=await import('./asset-edit-nodes.mjs');
-    const {project}=await store.transaction(projectId,input.revision,p=>{
-      const selected=importWorkflow(p,input.workflow);
-      projectEvent(p,'asset.workflow.imported',{nodeId:selected});
-    });
-    return viewProject(project);
-  }
   if(input.action==='add'){
     const {assetLibrary}=await import('./assets.mjs');
     const {registerLibraryAsset}=await import('./library.mjs');
-    const item=(await assetLibrary(store,{includeIntermediate:true})).items.find(a=>a.id===input.sourceAssetId && a.references.some(r=>r.projectId===projectId));
+    const item=(await assetLibrary(store)).items.find(a=>a.id===input.sourceAssetId && a.references.some(r=>r.projectId===projectId));
     assert(item && await store.hasAsset(item.asset.filename),'请从当前工程选择节点输入素材');
     const {project}=await store.lock('plugin-registry',()=>{
       const capability=store.plugins.readyCapabilities().find(c=>c.id===input.capabilityId && c.assetNode?.inputs.includes(item.kind));
@@ -1150,9 +1142,9 @@ export async function changeAssetEditNode(store,projectId,input) {
         assert(nodes.length<maxEditNodes,'素材节点数量达到上限');
         const parent=input.parentNodeId && nodes.find(n=>n.id===input.parentNodeId);
         assert(input.parentNodeId===undefined || parent?.resultAssetId===item.id,'上游候选已改变，请重新选择',409);
-        if(!p.libraryAssets?.some(a=>a.kind===item.kind&&a.asset.filename===item.asset.filename))registerLibraryAsset(p,item.kind,item.asset,{name:item.title});
+        registerLibraryAsset(p,item.kind,item.asset,{name:item.title});
         const n={id:id(),pluginId:capability.pluginId,capabilityId:capability.id,sourceAssetId:item.id,
-          version:capability.version,x:parent?canvasCoordinate(parent.x+310):320,y:parent&&!nodes.some(n=>n.parentNodeId===parent.id)?parent.y:40+nodes.length*330};
+          x:parent?canvasCoordinate(parent.x+300):40,y:parent?parent.y:40+(nodes.length*180)};
         if(parent)n.parentNodeId=parent.id;
         nodes.push(n);projectEvent(p,'asset.node.added',clone(n));
       });
@@ -1162,11 +1154,6 @@ export async function changeAssetEditNode(store,projectId,input) {
   const {project}=await store.transaction(projectId,input.revision,p=>{
     const nodes=p.assetEditNodes||[],node=nodes.find(n=>n.id===input.nodeId);
     assert(node,'素材修改节点不存在',404);
-    if(input.action==='publish'){
-      const item=p.libraryAssets?.find(a=>a.kind+':'+a.asset.filename===node.resultAssetId);
-      assert(item,'此状态尚无本地素材',409);
-      delete item.nodeOnly;projectEvent(p,'asset.node.published',{nodeId:node.id,libraryId:item.id});return;
-    }
     if(input.action==='remove'){
       p.assetEditNodes=nodes.filter(n=>n!==node);
       for(const child of p.assetEditNodes)if(child.parentNodeId===node.id)delete child.parentNodeId;
@@ -1581,7 +1568,7 @@ async function editImageAsset(store,projectId,input,processor,manifest){
   const {assetLibrary}=await import('./assets.mjs');
   const sourceProjectId=input.sourceProjectId||projectId;
   assert(input.nodeId === undefined || sourceProjectId === projectId, '素材编辑节点只允许使用当前项目素材');
-  const source=(await assetLibrary(store,{includeIntermediate:true})).items.find(a=>a.id===input.sourceAssetId&&a.references.some(r=>r.projectId===sourceProjectId));
+  const source=(await assetLibrary(store)).items.find(a=>a.id===input.sourceAssetId&&a.references.some(r=>r.projectId===sourceProjectId));
   assert(source&&['portrait','background','cg','ui'].includes(source.kind)&&source.asset.mime.startsWith('image/'),'来源图片不存在或不属于来源项目');
   const outputKind=input.outputKind||source.kind;assert(['portrait','background','cg','ui'].includes(outputKind),'图片输出类别无效');
   assert(await store.hasAsset(source.asset.filename),'来源图片文件已丢失');
@@ -1593,12 +1580,12 @@ async function editImageAsset(store,projectId,input,processor,manifest){
     assert(!(origin.removedAssets||[]).some(a=>a.filename===source.asset.filename),'来源图片已被移除',409);
     const target=input.replacePortrait;
     if(target){assert(source.kind==='portrait'&&outputKind==='portrait','只有角色立绘可以应用到角色');const c=p.characters.find(c=>c.id===target.characterId);assert(c,'角色不存在');const previous=target.variantId?c.portraitVariants?.find(v=>v.id===target.variantId):null;assert(!target.variantId||previous,'角色差分不存在');assert(((target.variantId?previous.asset:c.portrait)?.filename||null)===target.expectedFilename,'角色立绘已改变，请重新选择后保存',409);}
-    const state=input.nodeId===undefined?undefined:bindAssetEditResult(p,{nodeId:input.nodeId,pluginId:plugin.id,sourceAssetId:source.id,resultAssetId:outputKind+':'+asset.filename,version:plugin.version,parameters:input.editParameters});
+    if(input.nodeId!==undefined) bindAssetEditResult(p,{nodeId:input.nodeId,pluginId:plugin.id,sourceAssetId:source.id,resultAssetId:outputKind+':'+asset.filename});
     await writeFile(join(store.root,'assets',asset.filename),bytes);
-    const item=registerLibraryAsset(p,outputKind,asset,{nodeOnly:!!state&&!target,name:text(input.name||source.title+' · 精修','素材名称',120)});
+    const item=registerLibraryAsset(p,outputKind,asset,{name:text(input.name||source.title+' · 精修','素材名称',120)});
     if(target){const c=p.characters.find(c=>c.id===target.characterId),variant=target.variantId?c.portraitVariants.find(v=>v.id===target.variantId):null;attachCharacterPortrait(p,c.id,asset,variant?{id:variant.id,label:variant.label}:null);}
-    projectEvent(p,'asset.image.edited',{sourceAssetId:source.id,sourceProjectId,asset,libraryId:item.id,replacePortrait:target||null,plugin,...(state?{nodeId:state.id}:{})});
-    return {asset,name:item.name,stateId:state?.id};
+    projectEvent(p,'asset.image.edited',{sourceAssetId:source.id,sourceProjectId,asset,libraryId:item.id,replacePortrait:target||null,plugin,...(input.nodeId===undefined?{}:{nodeId:input.nodeId})});
+    return {asset,name:item.name};
   });return {project:viewProject(project),...result};
 }
 
@@ -1612,7 +1599,7 @@ async function trimProjectAsset(store,projectId,input,signal,processor,manifest)
   const name=text(input.name,'片段名称',120),sourceProjectId=input.sourceProjectId||projectId;
   assert(input.nodeId === undefined || sourceProjectId === projectId, '素材编辑节点只允许使用当前项目素材');
   const {assetLibrary}=await import('./assets.mjs');
-  const source=(await assetLibrary(store,{includeIntermediate:true})).items.find(a=>a.id===input.sourceAssetId&&a.references.some(r=>r.projectId===sourceProjectId));
+  const source=(await assetLibrary(store)).items.find(a=>a.id===input.sourceAssetId&&a.references.some(r=>r.projectId===sourceProjectId));
   assert(source&&['bgm','sfx','voice','video'].includes(source.kind)&&source.asset.mime.startsWith(source.kind==='video'?'video/':'audio/'),'来源音视频不存在或不属于来源项目');
   assert(/^[a-f0-9]{64}\.(wav|mp3|ogg|flac|m4a|mp4|webm)$/.test(source.asset.filename)&&await store.hasAsset(source.asset.filename),'来源媒体文件已丢失或格式不支持');
   const current=await store.get('projects',projectId);assert(current.revision===input.revision,'项目已更新，请刷新后重试',409);
@@ -1624,11 +1611,11 @@ async function trimProjectAsset(store,projectId,input,signal,processor,manifest)
     const origin=sourceProjectId===p.id?p:await store.get('projects',sourceProjectId);
     assert(!(origin.removedAssets||[]).some(a=>a.filename===source.asset.filename),'来源媒体已被移除',409);
     signal?.throwIfAborted();
-    const state=input.nodeId===undefined?undefined:bindAssetEditResult(p,{nodeId:input.nodeId,pluginId:plugin.id,sourceAssetId:source.id,resultAssetId:source.kind+':'+asset.filename,version:plugin.version,parameters:result.trim});
+    if(input.nodeId!==undefined) bindAssetEditResult(p,{nodeId:input.nodeId,pluginId:plugin.id,sourceAssetId:source.id,resultAssetId:source.kind+':'+asset.filename});
     await writeFile(join(store.root,'assets',asset.filename),result.bytes);
-    const item=registerLibraryAsset(p,source.kind,asset,{name,nodeOnly:!!state});
-    projectEvent(p,'asset.media.trimmed',{sourceAssetId:source.id,sourceProjectId,asset,libraryId:item.id,trim:result.trim,plugin,...(state?{nodeId:state.id}:{})});
-    return {asset,name:item.name,stateId:state?.id,kind:source.kind,trim:result.trim};
+    const item=registerLibraryAsset(p,source.kind,asset,{name});
+    projectEvent(p,'asset.media.trimmed',{sourceAssetId:source.id,sourceProjectId,asset,libraryId:item.id,trim:result.trim,plugin,...(input.nodeId===undefined?{}:{nodeId:input.nodeId})});
+    return {asset,name:item.name,kind:source.kind,trim:result.trim};
   });return {project:viewProject(saved.project),...saved.result};
 }
 

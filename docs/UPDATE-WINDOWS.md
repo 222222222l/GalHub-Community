@@ -1,12 +1,6 @@
-# Windows 个人版更新
+# Windows 个人版增量更新
 
-## 0.2.0 正式版
-
-请使用[完整安装包](https://github.com/222222222l/GalHub-Community/releases/tag/v0.2.0)，按[安装教程](INSTALL-WINDOWS.md)选择原安装位置与数据目录，保留工程和登录凭据。
-
-## 历史版本的增量更新
-
-历史增量包从 0.2.0-beta.2（构建 ID 前缀 c8a0e8d4875d）升级到 0.2.0-beta.3。升级后继续用原本机主 Token 登录。
+本包从正式 0.2.0-beta.2（构建 ID 前缀 c8a0e8d4875d）升级到 0.2.0-beta.3。升级后继续用原本机主 Token 登录。
 
 ## 操作步骤
 

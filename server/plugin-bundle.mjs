@@ -5,8 +5,8 @@ import {checkGameplay} from './gameplay-modules.mjs';
 
 export const bundleLimit = 32 * 1024 * 1024;
 export const semver = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:(?:0|[1-9]\d*|\d*[a-zA-Z-][\da-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][\da-zA-Z-]*))*))?(?:\+[a-zA-Z\d-]+(?:\.[a-zA-Z\d-]+)*)?$/;
-const reservedIds = new Set('project-mcp locale-ja locale-zh-tw locale-ko studio-assistant prompt-enhancer live2d-studio native-portrait-crop image-refinery media-trim signal-calibration investigation-puzzle light-slg turn-holdout openai-media gemini-media novelai elevenlabs fal replicate runway custom-media'.split(' '));
-const reservedCaps = new Set('project.mcp studio.locale.ja studio.locale.zh-tw studio.locale.ko studio.assistant prompt.enhance live2d.author portrait.crop asset.image-edit asset.media-trim'.split(' '));
+const reservedIds = new Set('locale-ja locale-zh-tw locale-ko studio-assistant prompt-enhancer live2d-studio native-portrait-crop image-refinery media-trim signal-calibration investigation-puzzle light-slg turn-holdout openai-media gemini-media novelai elevenlabs fal replicate runway custom-media'.split(' '));
+const reservedCaps = new Set('studio.locale.ja studio.locale.zh-tw studio.locale.ko studio.assistant prompt.enhance live2d.author portrait.crop asset.image-edit asset.media-trim'.split(' '));
 export function checkIdentity(id, version, capabilities, format, official) {
   assert(typeof id === 'string' && /^[a-z0-9][a-z0-9-]{1,47}$/.test(id) && !['constructor','prototype'].includes(id), '插件 ID 无效');
   assert(typeof version === 'string' && version.length <= 100 && semver.test(version), '插件版本号无效');
@@ -15,7 +15,7 @@ export function checkIdentity(id, version, capabilities, format, official) {
 }
 export function pluginCategory(capabilities) {
   const ids = capabilities.map(cap => typeof cap === 'string' ? cap : cap.id);
-  for (const [name, prefix] of [['gameplay',/^gameplay\./],['asset',/^(asset|portrait)\./],['media',/^media\./],['authoring',/^(studio|prompt|live2d|authoring|project)\./]]) if (ids.some(id => prefix.test(id))) return name;
+  for (const [name, prefix] of [['gameplay',/^gameplay\./],['asset',/^(asset|portrait)\./],['media',/^media\./],['authoring',/^(studio|prompt|live2d|authoring)\./]]) if (ids.some(id => prefix.test(id))) return name;
   return 'other';
 }
 export function githubRepo(value) {
