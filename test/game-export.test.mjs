@@ -94,11 +94,22 @@ test('export waits for all saves, propagates errors and refuses switched project
   await prepareGameExport({project,sessionId:'s',options:{voices:false},save:async()=>({id:'p',revision:4}),api});assert.equal(calls[0].body.revision,4);assert.equal(calls[0].body.options.voices,false);
 });
 test('export HTTP serves authenticated ready artifacts and readable validation failures',async t=>{
-  const f=await fixture(t),app=await createApp({dataDir:f.root,seedExample:false});t.after(async()=>{await app.gameExports.stop();await new Promise(r=>app.server.close(r));});await new Promise(r=>app.server.listen(0,'127.0.0.1',r));
+  const f=await fixture(t),session=f.p.sessions[0],frame=session.events.at(-1).data.frames[0];
+  frame.scene.media.background='AUTHOR_ONLY_background_brief';
+  frame.provenance={model:'AUTHOR_ONLY_model',worldbook:{activatedIds:['AUTHOR_ONLY_lore']}};
+  frame.action='AUTHOR_ONLY_director_input';
+  session.immersive={player:{name:'旅客',description:'AUTHOR_ONLY_player_notes'}};
+  await f.store.put('projects',f.p);
+  const app=await createApp({dataDir:f.root,seedExample:false});t.after(async()=>{await app.gameExports.stop();await new Promise(r=>app.server.close(r));});await new Promise(r=>app.server.listen(0,'127.0.0.1',r));
   const base='http://127.0.0.1:'+app.server.address().port,path='/api/projects/'+f.p.id+'/game-export',boot=await(await fetch(base+'/api/bootstrap')).json(),headers={'x-studio-token':boot.token};
   assert.equal((await globalThis.fetch(base+path)).status,401);assert.equal((await fetch(base+path,{method:'POST',body:'{}'})).status,403);
   const post=body=>fetch(base+path,{method:'POST',headers,body:JSON.stringify(body)});assert.equal((await post({revision:-1})).status,409);
   const response=await post({revision:f.p.revision,sessionId:f.p.sessions[0].id,options:{voices:false,gallery:false}});assert.equal(response.status,202);const {task}=await response.json(),ready=await wait(async()=>await(await fetch(base+path+'?id='+task.id)).json());assert.equal(ready.status,'ready',ready.error);
-  const download=await fetch(base+ready.downloadUrl);assert.equal(download.status,200);assert.match(download.headers.get('content-disposition'),/filename\*=UTF-8/);assert.match(download.headers.get('content-security-policy'),/connect-src 'none'/);assert.equal(data(await download.text()).assets[f.voice.filename],undefined);
+  const download=await fetch(base+ready.downloadUrl);assert.equal(download.status,200);assert.match(download.headers.get('content-disposition'),/filename\*=UTF-8/);assert.match(download.headers.get('content-security-policy'),/connect-src 'none'/);
+  const html=await download.text(),story=data(html);
+  assert.equal(story.assets[f.voice.filename],undefined);
+  assert.equal(story.sessions[0].player.name,'旅客');
+  assert.equal(story.frames[0].scene.lines[0].text,'保留剧情');
+  assert.ok(!html.includes('AUTHOR_ONLY_'),'Author-only material reached the player');
   assert.equal((await fetch(base+'/game-export.mjs')).status,200);assert.equal((await fetch(base+'/game-export.css')).status,200);assert(permitted('editor',path,'POST'));assert(!permitted('viewer',path,'POST'));
 });

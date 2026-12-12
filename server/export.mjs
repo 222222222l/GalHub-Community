@@ -29,6 +29,18 @@ import {compressExportAudio} from './export-audio.mjs';
 import {hash} from './util.mjs';
 const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const HTML_RESOURCE_LIMIT = 200 * 1024 * 1024;
+// Resolve authored routes first. Only the rendered scene and playback cues belong in a distributed player.
+const pick = (value, keys) => Object.fromEntries(keys.filter(key => value[key] !== undefined).map(key => [key,value[key]]));
+function playerStory(story) {
+  const sessions = story.sessions.map(({id,name,player,frames}) => ({
+    id,name,...(player ? {player:{name:player.name}} : {}),
+    frames:frames.map(frame => ({
+      ...pick(frame,['id','assets','composition','effects','audioCues','audioRegions','texts','voices','origins','authorShot','placeholder']),
+      scene:pick(frame.scene,['chapter','chapterEnd','continuation','title','location','cast','lines','choices','ending']),
+    })),
+  }));
+  return {...story,sessions,frames:sessions.find(session => session.id === story.sessionId).frames};
+}
 export async function exportHtml(store, project, sessionId, {preview=false,options={},onProgress=()=>{},onReport=()=>{},signal,verifyAssets=false,episode,frozenFonts,gameplayDefinitions,gameplayPlayers}={}) {
   options=validateExportOptions(options);
   const session = getSession(project, sessionId||project.sessions.find(s=>!s.archivedAt)?.id), story=playbackStory(project,session.id,{preview}), {frames}=story; assert(frames.length, '请先制作至少一个镜头');
@@ -56,7 +68,9 @@ export async function exportHtml(store, project, sessionId, {preview=false,optio
     const variant=characters.find(c=>c.id===cue.characterId)?.portraitVariants.find(v=>v.id===cue.variantId);
     if(variant)usedAssets.push(variant.asset,...(variant.patch?[variant.patch.base]:[]),...(variant.stageAsset?[variant.stageAsset]:[]));
   }
-  const live2dModels=[...new Map(actorAssets.map(a=>dynamicModelForActor(project.live2dModels,a)).filter(Boolean).map(m=>[m.id,m])).values()];
+  const live2dModels=[...new Map(actorAssets.map(a=>dynamicModelForActor(project.live2dModels,a)).filter(Boolean).map(m=>[m.id,m])).values()]
+    .map(m=>({...pick(m,['id','name','runtime','sourceAsset','rig','characterId','enabled']),
+      staticAsset:Object.hasOwn(m,'staticAsset')?m.staticAsset:m.provenance?.sourceImage??null}));
   usedAssets.push(...live2dModels.map(m=>m.sourceAsset));
   const live2dPlayer=live2dModels.length?await live2DPlayerDocument():null;
   if(live2dPlayer)total+=Buffer.byteLength(live2dPlayer);
@@ -90,7 +104,7 @@ export async function exportHtml(store, project, sessionId, {preview=false,optio
     await onProgress({phase:'assets',completed:++completed,total:unique.length,embeddedBytes:report.embeddedBytes});
   }
   for(const c of characters){if(c.portrait&&!assets[c.portrait.filename])delete c.portrait;c.portraitVariants=c.portraitVariants.filter(v=>assets[v.asset.filename]&&(!v.patch||assets[v.patch.base.filename]));}
-  const data = JSON.stringify({ projectId:project.id, mechanics, gameplayDefinitions, preview, episode, title: project.title, session: session.name, characters, gallery, ...story, assets, gameUI, live2dModels, live2dPlayer, audioVolumes:project.audioVolumes,dialogueStyle:project.dialogueStyle,exportOptions:options }).replace(/</g, '\\u003c');
+  const data = JSON.stringify({ projectId:project.id, mechanics, gameplayDefinitions, preview, episode, title: project.title, session: session.name, characters, gallery, ...playerStory(story), assets, gameUI, live2dModels, live2dPlayer, audioVolumes:project.audioVolumes,dialogueStyle:project.dialogueStyle,exportOptions:options }).replace(/</g, '\\u003c');
   const fontIds = [...new Set([...story.sessions.flatMap(s=>s.frames.map((_,i)=>resolveStage(s.frames,i,undefined,project.dialogueStyle).typography?.fontId)), gameUI.enabled ? gameUI.theme.fontId : null].filter(id => id && id !== 'system'))];
   const controlsCss = await readFile(new URL('../web/playback-controls.css', import.meta.url), 'utf8');
   const uiCss = await readFile(new URL('../web/ui.css', import.meta.url), 'utf8')+await readFile(new URL('../web/ui-components.css', import.meta.url), 'utf8');

@@ -96,6 +96,8 @@ test('chapter materializes expression patch coordinates and legacy dynamic portr
   const r=await freezeEpisode(f.store,f.pid,{revision:p.revision,episodeId:f.eid,status:'release'}),v=r.project.episodes[0].versions[0],frames=projectState(v.snapshot.sessions[0]).frames;
   assert.deepEqual(frames[0].composition.actors[0].expressionPatch.rect,{x:8,y:8,width:16,height:16});assert.equal(frames[0].composition.actors[0].expressionPatch.base.filename,f.asset.filename);
   assert.equal(dynamicModelForActor(v.snapshot.live2dModels,frames[1].composition.actors[0]).sourceAsset.filename,sourceAsset.filename);assert.equal(v.snapshot.live2dModels[0].rig.params.angleX,.4);assert(!JSON.stringify(v.snapshot).includes('privatePrompt'));
+  const player=data(await exportHtml(f.store,p,f.sid)),publishedModel=player.live2dModels.find(m=>m.id==='dynamic');
+  assert.equal(publishedModel.staticAsset.filename,f.asset.filename);assert.equal(publishedModel.provenance,undefined);
   const packaged=await exportProjectPackage(f.store,await f.store.get('projects',f.pid)),prepared=await inspectProjectPackage(f.store,packaged);assert(prepared.assets.has(sourceAsset.filename));assert(prepared.assets.has(patchAsset.filename));assert.equal(prepared.project.episodes[0].versions[0].contentHash,v.contentHash);
 });
 

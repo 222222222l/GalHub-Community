@@ -1,6 +1,6 @@
 import {assert} from './util.mjs';
 
-export const NATIVE_EXPORT_VERSION='native-html-episodes-5';
+export const NATIVE_EXPORT_VERSION='native-html-episodes-6';
 export const EXPORT_PRESETS={
   original:{background:{format:'original',quality:90,maxEdge:0},portrait:{format:'original',quality:90,maxEdge:0},voiceAudio:{format:'original',bitrate:96,mono:true},bgmAudio:{format:'original',bitrate:160,mono:false}},
   balanced:{background:{format:'webp',quality:88,maxEdge:1920},portrait:{format:'webp',quality:90,maxEdge:1600},voiceAudio:{format:'mp3',bitrate:96,mono:true},bgmAudio:{format:'mp3',bitrate:160,mono:false}},
